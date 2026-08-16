@@ -266,14 +266,11 @@ input, select, textarea { font: inherit; color: inherit; }
 /* Hero / onboarding */
 .hero {
   background: linear-gradient(160deg, var(--blue-900), var(--blue-700));
-  color: #fff; padding: 28px 22px 60px; text-align: center;
-  border-radius: 0 0 28px 28px; position: relative; overflow: hidden;
+  color: #fff; padding: 28px 22px 40px; text-align: center;
+  border-radius: 0 0 28px 28px;
 }
-.hero::after { content: ''; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: rgba(224, 165, 42, 0.25); }
-.hero::before { content: ''; position: absolute; left: -30px; bottom: -50px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.08); }
 .hero h1 { font-size: 24px; margin: 14px 0 6px; }
 .hero p { color: rgba(255,255,255,0.85); font-size: 15px; margin-top: 2px; }
-.hero-badge { display: inline-block; background: var(--gold); color: #4a3200; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; letter-spacing: 0.5px; margin-bottom: 8px; }
 
 /* Stat tiles */
 .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 14px; }
