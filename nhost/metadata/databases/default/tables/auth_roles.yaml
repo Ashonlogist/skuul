@@ -4,11 +4,13 @@ table:
 select_permissions:
   - role: user
     permission:
-      columns:
-        - '*'
+      columns: ['*']
       filter: {}
   - role: auth
     permission:
-      columns:
-        - '*'
+      columns: ['*']
+      filter: {}
+  - role: anonymous
+    permission:
+      columns: ['*']
       filter: {}

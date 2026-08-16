@@ -1,0 +1,16 @@
+table:
+  name: user_sessions
+  schema: auth
+select_permissions:
+  - role: user
+    permission:
+      columns: ['*']
+      filter: {}
+  - role: auth
+    permission:
+      columns: ['*']
+      filter: {}
+  - role: anonymous
+    permission:
+      columns: ['*']
+      filter: {}
