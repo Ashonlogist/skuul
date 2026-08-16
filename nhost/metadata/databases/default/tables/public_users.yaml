@@ -1,23 +1,6 @@
 table:
   name: users
   schema: public
-configuration:
-  custom_column_names:
-    id: id
-    email: email
-    display_name: displayName
-    avatar_url: avatarUrl
-    created_at: createdAt
-    updated_at: updatedAt
-    email_verified: emailVerified
-    locale: locale
-    is_anonymous: isAnonymous
-    default_role: defaultRole
-    phone_number: phoneNumber
-    phone_number_verified: phoneNumberVerified
-    active_mfa_type: activeMfaType
-    disabled: disabled
-    last_seen: lastSeen
 array_relationships:
   - name: user_otps
     using:
