@@ -29,7 +29,7 @@ configuration:
     new_email: newEmail
     otp_method_last_used: otpMethodLastUsed
     otp_hash: otpHash
-    opt_hash_expires_at: optHashExpiresAt
+    otp_hash_expires_at: otpHashExpiresAt
     is_anonymous: isAnonymous
     totp_secret: totpSecret
     active_mfa_type: activeMfaType
