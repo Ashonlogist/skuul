@@ -33,7 +33,7 @@ export default async (req: any, res: any) => {
       { id: user_otps[0].id },
     )
 
-    // Mark email as verified in auth.users via Hasura SQL API
+    // Mark email as verified in both auth.users and public.users
     const subdomain = process.env.NHOST_SUBDOMAIN
     const region = process.env.NHOST_REGION
     const hasuraUrl = `https://${subdomain}.hasura.${region}.nhost.run/v1/query`
@@ -49,7 +49,7 @@ export default async (req: any, res: any) => {
         type: 'run_sql',
         args: {
           source: 'default',
-          sql: `UPDATE auth.users SET email_verified = true WHERE id = '${user.id}'`,
+          sql: `UPDATE auth.users SET email_verified = true WHERE id = '${user.id}'; UPDATE public.users SET email_verified = true WHERE id = '${user.id}';`,
         },
       }),
     })

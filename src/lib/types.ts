@@ -57,6 +57,7 @@ export interface User extends AuthUser {
   bio?: string
   localLanguage?: string
   onboarded: boolean
+  emailVerified: boolean
   subscribed: boolean // Skuul platform subscription
 }
 

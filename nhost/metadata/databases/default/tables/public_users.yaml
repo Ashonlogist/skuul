@@ -29,6 +29,7 @@ configuration:
     onboarded: onboarded
     subscribed: subscribed
     suspended: suspended
+    email_verified: emailVerified
 select_permissions:
   - role: user
     permission:
@@ -59,6 +60,7 @@ select_permissions:
         - onboarded
         - subscribed
         - suspended
+        - email_verified
       filter: {}
       allow_aggregations: true
   - role: auth
@@ -97,6 +99,7 @@ insert_permissions:
         - onboarded
         - subscribed
         - suspended
+        - email_verified
       check: {}
       set: {}
   - role: auth
@@ -135,6 +138,7 @@ update_permissions:
         - onboarded
         - subscribed
         - suspended
+        - email_verified
       filter: {}
       check: {}
   - role: auth

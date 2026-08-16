@@ -187,7 +187,7 @@ async function seed(db: LocalDB) {
     educationLevel: 'OTHER', schoolId: undefined, schoolName: undefined, program: undefined,
     dob: '1960-01-01', requiresGuardian: false, guardian: undefined, guardianConsentStatus: 'not_required',
     teacherVerificationTier: 'manual', teacherVerificationReason: 'Founder', payoutBalanceLimitCedis: 0,
-    payoutBalance: 0, contentReviewPriority: 'high', onboarded: true, subscribed: true,
+    payoutBalance: 0, contentReviewPriority: 'high', onboarded: true, emailVerified: true, subscribed: true,
   }
 
   const maameAkos: User = {
@@ -196,7 +196,7 @@ async function seed(db: LocalDB) {
     educationLevel: 'SHS', schoolId: 'sch_achimota', schoolName: 'Achimota School', program: 'General Science',
     dob: '1998-05-14', requiresGuardian: false, guardian: undefined, guardianConsentStatus: 'not_required',
     teacherVerificationTier: 'school_vouched', teacherVerificationReason: 'Teaching Core Maths & Integrated Science to WASSCE candidates',
-    payoutBalanceLimitCedis: 5000, payoutBalance: 124.5, contentReviewPriority: 'high', onboarded: true, subscribed: true,
+    payoutBalanceLimitCedis: 5000, payoutBalance: 124.5, contentReviewPriority: 'high', onboarded: true, emailVerified: true, subscribed: true,
   }
 
   const teacherKwame: User = {
@@ -205,7 +205,7 @@ async function seed(db: LocalDB) {
     educationLevel: 'UNIVERSITY', schoolId: 'sch_ug', schoolName: 'University of Ghana', program: 'BSc Computer Science',
     dob: '2001-03-02', requiresGuardian: false, guardian: undefined, guardianConsentStatus: 'not_required',
     teacherVerificationTier: 'university_id', teacherVerificationReason: 'Teaching programming fundamentals and Elective ICT',
-    payoutBalanceLimitCedis: 3000, payoutBalance: 0, contentReviewPriority: 'normal', onboarded: true, subscribed: false,
+    payoutBalanceLimitCedis: 3000, payoutBalance: 0, contentReviewPriority: 'normal', onboarded: true, emailVerified: true, subscribed: false,
   }
 
   const jhsStudent: User = {
@@ -216,7 +216,7 @@ async function seed(db: LocalDB) {
     guardian: { name: 'Mama Comfort Owusu', phone: '0244000003', email: 'comfort@example.com' },
     guardianConsentStatus: 'granted',
     teacherVerificationTier: 'none', payoutBalanceLimitCedis: 0, payoutBalance: 0,
-    contentReviewPriority: 'normal', onboarded: true, subscribed: false,
+    contentReviewPriority: 'normal', onboarded: true, emailVerified: true, subscribed: false,
   }
 
   const uniStudent: User = {
@@ -225,7 +225,7 @@ async function seed(db: LocalDB) {
     educationLevel: 'UNIVERSITY', schoolId: 'sch_knust', schoolName: 'KNUST', program: 'BSc Computer Science',
     dob: '2003-11-11', requiresGuardian: false, guardian: undefined, guardianConsentStatus: 'not_required',
     teacherVerificationTier: 'none', payoutBalanceLimitCedis: 0, payoutBalance: 0,
-    contentReviewPriority: 'normal', onboarded: true, subscribed: true,
+    contentReviewPriority: 'normal', onboarded: true, emailVerified: true, subscribed: true,
   }
 
   const shsStudent: User = {
@@ -236,7 +236,7 @@ async function seed(db: LocalDB) {
     guardian: { name: 'Papa Boateng', phone: '0266000006' },
     guardianConsentStatus: 'pending',
     teacherVerificationTier: 'none', payoutBalanceLimitCedis: 0, payoutBalance: 0,
-    contentReviewPriority: 'normal', onboarded: true, subscribed: false,
+    contentReviewPriority: 'normal', onboarded: true, emailVerified: true, subscribed: false,
   }
 
   const schoolAdmin: User = {
@@ -245,7 +245,7 @@ async function seed(db: LocalDB) {
     educationLevel: 'OTHER', schoolId: 'sch_achimota', schoolName: 'Achimota School', program: undefined,
     dob: '1978-04-04', requiresGuardian: false, guardian: undefined, guardianConsentStatus: 'not_required',
     teacherVerificationTier: 'manual', payoutBalanceLimitCedis: 0, payoutBalance: 0,
-    contentReviewPriority: 'high', onboarded: true, subscribed: false,
+    contentReviewPriority: 'high', onboarded: true, emailVerified: true, subscribed: false,
   }
 
   db.users.push(auntie, maameAkos, teacherKwame, jhsStudent, uniStudent, shsStudent, schoolAdmin)
@@ -628,7 +628,7 @@ export class LocalProvider implements DataProvider {
       educationLevel: 'OTHER', schoolId: undefined, schoolName: undefined, program: undefined,
       dob: undefined, requiresGuardian: false, guardian: undefined, guardianConsentStatus: 'not_required',
       teacherVerificationTier: 'none', payoutBalanceLimitCedis: 0, payoutBalance: 0,
-      contentReviewPriority: 'normal', onboarded: false, subscribed: false,
+      contentReviewPriority: 'normal', onboarded: false, emailVerified: false, subscribed: false,
     }
     this.db.users.push(user)
     this.db.pwHashes[userId] = '' // set at verify (hash set below)
