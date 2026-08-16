@@ -1,18 +1,21 @@
 import { gql, ok, bad } from './_utils/gql'
+import { getConfig } from './_utils/config'
 
 // POST /v1/functions/livekit-token  body: { classroomId, role: 'teacher'|'viewer' }
-// Issues a LiveKit JWT so the browser can join the live classroom. Requires
-// LIVEKIT_API_KEY + LIVEKIT_API_SECRET + LIVEKIT_URL in the function env.
-// With VITE_STREAMING_PROVIDER=mock (the default) the app never calls this —
-// it simulates the live stream locally. This endpoint is the real path.
+// Issues a LiveKit JWT so the browser can join the live classroom. Reads
+// livekit.url / livekit.api_key / livekit.api_secret from public.app_config
+// (fallback: LIVEKIT_* env vars). With VITE_STREAMING_PROVIDER=mock (the
+// default) the app never calls this — it simulates the live stream locally.
+// This endpoint is the real path.
 
 export default async (req: any, res: any) => {
   try {
-    const apiKey = process.env.LIVEKIT_API_KEY
-    const apiSecret = process.env.LIVEKIT_API_SECRET
-    const livekitUrl = process.env.LIVEKIT_URL
+    const cfg = await getConfig('livekit.url', 'livekit.api_key', 'livekit.api_secret')
+    const livekitUrl = cfg['livekit.url'] || process.env.LIVEKIT_URL || ''
+    const apiKey = cfg['livekit.api_key'] || process.env.LIVEKIT_API_KEY || ''
+    const apiSecret = cfg['livekit.api_secret'] || process.env.LIVEKIT_API_SECRET || ''
     if (!apiKey || !apiSecret || !livekitUrl) {
-      return bad(res, 'LiveKit is not configured (set LIVEKIT_API_KEY / LIVEKIT_API_SECRET / LIVEKIT_URL)', 500)
+      return bad(res, 'LiveKit is not configured (set livekit.api_secret in app_config)', 500)
     }
 
     const { classroomId, role } = req.body ?? {}

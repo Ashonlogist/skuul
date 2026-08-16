@@ -1,29 +1,5 @@
 [global]
 
-[[global.environment]]
-name = 'ADMIN_USERNAME'
-value = 'ashonlogist'
-
-[[global.environment]]
-name = 'ADMIN_PASSWORD_HASH'
-value = '{{ secrets.ADMIN_PASSWORD_HASH }}'
-
-[[global.environment]]
-name = 'ASR_PROVIDER'
-value = 'mock'
-
-[[global.environment]]
-name = 'LIVEKIT_URL'
-value = 'wss://skuul-1ahymsph.livekit.cloud'
-
-[[global.environment]]
-name = 'LIVEKIT_API_KEY'
-value = 'API4F6BWZ2Gh3of'
-
-[[global.environment]]
-name = 'LIVEKIT_API_SECRET'
-value = '{{ secrets.LIVEKIT_API_SECRET }}'
-
 [hasura]
 version = 'v2.48.10-ce'
 adminSecret = '{{ secrets.HASURA_GRAPHQL_ADMIN_SECRET }}'

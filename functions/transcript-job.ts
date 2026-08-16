@@ -1,10 +1,11 @@
 import { gql, ok, bad } from './_utils/gql'
+import { getConfig } from './_utils/config'
 
 // POST /v1/functions/transcript-job  body: { videoId, videoKind: 'lesson'|'live'|'reel' }
 // Runs (or simulates) a speech-to-text job and stores the transcript.
-//   ASR_PROVIDER=mock (default) -> simulated segments so the feature works E2E.
-//   ASR_PROVIDER=assemblyai|deepgram -> real provider (set the matching env
-//   keys: ASSEMBLYAI_API_KEY / DEEPGRAM_API_KEY). Implement the provider call
+//   asr.provider=mock (default) -> simulated segments so the feature works E2E.
+//   asr.provider=assemblyai|deepgram -> real provider (set the matching config
+//   keys: assemblyai.api_key / deepgram.api_key). Implement the provider call
 //   in the switch below; the response shape is the same.
 
 function mockTranscript(videoId: string, videoKind: string) {
@@ -29,7 +30,8 @@ export default async (req: any, res: any) => {
     const { videoId, videoKind } = req.body ?? {}
     if (!videoId) return bad(res, 'videoId is required')
 
-    const provider = process.env.ASR_PROVIDER ?? 'mock'
+    const cfg = await getConfig('asr.provider')
+    const provider = cfg['asr.provider'] || process.env.ASR_PROVIDER || 'mock'
     let transcript
 
     if (provider === 'mock') {
