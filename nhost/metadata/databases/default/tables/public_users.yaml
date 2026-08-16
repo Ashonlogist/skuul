@@ -8,16 +8,6 @@ configuration:
     updated_at: updatedAt
     email: email
     avatar_url: avatarUrl
-    metadata: metadata
-    roles: roles
-    default_role: defaultRole
-    email_verified: emailVerified
-    disabled: disabled
-    locale: locale
-    is_anonymous: isAnonymous
-    phone_number: phoneNumber
-    phone_number_verified: phoneNumberVerified
-    active_mfa_type: activeMfaType
     id: id
 array_relationships:
   - name: user_otps
