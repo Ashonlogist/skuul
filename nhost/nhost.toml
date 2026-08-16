@@ -39,7 +39,7 @@ version = '0.49.1'
 mode = 'disabled'
 
 [auth.redirections]
-clientUrl = 'https://skuul.ashonlogist.website'
+clientUrl = 'https://skuuldent.ashonlogist.website'
 allowedUrls = ['https://skuul.ashonlogist.website', 'https://skuul.netlify.app']
 
 [auth.signUp]
