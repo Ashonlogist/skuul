@@ -6,6 +6,7 @@ import { gql, ok, bad } from './_utils/gql'
 
 export default async (req: any, res: any) => {
   try {
+    const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
     const d = await gql<{
       users_aggregate: { aggregate: { count: number } }
       active_users_aggregate: { aggregate: { count: number } }
@@ -21,9 +22,9 @@ export default async (req: any, res: any) => {
       pending_payouts_aggregate: { aggregate: { sum: { amount_cedis: number } } }
       paid_payouts_aggregate: { aggregate: { sum: { amount_cedis: number } } }
     }>(
-      `query {
+      `query($cutoff: timestamptz!) {
         users_aggregate { aggregate { count } }
-        active_users_aggregate: users_aggregate(where: { updated_at: { _gte: "now() - interval '30 days'" } }) { aggregate { count } }
+        active_users_aggregate: users_aggregate(where: { updated_at: { _gte: $cutoff } }) { aggregate { count } }
         signups: users(order_by: { created_at: asc }) { created_at }
         orders(where: { status: { _eq: "paid" } }) { total_cedis status }
         subscriptions { price_cedis status }
@@ -36,6 +37,7 @@ export default async (req: any, res: any) => {
         pending_payouts_aggregate: payouts_aggregate(where: { status: { _eq: "pending" } }) { aggregate { sum { amount_cedis } } }
         paid_payouts_aggregate: payouts_aggregate(where: { status: { _eq: "paid" } }) { aggregate { sum { amount_cedis } } }
       }`,
+      { cutoff },
     )
 
     const sum = (rows: { total_cedis?: number; price_cedis?: number; status?: string }[]) =>
