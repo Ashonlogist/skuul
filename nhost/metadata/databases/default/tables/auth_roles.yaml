@@ -1,0 +1,14 @@
+table:
+  name: roles
+  schema: auth
+select_permissions:
+  - role: user
+    permission:
+      columns:
+        - '*'
+      filter: {}
+  - role: auth
+    permission:
+      columns:
+        - '*'
+      filter: {}

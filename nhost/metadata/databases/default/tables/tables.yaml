@@ -53,4 +53,5 @@
 - "!include public_creator_weight_config.yaml"
 - "!include public_documents.yaml"
 - "!include public_app_config.yaml"
+- "!include auth_roles.yaml"
 - "!include public_user_otps.yaml"
