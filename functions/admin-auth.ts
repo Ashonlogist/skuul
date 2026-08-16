@@ -10,16 +10,6 @@ import { getConfig } from './_utils/config'
 export default async (req: any, res: any) => {
   try {
     const { action, username, password } = req.body ?? {}
-    if (action === 'debug') {
-      try {
-        const d = await gql<{ app_config: { key: string; value: string }[] }>(
-          `query { app_config { key value } }`,
-        )
-        return ok(res, { app_config: d.app_config ?? [], count: d.app_config?.length ?? 0 })
-      } catch (e: any) {
-        return bad(res, `debug: ${e?.message}`, 500)
-      }
-    }
     if (action !== 'login') return bad(res, 'unknown action')
 
     const cfg = await getConfig('admin.username', 'admin.password_hash')
