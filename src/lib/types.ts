@@ -67,6 +67,7 @@ export interface User extends AuthUser {
   phoneNumber: string | null
   phoneNumberVerified: boolean
   activeMfaType: string | null
+  disabled: boolean
 }
 
 // ------------------------------- Schools ----------------------------------
