@@ -413,8 +413,12 @@ input, select, textarea { font: inherit; color: inherit; }
   .card-row { gap: 16px; }
 
   /* Auth layout — hero on left, form on right */
-  .auth-split { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
-  .auth-split .hero { margin: 0; border-radius: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 60px 48px; }
+  .auth-split { display: grid; grid-template-columns: minmax(300px, 0.8fr) 1fr; min-height: 100vh; }
+  .auth-split .hero { margin: 0; border-radius: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px 32px; overflow: hidden; }
+  .auth-split .hero h1 { font-size: 26px; margin-bottom: 8px; }
+  .auth-split .hero p { max-width: 280px; font-size: 14px; }
+  .auth-split .hero .hero-badge { font-size: 10px; letter-spacing: 0.3px; }
+  .auth-split .hero .brand-logo { width: 44px !important; height: 44px !important; }
   .auth-split .app-main { margin-left: 0; display: flex; align-items: center; justify-content: center; padding: 40px; max-width: none; }
 
   /* Landing page */
