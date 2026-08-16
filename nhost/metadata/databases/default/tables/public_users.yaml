@@ -3,18 +3,17 @@ table:
   schema: public
 configuration:
   custom_column_names:
+    id: id
+    email: email
     display_name: displayName
+    avatar_url: avatarUrl
     created_at: createdAt
     updated_at: updatedAt
-    email: email
-    avatar_url: avatarUrl
-    id: id
     email_verified: emailVerified
     disabled: disabled
     locale: locale
     is_anonymous: isAnonymous
     default_role: defaultRole
-    metadata: metadata
 array_relationships:
   - name: user_otps
     using:
