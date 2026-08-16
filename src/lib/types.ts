@@ -59,6 +59,14 @@ export interface User extends AuthUser {
   onboarded: boolean
   emailVerified: boolean
   subscribed: boolean // Skuul platform subscription
+  locale: string
+  isAnonymous: boolean
+  defaultRole: string
+  roles: string[]
+  metadata: Record<string, unknown>
+  phoneNumber: string | null
+  phoneNumberVerified: boolean
+  activeMfaType: string | null
 }
 
 // ------------------------------- Schools ----------------------------------

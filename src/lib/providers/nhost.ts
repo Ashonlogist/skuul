@@ -82,7 +82,7 @@ type TableName =
   | 'reports' | 'notifications' | 'transcripts' | 'live_sessions' | 'whiteboard_snapshots'
 
 const FIELDS: Record<string, string> = {
-  users: 'id email phone display_name role created_at updated_at education_level school_id school_name program dob requires_guardian guardian_consent_status teacher_verification_tier payout_balance_limit_cedis payout_balance content_review_priority avatar_url bio onboarded subscribed email_verified',
+  users: 'id email phone display_name role created_at updated_at education_level school_id school_name program dob requires_guardian guardian_consent_status teacher_verification_tier payout_balance_limit_cedis payout_balance content_review_priority avatar_url bio onboarded subscribed email_verified locale is_anonymous default_role roles metadata phone_number phone_number_verified active_mfa_type',
   schools: 'id name short_name levels city region verification_tier official_badge admin_user_id merch_enabled created_at',
   clubs: 'id name description creator_id school_id affiliation_status created_at',
   club_memberships: 'id club_id user_id role joined_at',
@@ -199,6 +199,14 @@ function mapUser(r: any): User {
     onboarded: Boolean(r.onboarded),
     emailVerified: Boolean(r.email_verified),
     subscribed: Boolean(r.subscribed),
+    locale: r.locale ?? 'en',
+    isAnonymous: Boolean(r.is_anonymous),
+    defaultRole: r.default_role ?? 'user',
+    roles: Array.isArray(r.roles) ? r.roles : ['user'],
+    metadata: (typeof r.metadata === 'object' && r.metadata !== null) ? r.metadata : {},
+    phoneNumber: r.phone_number ?? null,
+    phoneNumberVerified: Boolean(r.phone_number_verified),
+    activeMfaType: r.active_mfa_type ?? null,
   }
 }
 

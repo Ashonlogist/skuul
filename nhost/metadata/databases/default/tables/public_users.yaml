@@ -30,6 +30,14 @@ configuration:
     subscribed: subscribed
     suspended: suspended
     email_verified: emailVerified
+    locale: locale
+    is_anonymous: isAnonymous
+    default_role: defaultRole
+    roles: roles
+    metadata: metadata
+    phone_number: phoneNumber
+    phone_number_verified: phoneNumberVerified
+    active_mfa_type: activeMfaType
 select_permissions:
   - role: user
     permission:
@@ -61,6 +69,14 @@ select_permissions:
         - subscribed
         - suspended
         - email_verified
+        - locale
+        - is_anonymous
+        - default_role
+        - roles
+        - metadata
+        - phone_number
+        - phone_number_verified
+        - active_mfa_type
       filter: {}
       allow_aggregations: true
   - role: auth
@@ -100,6 +116,14 @@ insert_permissions:
         - subscribed
         - suspended
         - email_verified
+        - locale
+        - is_anonymous
+        - default_role
+        - roles
+        - metadata
+        - phone_number
+        - phone_number_verified
+        - active_mfa_type
       check: {}
       set: {}
   - role: auth
@@ -139,6 +163,14 @@ update_permissions:
         - subscribed
         - suspended
         - email_verified
+        - locale
+        - is_anonymous
+        - default_role
+        - roles
+        - metadata
+        - phone_number
+        - phone_number_verified
+        - active_mfa_type
       filter: {}
       check: {}
   - role: auth
