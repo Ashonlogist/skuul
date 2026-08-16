@@ -3,12 +3,12 @@ table:
   schema: storage
 configuration:
   custom_root_fields:
-    select: storageVirus
+    select: storageViruses
     select_by_pk: storageVirus
-    select_aggregate: storageVirusAggregate
-    insert: insert_storageVirus
+    select_aggregate: storageVirusesAggregate
+    insert: insert_storageViruses
     insert_one: insert_storageVirus
-    update: update_storageVirus
+    update: update_storageViruses
     update_by_pk: update_storageVirus
-    delete: delete_storageVirus
+    delete: delete_storageViruses
     delete_by_pk: delete_storageVirus
