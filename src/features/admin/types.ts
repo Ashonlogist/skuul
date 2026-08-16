@@ -1,0 +1,12 @@
+export type AdminTab =
+  | 'dashboard'
+  | 'users'
+  | 'schools'
+  | 'moderation'
+  | 'payments'
+  | 'content'
+  | 'competitions'
+  | 'news'
+  | 'analytics'
+  | 'audit'
+  | 'settings'

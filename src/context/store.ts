@@ -1,0 +1,48 @@
+import { create } from 'zustand'
+import type { DataProvider, Session, AdminSession } from '../lib/providers/types'
+import type { User, ID } from '../lib/types'
+import { createProvider } from '../lib/providers/local'
+
+export const api: DataProvider = createProvider()
+
+interface AppStore {
+  session: Session | null
+  user: User | null
+  adminSession: AdminSession | null
+  initializing: boolean
+  setSession: (s: Session | null) => void
+  setUser: (u: User | null) => void
+  setAdmin: (a: AdminSession | null) => void
+  setInitializing: (b: boolean) => void
+}
+
+export const useAppStore = create<AppStore>((set) => ({
+  session: null,
+  user: null,
+  adminSession: JSON.parse(sessionStorage.getItem('skuul.admin.session') ?? 'null') as AdminSession | null,
+  initializing: true,
+  setSession: (session) => set({ session }),
+  setUser: (user) => set({ user }),
+  setAdmin: (admin) => {
+    if (admin) sessionStorage.setItem('skuul.admin.session', JSON.stringify(admin))
+    else sessionStorage.removeItem('skuul.admin.session')
+    set({ adminSession: admin })
+  },
+  setInitializing: (initializing) => set({ initializing }),
+}))
+
+export function useApi(): DataProvider {
+  return api
+}
+
+export function useUser(): User | null {
+  return useAppStore((s) => s.user)
+}
+
+export function useUserId(): ID | null {
+  return useAppStore((s) => s.user?.id ?? null)
+}
+
+export function isAdminAuthed(): boolean {
+  return Boolean(JSON.parse(sessionStorage.getItem('skuul.admin.session') ?? 'null'))
+}

@@ -1,0 +1,49 @@
+import { gql, ok, bad } from './_utils/gql'
+
+// POST /v1/functions/admin-auth  body: { action: 'login', username, password }
+// Verifies the platform admin against NHOST_ADMIN_USERNAME + a bcrypt hash in
+// NHOST_ADMIN_PASSWORD_HASH, then returns an AdminSession for the admin user
+// (identified by NHOST_ADMIN_USER_ID, falling back to an admin-role user).
+
+export default async (req: any, res: any) => {
+  try {
+    const { action, username, password } = req.body ?? {}
+    if (action !== 'login') return bad(res, 'unknown action')
+
+    const expectedUser = process.env.NHOST_ADMIN_USERNAME
+    const hash = process.env.NHOST_ADMIN_PASSWORD_HASH
+    if (!expectedUser || !hash) return bad(res, 'admin auth is not configured', 500)
+    if (username !== expectedUser) return bad(res, 'invalid credentials', 401)
+
+    let okHash = false
+    try {
+      const bcrypt = await import('bcryptjs')
+      okHash = await bcrypt.compare(password ?? '', hash)
+    } catch {
+      const crypto = await import('crypto')
+      const h = crypto.createHash('sha256').update(password ?? '').digest('hex')
+      okHash = h === hash.replace('$sha256$', '')
+    }
+    if (!okHash) return bad(res, 'invalid credentials', 401)
+
+    const adminUserId = process.env.NHOST_ADMIN_USER_ID
+    const { users } = await gql<{ users: { id: string; display_name: string; role: string }[] }>(
+      adminUserId
+        ? `query($id: uuid!) { users(where: { id: { _eq: $id } }) { id display_name role } }`
+        : `query { users(where: { role: { _eq: "platform_admin" } }) { id display_name role } }`,
+      adminUserId ? { id: adminUserId } : {},
+    )
+    const admin = users?.[0] ?? { id: adminUserId ?? 'admin', display_name: 'Admin', role: 'platform_admin' }
+
+    const session = {
+      adminUserId: admin.id,
+      adminName: admin.display_name ?? 'Admin',
+      role: admin.role ?? 'platform_admin',
+      username,
+      loggedInAt: new Date().toISOString(),
+    }
+    return ok(res, { session })
+  } catch (e: any) {
+    return bad(res, e?.message ?? 'admin-auth failed', 500)
+  }
+}
