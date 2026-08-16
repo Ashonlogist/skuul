@@ -13,7 +13,11 @@
 // server-side (creator scoring, payouts, transcripts, payments webhook).
 // ---------------------------------------------------------------------------
 
-import { NhostClient } from '@nhost/react'
+// NOTE: must be the vanilla client from @nhost/nhost-js. The NhostClient
+// re-exported by @nhost/react forces `start: false` (it expects <NhostProvider>
+// to boot the auth state machine), so auth calls would fail with
+// "Auth interpreter not set" when the client is used directly as here.
+import { NhostClient } from '@nhost/nhost-js'
 import type {
   User, School, Reel, Course, Classroom, Test, MarketplaceItem, NewsPost, EventItem,
   Competition, LeaderboardRow, LongFormPost, ResearchProject, ProjectArchiveEntry,
