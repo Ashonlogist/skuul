@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { useEffect } from 'react'
 import { useAppStore } from './context/store'
 import { AuthPage } from './features/auth/AuthPage'
+import { LandingPage } from './features/landing/LandingPage'
 import { OnboardingPage } from './features/onboarding/OnboardingPage'
 import { TeachApplyPage } from './features/auth/TeachApplyPage'
 import { HomePage } from './features/home/HomePage'
@@ -46,6 +47,11 @@ function Bootstrap() {
   const setSession = useAppStore((s) => s.setSession)
   const setInitializing = useAppStore((s) => s.setInitializing)
   const setUser = useAppStore((s) => s.setUser)
+  const theme = useAppStore((s) => s.theme)
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+  }, [theme])
 
   useEffect(() => {
     ;(async () => {
@@ -104,9 +110,9 @@ function AppRoutes() {
   if (!user) {
     return (
       <Routes>
+        <Route path="/" element={<LandingPage />} />
         <Route path="/auth" element={<AuthPage />} />
-        <Route path="/" element={<Navigate to="/auth" replace />} />
-        <Route path="*" element={<Navigate to="/auth" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     )
   }

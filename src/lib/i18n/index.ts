@@ -330,6 +330,23 @@ const en = {
     payoutPoolHealth: 'Payout pool health',
     signOut: 'Sign out of admin',
   },
+  landing: {
+    heroTitle: 'Students teach, students learn.',
+    heroSubtitle: 'A community-powered learning platform built for Ghana. Free classrooms, courses, and live teaching — by students, for students.',
+    getStarted: 'Get started',
+    signIn: 'Sign in',
+    howItWorks: 'How it works',
+    step1Title: 'Create your account',
+    step1Desc: 'Sign up in seconds. Choose your school and level.',
+    step2Title: 'Join a classroom',
+    step2Desc: 'Enrol in courses, follow teachers, and connect with peers.',
+    step3Title: 'Learn and teach',
+    step3Desc: 'Watch lessons, take tests, upload reels, and help others succeed.',
+    footerAbout: 'About Skuul',
+    footerPrivacy: 'Privacy',
+    footerTerms: 'Terms',
+    footerContact: 'Contact',
+  },
 }
 
 type DeepPartial<T> = { [K in keyof T]?: T[K] extends Record<string, unknown> ? DeepPartial<T[K]> : T[K] }

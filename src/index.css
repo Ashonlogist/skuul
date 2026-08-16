@@ -34,6 +34,79 @@
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
+/* Dark theme */
+[data-theme="dark"] {
+  --blue-900: #0f1117;
+  --blue-800: #1a1d27;
+  --blue-700: #252a37;
+  --blue-600: #3a4157;
+  --blue-100: #2a3040;
+  --gold: #e0a52a;
+  --gold-soft: #3d3020;
+  --cream: #0f1117;
+  --paper: #1a1d27;
+  --ink: #e8eaf0;
+  --ink-soft: #a0a8b8;
+  --ink-faint: #606878;
+  --line: #2a3040;
+  --green: #4caf50;
+  --green-soft: #1a2e1a;
+  --red: #ef5350;
+  --red-soft: #2e1a1a;
+  --warn: #ffa726;
+  --warn-soft: #2e261a;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 10px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* Neon theme */
+[data-theme="neon"] {
+  --blue-900: #0a0a0f;
+  --blue-800: #0f0f1a;
+  --blue-700: #141425;
+  --blue-600: #1a1a35;
+  --blue-100: #1a1a30;
+  --gold: #ff0080;
+  --gold-soft: #1a0a1a;
+  --cream: #0a0a0f;
+  --paper: #0f0f1a;
+  --ink: #e0e8ff;
+  --ink-soft: #8090cc;
+  --ink-faint: #404868;
+  --line: #1a1a35;
+  --green: #39ff14;
+  --green-soft: #0a1a0a;
+  --red: #ff3366;
+  --red-soft: #1a0a10;
+  --warn: #ffaa00;
+  --warn-soft: #1a140a;
+  --shadow: 0 0 8px rgba(0, 212, 255, 0.15), 0 0 24px rgba(0, 212, 255, 0.08);
+  --shadow-lg: 0 0 16px rgba(0, 212, 255, 0.2), 0 0 48px rgba(0, 212, 255, 0.1);
+}
+[data-theme="neon"] .hero {
+  background: linear-gradient(160deg, #0a0a0f, #1a0a2e);
+  box-shadow: 0 0 30px rgba(0, 212, 255, 0.15);
+}
+[data-theme="neon"] .hero-badge {
+  background: rgba(0, 212, 255, 0.15);
+  color: #00d4ff;
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+}
+[data-theme="neon"] .btn-primary {
+  background: linear-gradient(135deg, #00d4ff, #ff0080);
+  box-shadow: 0 0 12px rgba(0, 212, 255, 0.3);
+}
+[data-theme="neon"] .brand-logo {
+  box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+}
+[data-theme="neon"] .card {
+  border: 1px solid rgba(0, 212, 255, 0.1);
+}
+[data-theme="neon"] .nav-item.active {
+  color: #00d4ff;
+  text-shadow: 0 0 8px rgba(0, 212, 255, 0.5);
+}
+
 * { box-sizing: border-box; }
 
 html, body, #root { height: 100%; }

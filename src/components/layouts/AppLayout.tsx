@@ -2,6 +2,7 @@ import { type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Icon, type IconName, Avatar } from '../ui'
+import { ThemeToggle } from '../ui/ThemeToggle'
 import { useAppStore } from '../../context/store'
 
 const NAV_ITEMS: { to: string; icon: IconName; labelKey: string; end?: boolean }[] = [
@@ -66,6 +67,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           </Link>
           <span className="topbar-title" style={{ textAlign: 'center', marginLeft: 8 }}>{t(topTitle[location.pathname] ?? '')}</span>
           <div className="topbar-actions">
+            <ThemeToggle />
             <NavLink to="/notifications" className="icon-btn" aria-label={t('nav.notifications')}>
               <Icon name="notifications" />
             </NavLink>

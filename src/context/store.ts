@@ -5,22 +5,29 @@ import { createProvider } from '../lib/providers/local'
 
 export const api: DataProvider = createProvider()
 
+type Theme = 'light' | 'dark' | 'neon'
+
 interface AppStore {
   session: Session | null
   user: User | null
   adminSession: AdminSession | null
   initializing: boolean
+  theme: Theme
   setSession: (s: Session | null) => void
   setUser: (u: User | null) => void
   setAdmin: (a: AdminSession | null) => void
   setInitializing: (b: boolean) => void
+  setTheme: (t: Theme) => void
 }
+
+const savedTheme = (localStorage.getItem('skuul.theme') ?? 'light') as Theme
 
 export const useAppStore = create<AppStore>((set) => ({
   session: null,
   user: null,
   adminSession: JSON.parse(sessionStorage.getItem('skuul.admin.session') ?? 'null') as AdminSession | null,
   initializing: true,
+  theme: savedTheme,
   setSession: (session) => set({ session }),
   setUser: (user) => set({ user }),
   setAdmin: (admin) => {
@@ -29,6 +36,11 @@ export const useAppStore = create<AppStore>((set) => ({
     set({ adminSession: admin })
   },
   setInitializing: (initializing) => set({ initializing }),
+  setTheme: (theme) => {
+    localStorage.setItem('skuul.theme', theme)
+    document.documentElement.setAttribute('data-theme', theme)
+    set({ theme })
+  },
 }))
 
 export function useApi(): DataProvider {

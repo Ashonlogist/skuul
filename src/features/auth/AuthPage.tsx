@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Button, Input, Card, toast } from '../../components/ui'
 import { AuthLayout } from '../../components/layouts/AuthLayout'
@@ -15,8 +15,10 @@ export function AuthPage() {
   const navigate = useNavigate()
   const setSession = useAppStore((s) => s.setSession)
   const setUser = useAppStore((s) => s.setUser)
+  const [searchParams] = useSearchParams()
+  const initialMode = (searchParams.get('mode') === 'signup' ? 'signup' : 'signin') as Mode
 
-  const [mode, setMode] = useState<Mode>('signin')
+  const [mode, setMode] = useState<Mode>(initialMode)
   const [busy, setBusy] = useState(false)
   const [pendingUserId, setPendingUserId] = useState<string | null>(null)
   const [pendingEmail, setPendingEmail] = useState('')
