@@ -1,0 +1,12 @@
+table:
+  name: user_otps
+  schema: public
+configuration:
+  custom_column_names:
+    id: id
+    user_id: userId
+    otp: otp
+    purpose: purpose
+    created_at: createdAt
+    expires_at: expiresAt
+    used: used

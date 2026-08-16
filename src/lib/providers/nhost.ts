@@ -238,6 +238,8 @@ class NhostProvider implements DataProvider {
       })
       if (res.error) return { ok: false, error: errMsg(res.error) }
       const userId = res.session?.user.id ?? ''
+      // Send OTP via our custom function
+      await callFn('send-otp', { email: input.email })
       return { ok: true, data: { userId, emailVerified: res.session?.user.emailVerified ?? false } }
     } catch (e) {
       return { ok: false, error: errMsg(e) }
@@ -248,7 +250,9 @@ class NhostProvider implements DataProvider {
     try {
       const user = getClient().auth.getUser()
       const email = user?.email ?? ''
-      if (email) await getClient().auth.sendVerificationEmail({ email })
+      if (!email) return { ok: false, error: 'No email found' }
+      const res = await callFn('send-otp', { email })
+      if (res.error) return { ok: false, error: res.error }
       return { ok: true, data: { ok: true } }
     } catch (e) {
       return { ok: false, error: errMsg(e) }
@@ -256,16 +260,12 @@ class NhostProvider implements DataProvider {
   }
 
   async verifyEmail(userId: ID, code: string) {
-    // Nhost flow: email verification is link-based by default. When OTP is
-    // enabled on the project the 6-digit code arrives in the verification
-    // email; the auth client exposes sign-in with the OTP ticket defensively,
-    // otherwise we fall back to a session refresh so already-verified users pass.
     try {
-      const auth = getClient().auth as unknown as { signInEmailOtp?: (p: Record<string, unknown>) => Promise<{ error?: unknown }> }
-      if (typeof auth.signInEmailOtp === 'function') {
-        const res = await auth.signInEmailOtp({ otp: code })
-        if (res.error) return { ok: false, error: errMsg(res.error) }
-      }
+      const user = getClient().auth.getUser()
+      const email = user?.email ?? ''
+      if (!email) return { ok: false, error: 'No email found' }
+      const res = await callFn<{ ok: boolean }>('verify-otp', { email, otp: code })
+      if (res.error) return { ok: false, error: res.error }
       await getClient().auth.refreshSession()
       return { ok: true, data: { ok: true } }
     } catch (e) {
