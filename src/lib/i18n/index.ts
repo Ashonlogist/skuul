@@ -75,6 +75,7 @@ const en = {
   auth: {
     signIn: 'Sign in',
     signUp: 'Create your account',
+    continue: 'Continue',
     email: 'Email address',
     password: 'Password',
     confirmPassword: 'Confirm password',
@@ -390,6 +391,7 @@ const twi: DeepPartial<typeof en> = {
   },
   auth: {
     signIn: 'Kɔ mu',
+    continue: 'Toa so',
     signUp: 'Yɛ wo account',
     email: 'E-mail adrɛsi',
     password: 'Nsumɛn',
@@ -680,6 +682,7 @@ const ga: DeepPartial<typeof en> = {
   },
   auth: {
     signIn: 'Bote shishi',
+    continue: 'Yi gbɛ jii',
     signUp: 'Fɔ̃ bo account',
     email: 'E-mail adrɛsi',
     password: 'Sɛɛmi',
@@ -955,6 +958,7 @@ const ewe: DeepPartial<typeof en> = {
   },
   auth: {
     signIn: 'Ge ɖe eme',
+    continue: 'Tsɔ eƒoƒo',
     signUp: 'Wɔ wò account',
     email: 'E-mail',
     password: 'Nyanya',
