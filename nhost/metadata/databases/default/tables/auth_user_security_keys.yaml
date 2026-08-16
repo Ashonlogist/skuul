@@ -1,0 +1,14 @@
+table:
+  name: user_security_keys
+  schema: auth
+configuration:
+  custom_root_fields:
+    select: authUserSecurityKeys
+    select_by_pk: authUserSecurityKeys
+    select_aggregate: authUserSecurityKeysAggregate
+    insert: insert_authUserSecurityKeys
+    insert_one: insert_authUserSecurityKeys
+    update: update_authUserSecurityKeys
+    update_by_pk: update_authUserSecurityKeys
+    delete: delete_authUserSecurityKeys
+    delete_by_pk: delete_authUserSecurityKeys

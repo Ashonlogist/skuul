@@ -1,0 +1,14 @@
+table:
+  name: user_providers
+  schema: auth
+configuration:
+  custom_root_fields:
+    select: authUserProviders
+    select_by_pk: authUserProviders
+    select_aggregate: authUserProvidersAggregate
+    insert: insert_authUserProviders
+    insert_one: insert_authUserProviders
+    update: update_authUserProviders
+    update_by_pk: update_authUserProviders
+    delete: delete_authUserProviders
+    delete_by_pk: delete_authUserProviders

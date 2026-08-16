@@ -1,0 +1,14 @@
+table:
+  name: schema_migrations
+  schema: auth
+configuration:
+  custom_root_fields:
+    select: authSchemaMigrations
+    select_by_pk: authSchemaMigrations
+    select_aggregate: authSchemaMigrationsAggregate
+    insert: insert_authSchemaMigrations
+    insert_one: insert_authSchemaMigrations
+    update: update_authSchemaMigrations
+    update_by_pk: update_authSchemaMigrations
+    delete: delete_authSchemaMigrations
+    delete_by_pk: delete_authSchemaMigrations

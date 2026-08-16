@@ -1,0 +1,14 @@
+table:
+  name: refresh_token_types
+  schema: auth
+configuration:
+  custom_root_fields:
+    select: authRefreshTokenTypes
+    select_by_pk: authRefreshTokenTypes
+    select_aggregate: authRefreshTokenTypesAggregate
+    insert: insert_authRefreshTokenTypes
+    insert_one: insert_authRefreshTokenTypes
+    update: update_authRefreshTokenTypes
+    update_by_pk: update_authRefreshTokenTypes
+    delete: delete_authRefreshTokenTypes
+    delete_by_pk: delete_authRefreshTokenTypes
