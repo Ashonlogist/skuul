@@ -22,7 +22,7 @@ export default async (req: any, res: any) => {
     } catch {
       const crypto = await import('crypto')
       const h = crypto.createHash('sha256').update(password ?? '').digest('hex')
-      okHash = h === hash.replace('$sha256$', '')
+      okHash = h === hash.replace(/^\$sha256\$/, '')
     }
     if (!okHash) return bad(res, 'invalid credentials', 401)
 
