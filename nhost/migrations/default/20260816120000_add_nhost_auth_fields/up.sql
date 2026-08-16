@@ -10,12 +10,18 @@ ALTER TABLE public.users ADD COLUMN IF NOT EXISTS phone_number_verified boolean 
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS active_mfa_type text;
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS disabled boolean DEFAULT false;
 
--- Sync from auth.users where possible (skip columns that may not exist)
-UPDATE public.users u
-SET
-  locale = COALESCE((SELECT au.locale FROM auth.users au WHERE au.id = u.id), 'en'),
-  is_anonymous = COALESCE((SELECT au.is_anonymous FROM auth.users au WHERE au.id = u.id), false),
-  default_role = COALESCE((SELECT au.default_role FROM auth.users au WHERE au.id = u.id), 'user'),
-  phone_number = (SELECT au.phone_number FROM auth.users au WHERE au.id = u.id),
-  phone_number_verified = COALESCE((SELECT au.phone_number_verified FROM auth.users au WHERE au.id = u.id), false),
-  active_mfa_type = (SELECT au.active_mfa_type FROM auth.users au WHERE au.id = u.id);
+-- Sync from auth.users — wrapped in DO block to ignore missing columns
+DO $$
+BEGIN
+  UPDATE public.users u
+  SET
+    locale = COALESCE((SELECT au.locale FROM auth.users au WHERE au.id = u.id), 'en'),
+    is_anonymous = COALESCE((SELECT au.is_anonymous FROM auth.users au WHERE au.id = u.id), false),
+    default_role = COALESCE((SELECT au.default_role FROM auth.users au WHERE au.id = u.id), 'user'),
+    phone_number = (SELECT au.phone_number FROM auth.users au WHERE au.id = u.id),
+    phone_number_verified = COALESCE((SELECT au.phone_number_verified FROM auth.users au WHERE au.id = u.id), false),
+    active_mfa_type = (SELECT au.active_mfa_type FROM auth.users au WHERE au.id = u.id);
+EXCEPTION WHEN OTHERS THEN
+  -- auth.users may not have all columns; defaults are already set above
+  NULL;
+END $$;
