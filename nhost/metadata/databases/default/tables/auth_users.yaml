@@ -1,32 +1,3 @@
 table:
   name: users
   schema: auth
-configuration:
-  custom_column_names:
-    id: id
-    created_at: createdAt
-    updated_at: updatedAt
-    last_seen: lastSeen
-    disabled: disabled
-    display_name: displayName
-    avatar_url: avatarUrl
-    locale: locale
-    email: email
-    phone_number: phoneNumber
-    password_hash: passwordHash
-    email_verified: emailVerified
-    phone_number_verified: phoneNumberVerified
-    new_email: newEmail
-    otp_method_last_used: otpMethodLastUsed
-    otp_hash: otpHash
-    otp_hash_expires_at: otpHashExpiresAt
-    is_anonymous: isAnonymous
-    totp_secret: totpSecret
-    active_mfa_type: activeMfaType
-    ticket: ticket
-    ticket_expires_at: ticketExpiresAt
-    webauthn_current_challenge: webauthnCurrentChallenge
-object_relationships:
-  - name: defaultRole
-    using:
-      foreign_key_constraint_on: default_role
