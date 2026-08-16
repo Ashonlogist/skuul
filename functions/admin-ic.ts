@@ -16,7 +16,22 @@ export default async (req: any, res: any) => {
       body: JSON.stringify({ type: 'get_inconsistent_metadata', args: {} }),
     })
     const j = await r.json().catch(() => null)
-    return ok(res, { status: r.status, url, result: j })
+    const r2 = await fetch(`${url}/v1/metadata`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        type: 'export_metadata',
+        args: {
+          tables: [
+            { table: { name: 'schools', schema: 'public' } },
+            { table: { name: 'enrollments', schema: 'public' } },
+          ],
+          allow_inconsistent_metadata: true,
+        },
+      }),
+    })
+    const j2 = await r2.json().catch(() => null)
+    return ok(res, { status: r.status, url, ic: j, export: j2 })
   } catch (e: any) {
     return ok(res, { error: e?.message })
   }
