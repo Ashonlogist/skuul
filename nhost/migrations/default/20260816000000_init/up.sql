@@ -698,10 +698,10 @@ BEGIN
 END $$;
 
 -- users: users may read/update themselves; admins manage via admin secret.
-CREATE POLICY "users_select_own" ON public.users FOR SELECT TO authenticated USING (id = auth.uid());
-CREATE POLICY "users_insert_own" ON public.users FOR INSERT TO authenticated WITH CHECK (id = auth.uid());
-CREATE POLICY "users_update_own" ON public.users FOR UPDATE TO authenticated USING (id = auth.uid()) WITH CHECK (id = auth.uid());
-CREATE POLICY "users_read_platform_admin" ON public.users FOR SELECT TO authenticated USING (EXISTS (SELECT 1 FROM auth.user_roles WHERE user_id = auth.uid() AND role = 'platform_admin'));
+CREATE POLICY "users_select_own" ON public.users FOR SELECT USING (id = auth.uid());
+CREATE POLICY "users_insert_own" ON public.users FOR INSERT WITH CHECK (id = auth.uid());
+CREATE POLICY "users_update_own" ON public.users FOR UPDATE USING (id = auth.uid()) WITH CHECK (id = auth.uid());
+CREATE POLICY "users_read_platform_admin" ON public.users FOR SELECT USING (EXISTS (SELECT 1 FROM auth.user_roles WHERE user_id = auth.uid() AND role = 'platform_admin'));
 
 -- Generic permissive policies for the main content/social tables. The app
 -- routes most writes through the signed-in user; tighten per-table as needed.
@@ -723,16 +723,16 @@ BEGIN
     'school_join_applications', 'reports', 'documents'
   )
   LOOP
-    EXECUTE format('CREATE POLICY %I ON public.%I FOR SELECT TO authenticated USING (true)', 'select_' || t, t);
-    EXECUTE format('CREATE POLICY %I ON public.%I FOR INSERT TO authenticated WITH CHECK (true)', 'insert_' || t, t);
-    EXECUTE format('CREATE POLICY %I ON public.%I FOR UPDATE TO authenticated USING (true) WITH CHECK (true)', 'update_' || t, t);
+    EXECUTE format('CREATE POLICY %I ON public.%I FOR SELECT USING (true)', 'select_' || t, t);
+    EXECUTE format('CREATE POLICY %I ON public.%I FOR INSERT WITH CHECK (true)', 'insert_' || t, t);
+    EXECUTE format('CREATE POLICY %I ON public.%I FOR UPDATE USING (true) WITH CHECK (true)', 'update_' || t, t);
   END LOOP;
 END $$;
 
 -- admin_audit_log is write-only for admins (via admin secret) and read-only for
 -- platform_admins; regular users get no access beyond the role's default deny.
-CREATE POLICY "audit_insert_admin" ON public.admin_audit_log FOR INSERT TO authenticated WITH CHECK (true);
-CREATE POLICY "audit_select_admin" ON public.admin_audit_log FOR SELECT TO authenticated USING ((SELECT role FROM public.users WHERE id = auth.uid()) = 'platform_admin');
+CREATE POLICY "audit_insert_admin" ON public.admin_audit_log FOR INSERT WITH CHECK (true);
+CREATE POLICY "audit_select_admin" ON public.admin_audit_log FOR SELECT USING ((SELECT role FROM public.users WHERE id = auth.uid()) = 'platform_admin');
 ALTER TABLE public.admin_audit_log ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_audit_log FORCE ROW LEVEL SECURITY;
 
