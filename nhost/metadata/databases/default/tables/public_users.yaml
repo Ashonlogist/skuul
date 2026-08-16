@@ -20,4 +20,9 @@ configuration:
 object_relationships:
   - name: defaultRole
     using:
-      foreign_key_constraint_on: default_role
+      manual_configuration:
+        remote_table:
+          schema: auth
+          name: roles
+        column_mapping:
+          default_role: role
