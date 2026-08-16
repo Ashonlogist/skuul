@@ -1,6 +1,8 @@
 import { gql, ok, bad } from './_utils/gql'
 
 // POST /v1/functions/creator-scoring  body: { period: string, poolCedis: number }
+// period: ISO 8601 start-of-window timestamp (used as the timestamptz filter
+// for engagement_events.created_at and stored on each creator_scores row).
 // Computes each creator's weighted engagement score and allocates the creator
 // pool proportionally. Writes creator_scores rows + ledger earnings, and
 // credits each creator's payout_balance (up to their payout balance limit).
@@ -36,7 +38,7 @@ export default async (req: any, res: any) => {
       engagement: { user_id: string; event_type: string; weight: number }[]
       enrollments: { classroom: { teacher_id: string } }[]
     }>(
-      `query($p: String!) {
+      `query($p: timestamptz!) {
         reels { user_id duration_sec }
         engagement: engagement_events(where: { target_type: { _eq: "reel" }, created_at: { _gte: $p } }) { user_id event_type weight }
         enrollments: enrollments { classroom { teacher_id } }

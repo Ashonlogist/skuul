@@ -12,7 +12,7 @@ export default async (req: any, res: any) => {
       signups: { created_at: string }[]
       orders: { total_cedis: number; status: string }[]
       subscriptions: { price_cedis: number; status: string }[]
-      schools: { id: string; name: string; enrollments_aggregate?: { aggregate: { count: number } } }[]
+      schools: { id: string; name: string; school_claims_aggregate?: { aggregate: { count: number } } }[]
       reels: { user_id: string }[]
       creators: { id: string; display_name: string }[]
       moderation: { pending_reels: { aggregate: { count: number } }; pending_posts: { aggregate: { count: number } }; pending_items: { aggregate: { count: number } } }
@@ -25,7 +25,7 @@ export default async (req: any, res: any) => {
         signups: users(order_by: { created_at: asc }) { created_at }
         orders(where: { status: { _eq: "paid" } }) { total_cedis status }
         subscriptions { price_cedis status }
-        schools { id name enrollments_aggregate { aggregate { count } } }
+        schools { id name school_claims_aggregate { aggregate { count } } }
         reels { user_id }
         creators: users(where: { role: { _nin: ["platform_admin"] } }) { id display_name }
         moderation {
@@ -49,7 +49,7 @@ export default async (req: any, res: any) => {
     for (const r of d.reels ?? []) reelCountByUser[r.user_id] = (reelCountByUser[r.user_id] ?? 0) + 1
 
     const topSchools = (d.schools ?? [])
-      .map((s) => ({ schoolId: s.id, schoolName: s.name, score: s.enrollments_aggregate?.aggregate?.count ?? 0 }))
+      .map((s) => ({ schoolId: s.id, schoolName: s.name, score: s.school_claims_aggregate?.aggregate?.count ?? 0 }))
       .sort((a, b) => b.score - a.score)
       .slice(0, 5)
 

@@ -1,17 +1,3 @@
 table:
   name: admin_audit_log
   schema: public
-select_permissions:
-  - role: admin
-    permission:
-      columns:
-          - id
-          - actor_user_id
-          - action
-          - target_type
-          - target_id
-          - detail
-          - created_at
-      filter: {}
-      allow_aggregations: true
-
