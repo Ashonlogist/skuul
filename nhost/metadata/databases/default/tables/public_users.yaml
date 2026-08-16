@@ -1,3 +1,6 @@
 table:
   name: users
   schema: public
+configuration:
+  custom_column_names:
+    display_name: displayName
