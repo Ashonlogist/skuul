@@ -1,0 +1,54 @@
+table:
+  name: qa_questions
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - title
+          - body_markdown
+          - subject
+          - education_level
+          - image_url
+          - status
+          - reported
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - title
+          - body_markdown
+          - subject
+          - education_level
+          - image_url
+          - status
+          - reported
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - title
+          - body_markdown
+          - subject
+          - education_level
+          - image_url
+          - status
+          - reported
+          - created_at
+      filter: {}
+      check: {}
+

@@ -1,0 +1,60 @@
+table:
+  name: project_archive_entries
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - title
+          - level
+          - kind
+          - subject
+          - school_name
+          - year
+          - author_name
+          - abstract_markdown
+          - file_url
+          - moderation_status
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - title
+          - level
+          - kind
+          - subject
+          - school_name
+          - year
+          - author_name
+          - abstract_markdown
+          - file_url
+          - moderation_status
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - title
+          - level
+          - kind
+          - subject
+          - school_name
+          - year
+          - author_name
+          - abstract_markdown
+          - file_url
+          - moderation_status
+          - created_at
+      filter: {}
+      check: {}
+

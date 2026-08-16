@@ -1,0 +1,45 @@
+table:
+  name: reports
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - reporter_id
+          - target_type
+          - target_id
+          - reason
+          - status
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - reporter_id
+          - target_type
+          - target_id
+          - reason
+          - status
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - reporter_id
+          - target_type
+          - target_id
+          - reason
+          - status
+          - created_at
+      filter: {}
+      check: {}
+

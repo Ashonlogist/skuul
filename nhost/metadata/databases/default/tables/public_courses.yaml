@@ -1,0 +1,60 @@
+table:
+  name: courses
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - title
+          - education_level
+          - subject
+          - topic
+          - description
+          - credit_hours
+          - is_official
+          - teacher_id
+          - classroom_id
+          - price_cedis
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - title
+          - education_level
+          - subject
+          - topic
+          - description
+          - credit_hours
+          - is_official
+          - teacher_id
+          - classroom_id
+          - price_cedis
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - title
+          - education_level
+          - subject
+          - topic
+          - description
+          - credit_hours
+          - is_official
+          - teacher_id
+          - classroom_id
+          - price_cedis
+          - created_at
+      filter: {}
+      check: {}
+

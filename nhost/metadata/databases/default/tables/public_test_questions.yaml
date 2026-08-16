@@ -1,0 +1,48 @@
+table:
+  name: test_questions
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - test_id
+          - question_markdown
+          - options
+          - correct_answer
+          - solution_markdown
+          - marks
+          - kind
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - test_id
+          - question_markdown
+          - options
+          - correct_answer
+          - solution_markdown
+          - marks
+          - kind
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - test_id
+          - question_markdown
+          - options
+          - correct_answer
+          - solution_markdown
+          - marks
+          - kind
+      filter: {}
+      check: {}
+

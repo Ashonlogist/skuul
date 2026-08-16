@@ -1,0 +1,45 @@
+table:
+  name: guardian_consents
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - guardian_name
+          - guardian_phone
+          - status
+          - consented_at
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - guardian_name
+          - guardian_phone
+          - status
+          - consented_at
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - guardian_name
+          - guardian_phone
+          - status
+          - consented_at
+          - created_at
+      filter: {}
+      check: {}
+

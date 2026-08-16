@@ -1,0 +1,45 @@
+table:
+  name: school_join_applications
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - school_id
+          - user_id
+          - status
+          - reviewed_by
+          - reviewed_at
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - school_id
+          - user_id
+          - status
+          - reviewed_by
+          - reviewed_at
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - school_id
+          - user_id
+          - status
+          - reviewed_by
+          - reviewed_at
+          - created_at
+      filter: {}
+      check: {}
+

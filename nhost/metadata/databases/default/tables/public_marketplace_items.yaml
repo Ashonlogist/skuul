@@ -1,0 +1,60 @@
+table:
+  name: marketplace_items
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - kind
+          - title
+          - description
+          - price_cedis
+          - cover_url
+          - file_url
+          - school_id
+          - seller_id
+          - seller_kind
+          - moderation_status
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - kind
+          - title
+          - description
+          - price_cedis
+          - cover_url
+          - file_url
+          - school_id
+          - seller_id
+          - seller_kind
+          - moderation_status
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - kind
+          - title
+          - description
+          - price_cedis
+          - cover_url
+          - file_url
+          - school_id
+          - seller_id
+          - seller_kind
+          - moderation_status
+          - created_at
+      filter: {}
+      check: {}
+

@@ -1,0 +1,45 @@
+table:
+  name: enrollments
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - classroom_id
+          - user_id
+          - status
+          - payment_method
+          - amount_paid_cedis
+          - enrolled_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - classroom_id
+          - user_id
+          - status
+          - payment_method
+          - amount_paid_cedis
+          - enrolled_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - classroom_id
+          - user_id
+          - status
+          - payment_method
+          - amount_paid_cedis
+          - enrolled_at
+      filter: {}
+      check: {}
+

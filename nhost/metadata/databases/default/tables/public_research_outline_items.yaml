@@ -1,0 +1,36 @@
+table:
+  name: research_outline_items
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - project_id
+          - title
+          - notes
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - project_id
+          - title
+          - notes
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - project_id
+          - title
+          - notes
+      filter: {}
+      check: {}
+

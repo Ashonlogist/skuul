@@ -1,0 +1,36 @@
+table:
+  name: post_subscriptions
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - subscriber_id
+          - author_id
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - subscriber_id
+          - author_id
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - subscriber_id
+          - author_id
+          - created_at
+      filter: {}
+      check: {}
+

@@ -1,0 +1,51 @@
+table:
+  name: events
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - title
+          - description
+          - starts_at
+          - ends_at
+          - kind
+          - school_id
+          - reminder_sent
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - title
+          - description
+          - starts_at
+          - ends_at
+          - kind
+          - school_id
+          - reminder_sent
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - title
+          - description
+          - starts_at
+          - ends_at
+          - kind
+          - school_id
+          - reminder_sent
+          - created_at
+      filter: {}
+      check: {}
+

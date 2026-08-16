@@ -1,0 +1,36 @@
+table:
+  name: whiteboard_snapshots
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - session_id
+          - data_url
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - session_id
+          - data_url
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - session_id
+          - data_url
+          - created_at
+      filter: {}
+      check: {}
+

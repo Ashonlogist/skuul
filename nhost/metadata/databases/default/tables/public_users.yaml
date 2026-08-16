@@ -1,0 +1,102 @@
+table:
+  name: users
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - email
+          - phone
+          - display_name
+          - role
+          - created_at
+          - updated_at
+          - education_level
+          - school_id
+          - school_name
+          - program
+          - dob
+          - requires_guardian
+          - guardian
+          - guardian_consent_status
+          - teacher_verification_tier
+          - teacher_verification_reason
+          - payout_balance_limit_cedis
+          - payout_balance
+          - content_review_priority
+          - avatar_url
+          - bio
+          - local_language
+          - onboarded
+          - subscribed
+          - suspended
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - email
+          - phone
+          - display_name
+          - role
+          - created_at
+          - updated_at
+          - education_level
+          - school_id
+          - school_name
+          - program
+          - dob
+          - requires_guardian
+          - guardian
+          - guardian_consent_status
+          - teacher_verification_tier
+          - teacher_verification_reason
+          - payout_balance_limit_cedis
+          - payout_balance
+          - content_review_priority
+          - avatar_url
+          - bio
+          - local_language
+          - onboarded
+          - subscribed
+          - suspended
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - email
+          - phone
+          - display_name
+          - role
+          - created_at
+          - updated_at
+          - education_level
+          - school_id
+          - school_name
+          - program
+          - dob
+          - requires_guardian
+          - guardian
+          - guardian_consent_status
+          - teacher_verification_tier
+          - teacher_verification_reason
+          - payout_balance_limit_cedis
+          - payout_balance
+          - content_review_priority
+          - avatar_url
+          - bio
+          - local_language
+          - onboarded
+          - subscribed
+          - suspended
+      filter: {}
+      check: {}
+

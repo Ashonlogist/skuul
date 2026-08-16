@@ -1,0 +1,72 @@
+table:
+  name: reels
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - title
+          - description
+          - subject
+          - education_level
+          - video_url
+          - video_low_url
+          - thumb_url
+          - duration_sec
+          - source_kind
+          - source_lesson_id
+          - transcript_id
+          - moderation_status
+          - reported
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - title
+          - description
+          - subject
+          - education_level
+          - video_url
+          - video_low_url
+          - thumb_url
+          - duration_sec
+          - source_kind
+          - source_lesson_id
+          - transcript_id
+          - moderation_status
+          - reported
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - title
+          - description
+          - subject
+          - education_level
+          - video_url
+          - video_low_url
+          - thumb_url
+          - duration_sec
+          - source_kind
+          - source_lesson_id
+          - transcript_id
+          - moderation_status
+          - reported
+          - created_at
+      filter: {}
+      check: {}
+

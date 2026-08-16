@@ -1,0 +1,45 @@
+table:
+  name: ledger_entries
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - type
+          - user_id
+          - amount_cedis
+          - reference_id
+          - note
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - type
+          - user_id
+          - amount_cedis
+          - reference_id
+          - note
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - type
+          - user_id
+          - amount_cedis
+          - reference_id
+          - note
+          - created_at
+      filter: {}
+      check: {}
+

@@ -1,0 +1,36 @@
+table:
+  name: library_items
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - item_id
+          - purchased_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - item_id
+          - purchased_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - item_id
+          - purchased_at
+      filter: {}
+      check: {}
+

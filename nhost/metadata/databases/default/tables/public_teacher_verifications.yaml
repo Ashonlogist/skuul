@@ -1,0 +1,51 @@
+table:
+  name: teacher_verifications
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - tier
+          - statement
+          - school_id
+          - status
+          - reviewed_by
+          - reviewed_at
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - tier
+          - statement
+          - school_id
+          - status
+          - reviewed_by
+          - reviewed_at
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - tier
+          - statement
+          - school_id
+          - status
+          - reviewed_by
+          - reviewed_at
+          - created_at
+      filter: {}
+      check: {}
+

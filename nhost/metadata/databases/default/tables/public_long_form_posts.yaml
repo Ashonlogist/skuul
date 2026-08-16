@@ -1,0 +1,57 @@
+table:
+  name: long_form_posts
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - title
+          - body_markdown
+          - cover_image_url
+          - visibility
+          - tags
+          - status
+          - reported
+          - created_at
+          - updated_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - title
+          - body_markdown
+          - cover_image_url
+          - visibility
+          - tags
+          - status
+          - reported
+          - created_at
+          - updated_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - title
+          - body_markdown
+          - cover_image_url
+          - visibility
+          - tags
+          - status
+          - reported
+          - created_at
+          - updated_at
+      filter: {}
+      check: {}
+

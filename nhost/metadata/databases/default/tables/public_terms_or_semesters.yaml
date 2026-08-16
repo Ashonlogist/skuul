@@ -1,0 +1,48 @@
+table:
+  name: terms_or_semesters
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - school_id
+          - academic_year_id
+          - name
+          - kind
+          - start_date
+          - end_date
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - school_id
+          - academic_year_id
+          - name
+          - kind
+          - start_date
+          - end_date
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - school_id
+          - academic_year_id
+          - name
+          - kind
+          - start_date
+          - end_date
+          - created_at
+      filter: {}
+      check: {}
+

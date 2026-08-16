@@ -1,0 +1,39 @@
+table:
+  name: club_posts
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - club_id
+          - user_id
+          - body
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - club_id
+          - user_id
+          - body
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - club_id
+          - user_id
+          - body
+          - created_at
+      filter: {}
+      check: {}
+

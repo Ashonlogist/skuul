@@ -1,0 +1,48 @@
+table:
+  name: research_sources
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - project_id
+          - title
+          - authors
+          - url
+          - citation_style
+          - notes
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - project_id
+          - title
+          - authors
+          - url
+          - citation_style
+          - notes
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - project_id
+          - title
+          - authors
+          - url
+          - citation_style
+          - notes
+          - created_at
+      filter: {}
+      check: {}
+

@@ -1,0 +1,54 @@
+table:
+  name: gpa_summaries
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - academic_year_id
+          - term_or_semester_id
+          - school_id
+          - gpa
+          - aggregate
+          - credit_hours_taken
+          - is_cumulative
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - academic_year_id
+          - term_or_semester_id
+          - school_id
+          - gpa
+          - aggregate
+          - credit_hours_taken
+          - is_cumulative
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - user_id
+          - academic_year_id
+          - term_or_semester_id
+          - school_id
+          - gpa
+          - aggregate
+          - credit_hours_taken
+          - is_cumulative
+          - created_at
+      filter: {}
+      check: {}
+

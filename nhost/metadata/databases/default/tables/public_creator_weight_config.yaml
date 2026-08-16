@@ -1,0 +1,33 @@
+table:
+  name: creator_weight_config
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - key
+          - value
+          - updated_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - key
+          - value
+          - updated_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - key
+          - value
+          - updated_at
+      filter: {}
+      check: {}
+

@@ -1,0 +1,48 @@
+table:
+  name: leaderboards
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - scope
+          - user_id
+          - school_id
+          - metric
+          - score
+          - period
+          - updated_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - scope
+          - user_id
+          - school_id
+          - metric
+          - score
+          - period
+          - updated_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - scope
+          - user_id
+          - school_id
+          - metric
+          - score
+          - period
+          - updated_at
+      filter: {}
+      check: {}
+

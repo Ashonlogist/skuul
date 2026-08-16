@@ -1,0 +1,63 @@
+table:
+  name: tests
+  schema: public
+select_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - title
+          - exam_type
+          - subject
+          - education_level
+          - kind
+          - duration_minutes
+          - question_count
+          - creator_id
+          - classroom_id
+          - is_public
+          - review_status
+          - created_at
+      filter: {}
+      allow_aggregations: true
+
+insert_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - title
+          - exam_type
+          - subject
+          - education_level
+          - kind
+          - duration_minutes
+          - question_count
+          - creator_id
+          - classroom_id
+          - is_public
+          - review_status
+          - created_at
+      check: {}
+      set: {}
+
+update_permissions:
+  - role: user
+    permission:
+      columns:
+          - id
+          - title
+          - exam_type
+          - subject
+          - education_level
+          - kind
+          - duration_minutes
+          - question_count
+          - creator_id
+          - classroom_id
+          - is_public
+          - review_status
+          - created_at
+      filter: {}
+      check: {}
+
