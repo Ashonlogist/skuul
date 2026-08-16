@@ -80,7 +80,7 @@ const en = {
     confirmPassword: 'Confirm password',
     fullName: 'Full name',
     phone: 'Phone number (optional)',
-    signInTitle: 'Akwaaba back, skuuldent',
+    signInTitle: 'Welcome back, skuuldent',
     signInSubtitle: 'Students teach, students learn.',
     signUpTitle: 'Akwaaba to Skuul',
     signUpSubtitle: 'Join the community where students teach students.',
