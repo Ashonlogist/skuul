@@ -1,6 +1,26 @@
 table:
   name: tests
   schema: public
+object_relationships:
+  - name: classroom
+    using:
+      foreign_key_constraint_on: classroom_id
+
+array_relationships:
+  - name: test_attempts
+    using:
+      foreign_key_constraint_on:
+        column: test_id
+        table:
+          name: test_attempts
+          schema: public
+  - name: test_questions
+    using:
+      foreign_key_constraint_on:
+        column: test_id
+        table:
+          name: test_questions
+          schema: public
 select_permissions:
   - role: user
     permission:

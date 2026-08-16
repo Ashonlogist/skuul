@@ -1,6 +1,10 @@
 table:
   name: reel_comments
   schema: public
+object_relationships:
+  - name: reel
+    using:
+      foreign_key_constraint_on: reel_id
 select_permissions:
   - role: user
     permission:

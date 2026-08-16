@@ -1,6 +1,13 @@
 table:
   name: lessons
   schema: public
+object_relationships:
+  - name: classroom
+    using:
+      foreign_key_constraint_on: classroom_id
+  - name: course
+    using:
+      foreign_key_constraint_on: course_id
 select_permissions:
   - role: user
     permission:

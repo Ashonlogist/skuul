@@ -1,6 +1,13 @@
 table:
   name: terms_or_semesters
   schema: public
+object_relationships:
+  - name: academic_year
+    using:
+      foreign_key_constraint_on: academic_year_id
+  - name: school
+    using:
+      foreign_key_constraint_on: school_id
 select_permissions:
   - role: user
     permission:

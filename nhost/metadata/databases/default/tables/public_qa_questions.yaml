@@ -1,6 +1,21 @@
 table:
   name: qa_questions
   schema: public
+array_relationships:
+  - name: answer_verifications
+    using:
+      foreign_key_constraint_on:
+        column: question_id
+        table:
+          name: answer_verifications
+          schema: public
+  - name: qa_answers
+    using:
+      foreign_key_constraint_on:
+        column: question_id
+        table:
+          name: qa_answers
+          schema: public
 select_permissions:
   - role: user
     permission:

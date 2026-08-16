@@ -1,6 +1,42 @@
 table:
   name: classrooms
   schema: public
+array_relationships:
+  - name: courses
+    using:
+      foreign_key_constraint_on:
+        column: classroom_id
+        table:
+          name: courses
+          schema: public
+  - name: enrollments
+    using:
+      foreign_key_constraint_on:
+        column: classroom_id
+        table:
+          name: enrollments
+          schema: public
+  - name: lessons
+    using:
+      foreign_key_constraint_on:
+        column: classroom_id
+        table:
+          name: lessons
+          schema: public
+  - name: live_sessions
+    using:
+      foreign_key_constraint_on:
+        column: classroom_id
+        table:
+          name: live_sessions
+          schema: public
+  - name: tests
+    using:
+      foreign_key_constraint_on:
+        column: classroom_id
+        table:
+          name: tests
+          schema: public
 select_permissions:
   - role: user
     permission:

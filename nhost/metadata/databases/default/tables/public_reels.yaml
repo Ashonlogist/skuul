@@ -1,6 +1,14 @@
 table:
   name: reels
   schema: public
+array_relationships:
+  - name: reel_comments
+    using:
+      foreign_key_constraint_on:
+        column: reel_id
+        table:
+          name: reel_comments
+          schema: public
 select_permissions:
   - role: user
     permission:

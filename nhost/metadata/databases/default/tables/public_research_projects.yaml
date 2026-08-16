@@ -1,6 +1,21 @@
 table:
   name: research_projects
   schema: public
+array_relationships:
+  - name: research_outline_items
+    using:
+      foreign_key_constraint_on:
+        column: project_id
+        table:
+          name: research_outline_items
+          schema: public
+  - name: research_sources
+    using:
+      foreign_key_constraint_on:
+        column: project_id
+        table:
+          name: research_sources
+          schema: public
 select_permissions:
   - role: user
     permission:

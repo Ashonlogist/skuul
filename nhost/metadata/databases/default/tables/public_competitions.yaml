@@ -1,6 +1,14 @@
 table:
   name: competitions
   schema: public
+array_relationships:
+  - name: competition_entries
+    using:
+      foreign_key_constraint_on:
+        column: competition_id
+        table:
+          name: competition_entries
+          schema: public
 select_permissions:
   - role: user
     permission:

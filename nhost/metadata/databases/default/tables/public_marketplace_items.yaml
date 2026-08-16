@@ -1,6 +1,19 @@
 table:
   name: marketplace_items
   schema: public
+object_relationships:
+  - name: school
+    using:
+      foreign_key_constraint_on: school_id
+
+array_relationships:
+  - name: library_items
+    using:
+      foreign_key_constraint_on:
+        column: item_id
+        table:
+          name: library_items
+          schema: public
 select_permissions:
   - role: user
     permission:

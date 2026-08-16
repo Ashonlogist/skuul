@@ -1,6 +1,10 @@
 table:
   name: qa_answers
   schema: public
+object_relationships:
+  - name: question
+    using:
+      foreign_key_constraint_on: question_id
 select_permissions:
   - role: user
     permission:
