@@ -1,102 +1,145 @@
 table:
   name: users
   schema: public
+configuration:
+  custom_column_names:
+    id: id
+    email: email
+    phone: phone
+    display_name: displayName
+    role: role
+    created_at: createdAt
+    updated_at: updatedAt
+    education_level: educationLevel
+    school_id: schoolId
+    school_name: schoolName
+    program: program
+    dob: dob
+    requires_guardian: requiresGuardian
+    guardian: guardian
+    guardian_consent_status: guardianConsentStatus
+    teacher_verification_tier: teacherVerificationTier
+    teacher_verification_reason: teacherVerificationReason
+    payout_balance_limit_cedis: payoutBalanceLimitCedis
+    payout_balance: payoutBalance
+    content_review_priority: contentReviewPriority
+    avatar_url: avatarUrl
+    bio: bio
+    local_language: localLanguage
+    onboarded: onboarded
+    subscribed: subscribed
+    suspended: suspended
 select_permissions:
   - role: user
     permission:
       columns:
-          - id
-          - email
-          - phone
-          - display_name
-          - role
-          - created_at
-          - updated_at
-          - education_level
-          - school_id
-          - school_name
-          - program
-          - dob
-          - requires_guardian
-          - guardian
-          - guardian_consent_status
-          - teacher_verification_tier
-          - teacher_verification_reason
-          - payout_balance_limit_cedis
-          - payout_balance
-          - content_review_priority
-          - avatar_url
-          - bio
-          - local_language
-          - onboarded
-          - subscribed
-          - suspended
+        - id
+        - email
+        - phone
+        - display_name
+        - role
+        - created_at
+        - updated_at
+        - education_level
+        - school_id
+        - school_name
+        - program
+        - dob
+        - requires_guardian
+        - guardian
+        - guardian_consent_status
+        - teacher_verification_tier
+        - teacher_verification_reason
+        - payout_balance_limit_cedis
+        - payout_balance
+        - content_review_priority
+        - avatar_url
+        - bio
+        - local_language
+        - onboarded
+        - subscribed
+        - suspended
       filter: {}
       allow_aggregations: true
-
+  - role: auth
+    permission:
+      columns:
+        - '*'
+      filter: {}
+      allow_aggregations: true
 insert_permissions:
   - role: user
     permission:
       columns:
-          - id
-          - email
-          - phone
-          - display_name
-          - role
-          - created_at
-          - updated_at
-          - education_level
-          - school_id
-          - school_name
-          - program
-          - dob
-          - requires_guardian
-          - guardian
-          - guardian_consent_status
-          - teacher_verification_tier
-          - teacher_verification_reason
-          - payout_balance_limit_cedis
-          - payout_balance
-          - content_review_priority
-          - avatar_url
-          - bio
-          - local_language
-          - onboarded
-          - subscribed
-          - suspended
+        - id
+        - email
+        - phone
+        - display_name
+        - role
+        - created_at
+        - updated_at
+        - education_level
+        - school_id
+        - school_name
+        - program
+        - dob
+        - requires_guardian
+        - guardian
+        - guardian_consent_status
+        - teacher_verification_tier
+        - teacher_verification_reason
+        - payout_balance_limit_cedis
+        - payout_balance
+        - content_review_priority
+        - avatar_url
+        - bio
+        - local_language
+        - onboarded
+        - subscribed
+        - suspended
       check: {}
       set: {}
-
+  - role: auth
+    permission:
+      columns:
+        - '*'
+      check: {}
+      set: {}
 update_permissions:
   - role: user
     permission:
       columns:
-          - id
-          - email
-          - phone
-          - display_name
-          - role
-          - created_at
-          - updated_at
-          - education_level
-          - school_id
-          - school_name
-          - program
-          - dob
-          - requires_guardian
-          - guardian
-          - guardian_consent_status
-          - teacher_verification_tier
-          - teacher_verification_reason
-          - payout_balance_limit_cedis
-          - payout_balance
-          - content_review_priority
-          - avatar_url
-          - bio
-          - local_language
-          - onboarded
-          - subscribed
-          - suspended
+        - id
+        - email
+        - phone
+        - display_name
+        - role
+        - created_at
+        - updated_at
+        - education_level
+        - school_id
+        - school_name
+        - program
+        - dob
+        - requires_guardian
+        - guardian
+        - guardian_consent_status
+        - teacher_verification_tier
+        - teacher_verification_reason
+        - payout_balance_limit_cedis
+        - payout_balance
+        - content_review_priority
+        - avatar_url
+        - bio
+        - local_language
+        - onboarded
+        - subscribed
+        - suspended
       filter: {}
       check: {}
-
+  - role: auth
+    permission:
+      columns:
+        - '*'
+      filter: {}
+      check: {}

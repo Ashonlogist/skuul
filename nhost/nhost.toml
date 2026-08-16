@@ -202,10 +202,10 @@ capacity = 1
 
 [provider.smtp]
 host = "smtp.resend.com"
-port = 465
+port = 587
 user = "resend"
 pass = { fromSecret = "SMTP_PASSWORD" }
-sender = "skuul@ashonlogist.website"
+sender = "Skuul <skuul@ashonlogist.website>"
 
 [storage]
 version = '0.14.0'
