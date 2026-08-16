@@ -1,0 +1,14 @@
+table:
+  name: pkce_authorization_codes
+  schema: auth
+configuration:
+  custom_root_fields:
+    select: authPkceAuthorizationCodes
+    select_by_pk: authPkceAuthorizationCode
+    select_aggregate: authPkceAuthorizationCodesAggregate
+    insert: insert_authPkceAuthorizationCodes
+    insert_one: insert_authPkceAuthorizationCode
+    update: update_authPkceAuthorizationCodes
+    update_by_pk: update_authPkceAuthorizationCode
+    delete: delete_authPkceAuthorizationCodes
+    delete_by_pk: delete_authPkceAuthorizationCode

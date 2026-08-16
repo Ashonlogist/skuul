@@ -1,0 +1,14 @@
+table:
+  name: schema_migrations
+  schema: storage
+configuration:
+  custom_root_fields:
+    select: storageSchemaMigrations
+    select_by_pk: storageSchemaMigration
+    select_aggregate: storageSchemaMigrationsAggregate
+    insert: insert_storageSchemaMigrations
+    insert_one: insert_storageSchemaMigration
+    update: update_storageSchemaMigrations
+    update_by_pk: update_storageSchemaMigration
+    delete: delete_storageSchemaMigrations
+    delete_by_pk: delete_storageSchemaMigration

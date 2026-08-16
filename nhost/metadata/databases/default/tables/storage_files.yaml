@@ -1,0 +1,14 @@
+table:
+  name: files
+  schema: storage
+configuration:
+  custom_root_fields:
+    select: storageFiles
+    select_by_pk: storageFile
+    select_aggregate: storageFilesAggregate
+    insert: insert_storageFiles
+    insert_one: insert_storageFile
+    update: update_storageFiles
+    update_by_pk: update_storageFile
+    delete: delete_storageFiles
+    delete_by_pk: delete_storageFile

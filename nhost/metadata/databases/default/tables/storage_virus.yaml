@@ -1,0 +1,14 @@
+table:
+  name: virus
+  schema: storage
+configuration:
+  custom_root_fields:
+    select: storageVirus
+    select_by_pk: storageVirus
+    select_aggregate: storageVirusAggregate
+    insert: insert_storageVirus
+    insert_one: insert_storageVirus
+    update: update_storageVirus
+    update_by_pk: update_storageVirus
+    delete: delete_storageVirus
+    delete_by_pk: delete_storageVirus

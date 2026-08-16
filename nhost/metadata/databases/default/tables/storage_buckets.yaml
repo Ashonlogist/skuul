@@ -1,0 +1,14 @@
+table:
+  name: buckets
+  schema: storage
+configuration:
+  custom_root_fields:
+    select: storageBuckets
+    select_by_pk: storageBucket
+    select_aggregate: storageBucketsAggregate
+    insert: insert_storageBuckets
+    insert_one: insert_storageBucket
+    update: update_storageBuckets
+    update_by_pk: update_storageBucket
+    delete: delete_storageBuckets
+    delete_by_pk: delete_storageBucket
