@@ -234,7 +234,7 @@ class NhostProvider implements DataProvider {
       const res = await getClient().auth.signUp({
         email: input.email,
         password: input.password,
-        options: { displayName: input.displayName, metadata: { phone: input.phone ?? '' } },
+        options: { displayName: input.displayName, metadata: { phone: input.phone ?? '' }, redirectTo: 'https://skuul.ashonlogist.website' },
       })
       if (res.error) return { ok: false, error: errMsg(res.error) }
       const userId = res.session?.user.id ?? ''

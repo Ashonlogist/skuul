@@ -200,6 +200,13 @@ capacity = 1
 
 [provider]
 
+[provider.smtp]
+host = "smtp.resend.com"
+port = 465
+user = "resend"
+pass = { fromSecret = "SMTP_PASSWORD" }
+sender = "skuul@ashonlogist.website"
+
 [storage]
 version = '0.14.0'
 
