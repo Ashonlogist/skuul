@@ -8,8 +8,9 @@ export function AuthLayout({ children, hero = true, title, subtitle }: { childre
         {hero && (
           <div className="hero">
             <span className="brand-logo" style={{ width: 52, height: 52, margin: '0 auto', display: 'grid', placeItems: 'center' }}>
-              <Brand />
+              <Brand compact />
             </span>
+            <span className="hero-badge">Akwaaba · Twi · Ga · Eʋegbe</span>
             <h1>{title ?? 'Skuul'}</h1>
             <p>{subtitle ?? 'Students teach, students learn.'}</p>
           </div>
