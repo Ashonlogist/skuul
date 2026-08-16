@@ -15,7 +15,9 @@ export default async (req: any, res: any) => {
       schools: { id: string; name: string; school_claims_aggregate?: { aggregate: { count: number } } }[]
       reels: { user_id: string }[]
       creators: { id: string; display_name: string }[]
-      moderation: { pending_reels: { aggregate: { count: number } }; pending_posts: { aggregate: { count: number } }; pending_items: { aggregate: { count: number } } }
+      pending_reels: { aggregate: { count: number } }
+      pending_posts: { aggregate: { count: number } }
+      pending_items: { aggregate: { count: number } }
       pending_payouts_aggregate: { aggregate: { sum: { amount_cedis: number } } }
       paid_payouts_aggregate: { aggregate: { sum: { amount_cedis: number } } }
     }>(
@@ -28,11 +30,9 @@ export default async (req: any, res: any) => {
         schools { id name school_claims_aggregate { aggregate { count } } }
         reels { user_id }
         creators: users(where: { role: { _nin: ["platform_admin"] } }) { id display_name }
-        moderation {
-          pending_reels: reels_aggregate(where: { moderation_status: { _eq: "pending" } }) { aggregate { count } }
-          pending_posts: long_form_posts_aggregate(where: { status: { _eq: "pending" } }) { aggregate { count } }
-          pending_items: marketplace_items_aggregate(where: { moderation_status: { _eq: "pending" } }) { aggregate { count } }
-        }
+        pending_reels: reels_aggregate(where: { moderation_status: { _eq: "pending" } }) { aggregate { count } }
+        pending_posts: long_form_posts_aggregate(where: { status: { _eq: "pending" } }) { aggregate { count } }
+        pending_items: marketplace_items_aggregate(where: { moderation_status: { _eq: "pending" } }) { aggregate { count } }
         pending_payouts_aggregate: payouts_aggregate(where: { status: { _eq: "pending" } }) { aggregate { sum { amount_cedis } } }
         paid_payouts_aggregate: payouts_aggregate(where: { status: { _eq: "paid" } }) { aggregate { sum { amount_cedis } } }
       }`,
@@ -80,9 +80,9 @@ export default async (req: any, res: any) => {
         pendingCedis: d.pending_payouts_aggregate?.aggregate?.sum?.amount_cedis ?? 0,
       },
       contentModerationQueue:
-        (d.moderation?.pending_reels?.aggregate?.count ?? 0) +
-        (d.moderation?.pending_posts?.aggregate?.count ?? 0) +
-        (d.moderation?.pending_items?.aggregate?.count ?? 0),
+        (d.pending_reels?.aggregate?.count ?? 0) +
+        (d.pending_posts?.aggregate?.count ?? 0) +
+        (d.pending_items?.aggregate?.count ?? 0),
     }
 
     return ok(res, { analytics })
