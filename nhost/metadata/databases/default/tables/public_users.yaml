@@ -10,3 +10,4 @@ configuration:
     created_at: createdAt
     updated_at: updatedAt
     email_verified: emailVerified
+    phone_number: phoneNumber
