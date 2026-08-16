@@ -701,7 +701,7 @@ END $$;
 CREATE POLICY "users_select_own" ON public.users FOR SELECT TO authenticated USING (id = auth.uid());
 CREATE POLICY "users_insert_own" ON public.users FOR INSERT TO authenticated WITH CHECK (id = auth.uid());
 CREATE POLICY "users_update_own" ON public.users FOR UPDATE TO authenticated USING (id = auth.uid()) WITH CHECK (id = auth.uid());
-CREATE POLICY "users_read_for_admin" ON public.users FOR SELECT TO authenticated USING ((SELECT role FROM public.users WHERE id = auth.uid()) = 'platform_admin');
+CREATE POLICY "users_read_platform_admin" ON public.users FOR SELECT TO authenticated USING (EXISTS (SELECT 1 FROM auth.user_roles WHERE user_id = auth.uid() AND role = 'platform_admin'));
 
 -- Generic permissive policies for the main content/social tables. The app
 -- routes most writes through the signed-in user; tighten per-table as needed.
