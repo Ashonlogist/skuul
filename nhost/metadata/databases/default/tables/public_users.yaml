@@ -3,16 +3,7 @@ table:
   schema: public
 configuration:
   custom_column_names:
-    id: id
-    email: email
     display_name: displayName
-    avatar_url: avatarUrl
-    metadata: metadata
-    roles: roles
-    default_role: defaultRole
-    email_verified: emailVerified
-    disabled: disabled
-    locale: locale
 array_relationships:
   - name: user_otps
     using:
