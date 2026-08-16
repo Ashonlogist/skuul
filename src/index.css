@@ -418,9 +418,9 @@ input, select, textarea { font: inherit; color: inherit; }
   .auth-split .app-main { margin-left: 0; display: flex; align-items: center; justify-content: center; padding: 40px; max-width: none; }
 
   /* Landing page */
-  .landing-hero { max-width: 640px; margin: 0 auto; padding: 80px 32px; }
-  .landing-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 960px; margin: 0 auto; }
-  .landing-footer { max-width: 960px; margin: 0 auto; }
+  .landing-hero { max-width: none; margin: 0; border-radius: 0; padding: 80px 32px; }
+  .landing-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 1100px; margin: 0 auto; padding: 40px 32px; }
+  .landing-footer { max-width: 1100px; margin: 0 auto; }
 }
 .row { display: flex; align-items: center; gap: 10px; }
 .between { justify-content: space-between; }
