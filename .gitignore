@@ -8,3 +8,9 @@ dist-ssr
 .DS_Store
 *.tsbuildinfo
 .vite
+.nhost
+.secrets
+.env.production
+
+# Local Netlify folder
+.netlify
