@@ -4,11 +4,11 @@ table:
 configuration:
   custom_root_fields:
     select: authRefreshTokens
-    select_by_pk: authRefreshTokens
+    select_by_pk: authRefreshToken
     select_aggregate: authRefreshTokensAggregate
     insert: insert_authRefreshTokens
-    insert_one: insert_authRefreshTokens
+    insert_one: insert_authRefreshToken
     update: update_authRefreshTokens
-    update_by_pk: update_authRefreshTokens
+    update_by_pk: update_authRefreshToken
     delete: delete_authRefreshTokens
-    delete_by_pk: delete_authRefreshTokens
+    delete_by_pk: delete_authRefreshToken

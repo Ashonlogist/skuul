@@ -4,11 +4,11 @@ table:
 configuration:
   custom_root_fields:
     select: authRefreshTokenTypes
-    select_by_pk: authRefreshTokenTypes
+    select_by_pk: authRefreshTokenType
     select_aggregate: authRefreshTokenTypesAggregate
     insert: insert_authRefreshTokenTypes
-    insert_one: insert_authRefreshTokenTypes
+    insert_one: insert_authRefreshTokenType
     update: update_authRefreshTokenTypes
-    update_by_pk: update_authRefreshTokenTypes
+    update_by_pk: update_authRefreshTokenType
     delete: delete_authRefreshTokenTypes
-    delete_by_pk: delete_authRefreshTokenTypes
+    delete_by_pk: delete_authRefreshTokenType

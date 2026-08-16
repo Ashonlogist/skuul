@@ -4,11 +4,11 @@ table:
 configuration:
   custom_root_fields:
     select: authUsers
-    select_by_pk: authUsers
+    select_by_pk: authUser
     select_aggregate: authUsersAggregate
     insert: insert_authUsers
-    insert_one: insert_authUsers
+    insert_one: insert_authUser
     update: update_authUsers
-    update_by_pk: update_authUsers
+    update_by_pk: update_authUser
     delete: delete_authUsers
-    delete_by_pk: delete_authUsers
+    delete_by_pk: delete_authUser

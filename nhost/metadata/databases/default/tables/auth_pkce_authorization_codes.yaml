@@ -4,11 +4,11 @@ table:
 configuration:
   custom_root_fields:
     select: authPkceAuthorizationCodes
-    select_by_pk: authPkceAuthorizationCodes
+    select_by_pk: authPkceAuthorizationCode
     select_aggregate: authPkceAuthorizationCodesAggregate
     insert: insert_authPkceAuthorizationCodes
-    insert_one: insert_authPkceAuthorizationCodes
+    insert_one: insert_authPkceAuthorizationCode
     update: update_authPkceAuthorizationCodes
-    update_by_pk: update_authPkceAuthorizationCodes
+    update_by_pk: update_authPkceAuthorizationCode
     delete: delete_authPkceAuthorizationCodes
-    delete_by_pk: delete_authPkceAuthorizationCodes
+    delete_by_pk: delete_authPkceAuthorizationCode

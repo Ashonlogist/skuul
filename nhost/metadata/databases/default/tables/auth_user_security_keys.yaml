@@ -4,11 +4,11 @@ table:
 configuration:
   custom_root_fields:
     select: authUserSecurityKeys
-    select_by_pk: authUserSecurityKeys
+    select_by_pk: authUserSecurityKey
     select_aggregate: authUserSecurityKeysAggregate
     insert: insert_authUserSecurityKeys
-    insert_one: insert_authUserSecurityKeys
+    insert_one: insert_authUserSecurityKey
     update: update_authUserSecurityKeys
-    update_by_pk: update_authUserSecurityKeys
+    update_by_pk: update_authUserSecurityKey
     delete: delete_authUserSecurityKeys
-    delete_by_pk: delete_authUserSecurityKeys
+    delete_by_pk: delete_authUserSecurityKey

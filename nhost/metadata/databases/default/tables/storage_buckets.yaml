@@ -1,8 +1,3 @@
 table:
   name: buckets
   schema: storage
-configuration:
-  custom_root_fields:
-    select: storageBuckets
-    select_by_pk: storageBuckets
-    select_aggregate: storageBucketsAggregate

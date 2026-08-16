@@ -1,8 +1,3 @@
 table:
   name: schema_migrations
   schema: storage
-configuration:
-  custom_root_fields:
-    select: storageSchemaMigrations
-    select_by_pk: storageSchemaMigrations
-    select_aggregate: storageSchemaMigrationsAggregate

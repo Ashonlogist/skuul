@@ -4,11 +4,11 @@ table:
 configuration:
   custom_root_fields:
     select: authProviders
-    select_by_pk: authProviders
+    select_by_pk: authProvider
     select_aggregate: authProvidersAggregate
     insert: insert_authProviders
-    insert_one: insert_authProviders
+    insert_one: insert_authProvider
     update: update_authProviders
-    update_by_pk: update_authProviders
+    update_by_pk: update_authProvider
     delete: delete_authProviders
-    delete_by_pk: delete_authProviders
+    delete_by_pk: delete_authProvider
