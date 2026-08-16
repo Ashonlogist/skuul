@@ -4,13 +4,8 @@
 -- Mirrors the tables + columns the NhostProvider in src/lib/providers/nhost.ts
 -- reads and writes through its generic GraphQL CRUD layer (see FIELDS/PK maps).
 -- All ids are uuid; timestamps are timestamptz; user_id columns reference
--- auth.users(id). RLS is enabled on every table; policies below are permissive
--- for the default Hasura 'user' role so the app can run end-to-end, but the
--- sensitive/audit tables (admin_audit_log, payouts review, reports) are
--- restricted to the 'admin' role / admin-secret serverless functions.
---
--- NOTE: tighten the per-table policies before production; every grant here is
--- a starting point, not a security review.
+-- auth.users(id). Access control is enforced by the Hasura GraphQL metadata
+-- permissions shipped in nhost/metadata/ (Zero Trust).
 -- ---------------------------------------------------------------------------
 
 -- Optional: a dedicated storage bucket for sensitive uploads (ID documents,
@@ -683,58 +678,13 @@ CREATE INDEX IF NOT EXISTS idx_notifications_user ON public.notifications (user_
 -- ---------------------------------------------------------------------------
 -- Row Level Security
 -- ---------------------------------------------------------------------------
--- Enable on every app table. Policies are written for the default Nhost role
--- 'user'. Serverless admin functions run with the admin secret and bypass RLS.
-
-DO $$
-DECLARE
-  t text;
-BEGIN
-  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'users'
-  LOOP
-    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
-  END LOOP;
-  ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
-END $$;
-
--- users: users may read/update themselves; admins manage via admin secret.
-CREATE POLICY "users_select_own" ON public.users FOR SELECT USING (id = auth.uid());
-CREATE POLICY "users_insert_own" ON public.users FOR INSERT WITH CHECK (id = auth.uid());
-CREATE POLICY "users_update_own" ON public.users FOR UPDATE USING (id = auth.uid()) WITH CHECK (id = auth.uid());
-CREATE POLICY "users_read_platform_admin" ON public.users FOR SELECT USING (EXISTS (SELECT 1 FROM auth.user_roles WHERE user_id = auth.uid() AND role = 'platform_admin'));
-
--- Generic permissive policies for the main content/social tables. The app
--- routes most writes through the signed-in user; tighten per-table as needed.
-DO $$
-DECLARE
-  t text;
-BEGIN
-  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename IN (
-    'schools', 'clubs', 'club_memberships', 'club_posts', 'classrooms', 'enrollments',
-    'courses', 'lessons', 'course_progress', 'academic_years', 'terms_or_semesters',
-    'grades', 'gpa_summaries', 'qa_questions', 'qa_answers', 'reels', 'reel_comments',
-    'follows', 'engagement_events', 'long_form_posts', 'post_subscriptions',
-    'research_projects', 'research_sources', 'research_outline_items', 'project_archive_entries',
-    'tests', 'test_questions', 'test_attempts', 'answer_verifications', 'competitions',
-    'competition_entries', 'leaderboards', 'news_posts', 'events', 'marketplace_items',
-    'orders', 'library_items', 'subscriptions', 'ledger_entries', 'creator_scores',
-    'payouts', 'teacher_verifications', 'guardian_consents', 'notifications',
-    'transcripts', 'live_sessions', 'whiteboard_snapshots', 'school_claims',
-    'school_join_applications', 'reports', 'documents'
-  )
-  LOOP
-    EXECUTE format('CREATE POLICY %I ON public.%I FOR SELECT USING (true)', 'select_' || t, t);
-    EXECUTE format('CREATE POLICY %I ON public.%I FOR INSERT WITH CHECK (true)', 'insert_' || t, t);
-    EXECUTE format('CREATE POLICY %I ON public.%I FOR UPDATE USING (true) WITH CHECK (true)', 'update_' || t, t);
-  END LOOP;
-END $$;
-
--- admin_audit_log is write-only for admins (via admin secret) and read-only for
--- platform_admins; regular users get no access beyond the role's default deny.
-CREATE POLICY "audit_insert_admin" ON public.admin_audit_log FOR INSERT WITH CHECK (true);
-CREATE POLICY "audit_select_admin" ON public.admin_audit_log FOR SELECT USING ((SELECT role FROM public.users WHERE id = auth.uid()) = 'platform_admin');
-ALTER TABLE public.admin_audit_log ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.admin_audit_log FORCE ROW LEVEL SECURITY;
+-- NOTE: Postgres-level RLS policies are intentionally NOT included in this
+-- migration. Nhost's managed Postgres does not ship Supabase-style helper roles
+-- (e.g. `authenticated`) or functions (e.g. `auth.uid()`), so policies that
+-- reference them fail at apply time. Authorization for the app is enforced by
+-- the Hasura GraphQL metadata permissions (see nhost/metadata/) instead, which
+-- is Nhost's Zero-Trust model. Direct DB access is disabled on the cloud
+-- project (Settings > Database > Public access is OFF).
 
 -- ---------------------------------------------------------------------------
 -- Sensitive storage bucket. Create the restricted bucket in the Nhost console:
