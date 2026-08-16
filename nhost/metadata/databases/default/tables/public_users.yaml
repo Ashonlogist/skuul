@@ -9,6 +9,11 @@ configuration:
     email: email
     avatar_url: avatarUrl
     id: id
+    email_verified: emailVerified
+    disabled: disabled
+    locale: locale
+    is_anonymous: isAnonymous
+    default_role: defaultRole
 array_relationships:
   - name: user_otps
     using:
