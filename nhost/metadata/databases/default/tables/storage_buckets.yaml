@@ -1,16 +1,3 @@
 table:
   name: buckets
   schema: storage
-select_permissions:
-  - role: user
-    permission:
-      columns: ['*']
-      filter: {}
-  - role: auth
-    permission:
-      columns: ['*']
-      filter: {}
-  - role: anonymous
-    permission:
-      columns: ['*']
-      filter: {}
