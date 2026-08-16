@@ -419,7 +419,8 @@ input, select, textarea { font: inherit; color: inherit; }
   .auth-split .hero p { max-width: 280px; font-size: 14px; }
   .auth-split .hero .hero-badge { font-size: 10px; letter-spacing: 0.3px; }
   .auth-split .hero .brand-logo { width: 44px !important; height: 44px !important; }
-  .auth-split .app-main { margin-left: 0; display: flex; align-items: center; justify-content: center; padding: 40px; max-width: none; }
+  .auth-split .app-main { margin-left: 0; display: flex; align-items: center; justify-content: center; padding: 40px; max-width: none; width: 100%; }
+  .auth-split .app-main .page { max-width: 420px; width: 100%; margin: 0; }
 
   /* Landing page */
   .landing-hero { max-width: none; margin: 0; border-radius: 0; padding: 80px 32px; }
