@@ -1,6 +1,44 @@
 table:
   name: users
   schema: public
+configuration:
+  custom_column_names:
+    id: id
+    email: email
+    phone: phone
+    display_name: displayName
+    role: role
+    created_at: createdAt
+    updated_at: updatedAt
+    education_level: educationLevel
+    school_id: schoolId
+    school_name: schoolName
+    program: program
+    dob: dob
+    requires_guardian: requiresGuardian
+    guardian_consent_status: guardianConsentStatus
+    teacher_verification_tier: teacherVerificationTier
+    teacher_verification_reason: teacherVerificationReason
+    payout_balance_limit_cedis: payoutBalanceLimitCedis
+    payout_balance: payoutBalance
+    content_review_priority: contentReviewPriority
+    avatar_url: avatarUrl
+    bio: bio
+    onboarded: onboarded
+    subscribed: subscribed
+    suspended: suspended
+    email_verified: emailVerified
+    local_language: localLanguage
+    guardian: guardian
+    metadata: metadata
+    locale: locale
+    is_anonymous: isAnonymous
+    default_role: defaultRole
+    roles: roles
+    phone_number: phoneNumber
+    phone_number_verified: phoneNumberVerified
+    active_mfa_type: activeMfaType
+    disabled: disabled
 array_relationships:
   - name: user_otps
     using:
