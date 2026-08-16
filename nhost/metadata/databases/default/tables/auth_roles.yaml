@@ -1,14 +1,3 @@
 table:
   name: roles
   schema: auth
-configuration:
-  custom_root_fields:
-    select: authRoles
-    select_by_pk: authRole
-    select_aggregate: authRolesAggregate
-    insert: insert_authRoles
-    insert_one: insert_authRole
-    update: update_authRoles
-    update_by_pk: update_authRole
-    delete: delete_authRoles
-    delete_by_pk: delete_authRole
