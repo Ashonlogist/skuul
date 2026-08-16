@@ -369,7 +369,59 @@ input, select, textarea { font: inherit; color: inherit; }
   .admin-nav-mobile { display: none; }
 }
 
-/* Utility */
+/* ─── Desktop (≥900px) ──────────────────────────────────────────────────── */
+@media (min-width: 900px) {
+  /* App shell — full width */
+  .app { max-width: none; }
+
+  /* Sidebar nav */
+  .nav {
+    position: fixed; top: 0; left: 0; bottom: 0; right: auto;
+    width: 220px; flex-direction: column; justify-content: flex-start;
+    gap: 4px; padding: 72px 12px 24px;
+    max-width: none; border-top: none; border-right: 1px solid var(--line);
+    background: var(--paper); z-index: 40;
+  }
+  .nav-item {
+    flex-direction: row; justify-content: flex-start; gap: 10px;
+    padding: 10px 14px; font-size: 14px; border-radius: 12px;
+    width: 100%;
+  }
+  .nav-item:hover { background: var(--blue-100); }
+  .nav-item:active { background: var(--blue-100); }
+
+  /* Topbar */
+  .topbar { padding-left: 236px; }
+  .topbar-title { text-align: left; }
+
+  /* Main content offset */
+  .app-main { margin-left: 220px; padding-bottom: 24px; max-width: 1100px; }
+  .app-main.no-nav { margin-left: 0; max-width: none; }
+
+  /* Content */
+  .page { padding: 24px 32px; max-width: 960px; margin: 0 auto; }
+  .page-title { font-size: 28px; }
+  .grid-modules { grid-template-columns: repeat(6, 1fr); gap: 12px; }
+
+  /* Hero */
+  .hero { border-radius: 20px; margin: 24px auto; max-width: 640px; padding: 40px 32px 70px; }
+  .hero h1 { font-size: 32px; }
+  .hero p { font-size: 16px; }
+
+  /* Cards */
+  .card { border-radius: 16px; }
+  .card-row { gap: 16px; }
+
+  /* Auth layout — hero on left, form on right */
+  .auth-split { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+  .auth-split .hero { margin: 0; border-radius: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 60px 48px; }
+  .auth-split .app-main { margin-left: 0; display: flex; align-items: center; justify-content: center; padding: 40px; max-width: none; }
+
+  /* Landing page */
+  .landing-hero { max-width: 640px; margin: 0 auto; padding: 80px 32px; }
+  .landing-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 960px; margin: 0 auto; }
+  .landing-footer { max-width: 960px; margin: 0 auto; }
+}
 .row { display: flex; align-items: center; gap: 10px; }
 .between { justify-content: space-between; }
 .wrap { flex-wrap: wrap; }
