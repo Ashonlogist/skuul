@@ -1,3 +1,5 @@
+- "!include auth_roles.yaml"
+- "!include auth_users.yaml"
 - "!include public_academic_years.yaml"
 - "!include public_admin_audit_log.yaml"
 - "!include public_answer_verifications.yaml"
