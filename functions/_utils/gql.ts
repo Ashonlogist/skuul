@@ -3,11 +3,12 @@
 
 const subdomain = process.env.NHOST_SUBDOMAIN
 const region = process.env.NHOST_REGION
-const backendUrl = process.env.NHOST_BACKEND_URL
 const graphqlUrl =
-  backendUrl && backendUrl.length > 0
-    ? `${backendUrl}/v1/graphql`
-    : `https://${subdomain}.${region}.nhost.run/v1/graphql`
+  process.env.NHOST_GRAPHQL_URL && process.env.NHOST_GRAPHQL_URL.length > 0
+    ? process.env.NHOST_GRAPHQL_URL
+    : process.env.NHOST_BACKEND_URL && process.env.NHOST_BACKEND_URL.length > 0
+      ? `${process.env.NHOST_BACKEND_URL}/v1/graphql`
+      : `https://${subdomain}.graphql.${region}.nhost.run/v1/graphql`
 
 const headers: Record<string, string> = {
   'content-type': 'application/json',
