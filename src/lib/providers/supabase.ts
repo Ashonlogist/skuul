@@ -359,7 +359,7 @@ class SupabaseProvider implements DataProvider {
   }
 
   async completeEducationProfile(userId: ID, input: EducationProfileInput) {
-    return this.updateProfile(userId, { educationLevel: input.educationLevel, schoolId: input.schoolId, schoolName: input.schoolName, program: input.program, dob: input.dob, guardian: input.guardian as never, onboarded: !input.dob })
+    return this.updateProfile(userId, { educationLevel: input.educationLevel, schoolId: input.schoolId, schoolName: input.schoolName, program: input.program, dob: input.dob, guardian: input.guardian as never, onboarded: true })
   }
 
   async submitTeacherVerification(userId: ID, input: TeacherVerificationInput) {
@@ -1272,10 +1272,14 @@ class SupabaseProvider implements DataProvider {
   // ============================ ADMIN ========================================
 
   async adminLogin(username: string, password: string): Promise<ApiResult<AdminSession>> {
-    const res = await callFn<{ session: AdminSession }>('admin-auth', { action: 'login', username, password })
+    const res = await callFn<{ session: AdminSession; supabaseAccessToken?: string; supabaseRefreshToken?: string }>('admin-auth', { action: 'login', username, password })
     if (res.error || !res.data?.session) return { ok: false, error: 'Invalid credentials' }
     const session = res.data.session
     sessionStorage.setItem('skuul.admin.session', JSON.stringify(session))
+    // Set Supabase auth so RLS queries work in admin panel
+    if (res.data.supabaseAccessToken && res.data.supabaseRefreshToken) {
+      await sb().auth.setSession({ access_token: res.data.supabaseAccessToken, refresh_token: res.data.supabaseRefreshToken })
+    }
     return { ok: true, data: session }
   }
 
