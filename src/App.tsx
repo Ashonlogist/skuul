@@ -133,8 +133,10 @@ function AppRoutes() {
   }
 
   return (
-    <AppLayout>
-      <Routes>
+    <Routes>
+      <Route path="/reels" element={<ReelsPage />} />
+      <Route path="/reels/upload" element={<UploadReelPage />} />
+      <Route element={<AppLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/home" element={<HomePage />} />
         <Route path="/teach" element={<TeachApplyPage />} />
@@ -149,8 +151,6 @@ function AppRoutes() {
         <Route path="/classrooms/new" element={<ClassroomsPage create />} />
         <Route path="/classrooms/:id" element={<ClassroomDetailPage />} />
         <Route path="/live/:id" element={<LivePage />} />
-        <Route path="/reels" element={<ReelsPage />} />
-        <Route path="/reels/upload" element={<UploadReelPage />} />
         <Route path="/posts" element={<PostsPage />} />
         <Route path="/posts/new" element={<PostDetailPage create />} />
         <Route path="/posts/:id" element={<PostDetailPage />} />
@@ -176,8 +176,8 @@ function AppRoutes() {
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </AppLayout>
+      </Route>
+    </Routes>
   )
 }
 

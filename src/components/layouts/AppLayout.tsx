@@ -1,5 +1,5 @@
-import { type ReactNode, useState } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, NavLink, useLocation, useNavigate, Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Icon, type IconName, Avatar } from '../ui'
 import { ThemeToggle } from '../ui/ThemeToggle'
@@ -134,7 +134,7 @@ function Sidebar() {
   )
 }
 
-export function AppLayout({ children }: { children: ReactNode }) {
+export function AppLayout() {
   const user = useAppStore((s) => s.user)
   const setUser = useAppStore((s) => s.setUser)
   const { t } = useTranslation()
@@ -170,7 +170,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
     '/notifications': 'nav.notifications',
   }
   const showTopbar = Object.keys(topTitle).some((p) => location.pathname === p)
-  const isReels = location.pathname.startsWith('/reels')
 
   return (
     <div className="app">
@@ -188,7 +187,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         </header>
       )}
 
-      <main className={`app-main ${isReels ? 'no-nav' : ''}`}>
+      <main className="app-main">
         {guardianGate && (
           <Link to="/profile" className="page" style={{ textDecoration: 'none' }}>
             <div className="badge badge-warn" style={{ width: '100%', justifyContent: 'center', padding: 8 }}>
@@ -196,26 +195,24 @@ export function AppLayout({ children }: { children: ReactNode }) {
             </div>
           </Link>
         )}
-        <div className={isReels ? '' : 'page-enter'} key={location.pathname}>
-          {children}
+        <div className="page-enter" key={location.pathname}>
+          <Outlet />
         </div>
       </main>
 
-      {!isReels && (
-        <nav className="nav" aria-label="Primary">
-          {MOBILE_NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-            >
-              <Icon name={item.icon} size={22} />
-              <span>{t(item.labelKey)}</span>
-            </NavLink>
-          ))}
-        </nav>
-      )}
+      <nav className="nav" aria-label="Primary">
+        {MOBILE_NAV_ITEMS.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+          >
+            <Icon name={item.icon} size={22} />
+            <span>{t(item.labelKey)}</span>
+          </NavLink>
+        ))}
+      </nav>
     </div>
   )
 }
