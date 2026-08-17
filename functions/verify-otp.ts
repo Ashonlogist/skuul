@@ -9,8 +9,8 @@ export default async (req: any, res: any) => {
     if (!email || !otp) return bad(res, 'email and otp required')
 
     // Look up user
-    const { user_profiles: users } = await gql<{ user_profiles: { id: string }[] }>(
-      `query ($email: String!) { user_profiles(where: { email: { _eq: $email } }, limit: 1) { id } }`,
+    const { users } = await gql<{ users: { id: string }[] }>(
+      `query ($email: String!) { users(where: { email: { _eq: $email } }, limit: 1) { id } }`,
       { email },
     )
     if (!users.length) return bad(res, 'No account found', 404)

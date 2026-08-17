@@ -8,7 +8,7 @@ export default async (req: any, res: any) => {
   try {
     const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
     const d = await gql<{
-      user_profiles_aggregate: { aggregate: { count: number } }
+      users_aggregate: { aggregate: { count: number } }
       active_users_aggregate: { aggregate: { count: number } }
       signups: { created_at: string }[]
       orders: { total_cedis: number; status: string }[]
@@ -23,14 +23,14 @@ export default async (req: any, res: any) => {
       paid_payouts_aggregate: { aggregate: { sum: { amount_cedis: number } } }
     }>(
       `query($cutoff: timestamptz!) {
-        user_profiles_aggregate { aggregate { count } }
-        active_users_aggregate: user_profiles_aggregate(where: { updated_at: { _gte: $cutoff } }) { aggregate { count } }
-        signups: user_profiles(order_by: { created_at: asc }) { created_at }
+        users_aggregate { aggregate { count } }
+        active_users_aggregate: users_aggregate(where: { updated_at: { _gte: $cutoff } }) { aggregate { count } }
+        signups: users(order_by: { created_at: asc }) { created_at }
         orders(where: { status: { _eq: "paid" } }) { total_cedis status }
         subscriptions { price_cedis status }
         schools { id name school_claims_aggregate { aggregate { count } } }
         reels { user_id }
-        creators: user_profiles(where: { role: { _nin: ["platform_admin"] } }) { id displayName }
+        creators: users(where: { role: { _nin: ["platform_admin"] } }) { id display_name }
         pending_reels: reels_aggregate(where: { moderation_status: { _eq: "pending" } }) { aggregate { count } }
         pending_posts: long_form_posts_aggregate(where: { status: { _eq: "pending" } }) { aggregate { count } }
         pending_items: marketplace_items_aggregate(where: { moderation_status: { _eq: "pending" } }) { aggregate { count } }
@@ -56,7 +56,7 @@ export default async (req: any, res: any) => {
       .slice(0, 5)
 
     const topCreators = (d.creators ?? [])
-      .map((c) => ({ userId: c.id, displayName: c.displayName ?? '', score: reelCountByUser[c.id] ?? 0 }))
+      .map((c) => ({ userId: c.id, displayName: c.display_name ?? '', score: reelCountByUser[c.id] ?? 0 }))
       .sort((a, b) => b.score - a.score)
       .slice(0, 5)
 
@@ -68,7 +68,7 @@ export default async (req: any, res: any) => {
 
     const analytics = {
       activeSkuuldents: d.active_users_aggregate?.aggregate?.count ?? 0,
-      totalSkuuldents: d.user_profiles_aggregate?.aggregate?.count ?? 0,
+      totalSkuuldents: d.users_aggregate?.aggregate?.count ?? 0,
       signupsByDay: Object.entries(signupsByDay).map(([date, count]) => ({ date, count })),
       revenueCedis,
       subscriptionRevenueCedis,

@@ -87,7 +87,7 @@ export default async (req: any, res: any) => {
       if (allocated > 0) {
         await gql(
           `mutation($uid: uuid!, $period: String!, $alloc: numeric!, $note: String) {
-            update_user_profiles(where: { id: { _eq: $uid } }, _inc: { payout_balance: $alloc }) { affected_rows }
+            update_users(where: { id: { _eq: $uid } }, _inc: { payout_balance: $alloc }) { affected_rows }
             insert_ledger_entries_one(object: { type: "earnings", user_id: $uid, amount_cedis: $alloc, reference_id: $period, note: $note }) { id }
           }`,
           { uid: r.user_id, period, alloc: allocated, note: `Creator pool · ${period}` },

@@ -82,7 +82,7 @@ type TableName =
   | 'reports' | 'notifications' | 'transcripts' | 'live_sessions' | 'whiteboard_snapshots'
 
 const FIELDS: Record<string, string> = {
-  users: 'id email phone role createdAt updatedAt educationLevel schoolId schoolName program dob requires_guardian guardian_consent_status teacher_verification_tier payout_balance_limit_cedis payout_balance content_review_priority avatarUrl bio onboarded subscribed emailVerified locale isAnonymous defaultRole roles metadata phoneNumber phoneNumberVerified activeMfaType disabled lastSeen',
+  users: 'id email phone display_name role created_at updated_at education_level school_id school_name program dob requires_guardian guardian_consent_status teacher_verification_tier payout_balance_limit_cedis payout_balance content_review_priority avatar_url bio onboarded subscribed email_verified locale is_anonymous default_role roles metadata phone_number phone_number_verified active_mfa_type disabled last_seen',
   schools: 'id name short_name levels city region verification_tier official_badge admin_user_id merch_enabled created_at',
   clubs: 'id name description creator_id school_id affiliation_status created_at',
   club_memberships: 'id club_id user_id role joined_at',
@@ -121,12 +121,6 @@ const FIELDS: Record<string, string> = {
   course_progress: 'id course_id user_id lesson_progress completed_at streak_days last_visited_at percent_complete',
 }
 
-// Custom root field overrides for tables with custom_root_fields in metadata.
-// The keys match DB table names; values override the default Hasura naming.
-const ROOT: Partial<Record<TableName, { select: string; byPk: string; insertOne: string; updateByPk: string }>> = {
-  users: { select: 'user_profiles', byPk: 'user_profile', insertOne: 'insert_user_profile', updateByPk: 'update_user_profile' },
-}
-
 const PK: Record<TableName, string> = {
   users: 'id', schools: 'id', school_claims: 'id', school_join_applications: 'id', clubs: 'id',
   club_memberships: 'id', club_posts: 'id', classrooms: 'id', enrollments: 'id', lessons: 'id',
@@ -142,29 +136,25 @@ const PK: Record<TableName, string> = {
 }
 
 async function all<T>(table: TableName, where = '{}', orderBy?: string): Promise<T[]> {
-  const root = ROOT[table]?.select ?? table
-  const q = `query($where: ${table}_bool_exp) { ${root}(where: $where${orderBy ? `, order_by: ${orderBy}` : ''}) { ${FIELDS[table]} } }`
-  return gql<Record<string, T[]>>(q, { where: JSON.parse(where) }).then((d) => d[root] ?? [])
+  const q = `query($where: ${table}_bool_exp) { ${table}(where: $where${orderBy ? `, order_by: ${orderBy}` : ''}) { ${FIELDS[table]} } }`
+  return gql<Record<string, T[]>>(q, { where: JSON.parse(where) }).then((d) => d[table] ?? [])
 }
 
 async function byPk<T>(table: TableName, id: ID): Promise<T | undefined> {
   const pk = PK[table]
-  const root = ROOT[table]?.byPk ?? `${table}_by_pk`
-  const q = `query($id: uuid!) { ${root}(${pk}: $id) { ${FIELDS[table]} } }`
-  return gql<Record<string, T | undefined>>(q, { id }).then((d) => d[root])
+  const q = `query($id: uuid!) { ${table}_by_pk(${pk}: $id) { ${FIELDS[table]} } }`
+  return gql<Record<string, T | undefined>>(q, { id }).then((d) => d[`${table}_by_pk`])
 }
 
 async function insertOne<T>(table: TableName, obj: Record<string, unknown>): Promise<T> {
-  const root = ROOT[table]?.insertOne ?? `insert_${table}_one`
-  const q = `mutation($obj: ${table}_insert_input!) { ${root}(object: $obj) { ${FIELDS[table]} } }`
-  return gql<Record<string, T>>(q, { obj }).then((d) => d[root])
+  const q = `mutation($obj: ${table}_insert_input!) { insert_${table}_one(object: $obj) { ${FIELDS[table]} } }`
+  return gql<Record<string, T>>(q, { obj }).then((d) => d[`insert_${table}_one`])
 }
 
 async function updateOne<T>(table: TableName, id: ID, patch: Record<string, unknown>): Promise<T> {
   const pk = PK[table]
-  const root = ROOT[table]?.updateByPk ?? `update_${table}_by_pk`
-  const q = `mutation($id: uuid!, $patch: ${table}_set_input!) { ${root}(pk_columns: { ${pk}: $id }, _set: $patch) { ${FIELDS[table]} } }`
-  return gql<Record<string, T>>(q, { id, patch }).then((d) => d[root])
+  const q = `mutation($id: uuid!, $patch: ${table}_set_input!) { update_${table}_by_pk(pk_columns: { ${pk}: $id }, _set: $patch) { ${FIELDS[table]} } }`
+  return gql<Record<string, T>>(q, { id, patch }).then((d) => d[`update_${table}_by_pk`])
 }
 
 function camel(o: Record<string, unknown>): Record<string, unknown> {
@@ -180,20 +170,19 @@ function rows<T>(arr: unknown[]): T {
   return arr as T
 }
 
-// Converts a GraphQL row (public.users via user_profiles root) into the app's camelCase User.
-// Fields with custom_column_names come back as camelCase; unmapped fields stay snake_case.
+// Converts a snake_case DB row (users table) into the app's camelCase User.
 function mapUser(r: any): User {
   return {
     id: r.id ?? '',
     email: r.email ?? '',
     phone: r.phone ?? '',
-    displayName: r.displayName ?? '',
+    displayName: r.display_name ?? r.displayName ?? '',
     role: r.role ?? 'skuuldent',
-    createdAt: r.createdAt ?? new Date().toISOString(),
-    updatedAt: r.updatedAt ?? new Date().toISOString(),
-    educationLevel: r.educationLevel ?? 'OTHER',
-    schoolId: r.schoolId ?? undefined,
-    schoolName: r.schoolName ?? undefined,
+    createdAt: r.created_at ?? new Date().toISOString(),
+    updatedAt: r.updated_at ?? new Date().toISOString(),
+    educationLevel: r.education_level ?? 'OTHER',
+    schoolId: r.school_id ?? undefined,
+    schoolName: r.school_name ?? undefined,
     program: r.program ?? undefined,
     dob: r.dob ?? undefined,
     requiresGuardian: Boolean(r.requires_guardian),
@@ -204,22 +193,22 @@ function mapUser(r: any): User {
     payoutBalanceLimitCedis: Number(r.payout_balance_limit_cedis ?? 0),
     payoutBalance: Number(r.payout_balance ?? 0),
     contentReviewPriority: r.content_review_priority ?? 'normal',
-    avatarUrl: r.avatarUrl ?? undefined,
+    avatarUrl: r.avatar_url ?? undefined,
     bio: r.bio ?? undefined,
     localLanguage: r.local_language ?? undefined,
     onboarded: Boolean(r.onboarded),
-    emailVerified: Boolean(r.emailVerified),
+    emailVerified: Boolean(r.email_verified),
     subscribed: Boolean(r.subscribed),
     locale: r.locale ?? 'en',
-    isAnonymous: Boolean(r.isAnonymous),
-    defaultRole: r.defaultRole ?? 'user',
+    isAnonymous: Boolean(r.is_anonymous),
+    defaultRole: r.default_role ?? 'user',
     roles: Array.isArray(r.roles) ? r.roles : ['user'],
     metadata: (typeof r.metadata === 'object' && r.metadata !== null) ? r.metadata : {},
-    phoneNumber: r.phoneNumber ?? null,
-    phoneNumberVerified: Boolean(r.phoneNumberVerified),
-    activeMfaType: r.activeMfaType ?? null,
+    phoneNumber: r.phone_number ?? null,
+    phoneNumberVerified: Boolean(r.phone_number_verified),
+    activeMfaType: r.active_mfa_type ?? null,
     disabled: Boolean(r.disabled),
-    lastSeen: r.lastSeen ?? null,
+    lastSeen: r.last_seen ?? null,
   }
 }
 
@@ -377,7 +366,7 @@ class NhostProvider implements DataProvider {
   }
 
   async searchUsers(query: string) {
-    const users = await all<any>('users', `{ _or: [{displayName: {_ilike: "%${query}%"}}, {email: {_ilike: "%${query}%"}}] }`)
+    const users = await all<any>('users', `{ _or: [{display_name: {_ilike: "%${query}%"}}, {email: {_ilike: "%${query}%"}}] }`)
     return { ok: true, data: users.map(mapUser) }
   }
 
@@ -725,7 +714,7 @@ class NhostProvider implements DataProvider {
       this.getProfile(userId),
     ])
     const users = await all('users', '{}')
-    const creators = new Map(users.map((u: any) => [u.id, { id: u.id, displayName: u.displayName, avatarUrl: u.avatarUrl }]))
+    const creators = new Map(users.map((u: any) => [u.id, { id: u.id, displayName: u.display_name, avatarUrl: u.avatar_url }]))
     const ranked = rankFeed(
       { viewer: { id: userId, educationLevel: profile.data?.educationLevel ?? 'SHS', program: profile.data?.program, schoolId: profile.data?.schoolId }, reels: reels.data ?? [], creators, engagementEvents: events as never, follows },
       DEFAULT_WEIGHTS,
