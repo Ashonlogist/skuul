@@ -673,7 +673,7 @@ class SupabaseProvider implements DataProvider {
       const init = await payments.initPayment({ method: paymentMethod as never, amountCedis: (c.data as any).priceCedis, currency: 'GHS', email: '', metadata: { description: (c.data as any).title } })
       if (!init.ok) return { ok: false, error: init.error }
     }
-    const e = await insertOne('enrollments', { classroom_id: classroomId, user_id: userId, status: 'active', created_at: new Date().toISOString() })
+    const e = await insertOne('enrollments', { classroom_id: classroomId, user_id: userId, status: 'active', enrolled_at: new Date().toISOString() })
     return { ok: true, data: e as never }
   }
 
