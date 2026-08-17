@@ -82,7 +82,7 @@ type TableName =
   | 'reports' | 'notifications' | 'transcripts' | 'live_sessions' | 'whiteboard_snapshots'
 
 const FIELDS: Record<string, string> = {
-  users: 'id email phone role createdAt updatedAt educationLevel schoolId schoolName program dob requires_guardian guardian_consent_status teacher_verification_tier payout_balance_limit_cedis payout_balance content_review_priority avatarUrl bio onboarded subscribed emailVerified locale isAnonymous defaultRole roles metadata phoneNumber phoneNumberVerified activeMfaType disabled lastSeen isProfileComplete',
+  users: 'id email phone role createdAt updatedAt educationLevel schoolId schoolName program dob requires_guardian guardian_consent_status teacher_verification_tier payout_balance_limit_cedis payout_balance content_review_priority avatarUrl bio onboarded subscribed emailVerified locale isAnonymous defaultRole roles metadata phoneNumber phoneNumberVerified activeMfaType disabled lastSeen',
   schools: 'id name short_name levels city region verification_tier official_badge admin_user_id merch_enabled created_at',
   clubs: 'id name description creator_id school_id affiliation_status created_at',
   club_memberships: 'id club_id user_id role joined_at',
@@ -220,7 +220,6 @@ function mapUser(r: any): User {
     activeMfaType: r.activeMfaType ?? null,
     disabled: Boolean(r.disabled),
     lastSeen: r.lastSeen ?? null,
-    isProfileComplete: Boolean(r.isProfileComplete),
   }
 }
 

@@ -33,4 +33,3 @@ configuration:
     education_level: educationLevel
     school_id: schoolId
     school_name: schoolName
-    is_profile_complete: isProfileComplete
