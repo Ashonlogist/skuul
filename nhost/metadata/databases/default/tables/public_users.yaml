@@ -17,7 +17,3 @@ configuration:
     active_mfa_type: activeMfaType
     disabled: disabled
     last_seen: lastSeen
-object_relationships:
-  - name: defaultRole
-    using:
-      foreign_key_constraint_on: default_role
