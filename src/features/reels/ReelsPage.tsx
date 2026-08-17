@@ -192,6 +192,7 @@ export function ReelsPage() {
                 loop
                 playsInline
                 muted
+                crossOrigin="anonymous"
                 className="reels-video"
                 preload="metadata"
               />

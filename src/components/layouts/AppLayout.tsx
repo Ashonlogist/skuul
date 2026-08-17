@@ -196,7 +196,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             </div>
           </Link>
         )}
-        <div className="page-enter" key={location.pathname}>
+        <div className={isReels ? '' : 'page-enter'} key={location.pathname}>
           {children}
         </div>
       </main>
