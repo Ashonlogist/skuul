@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Button, Card, Input, Select, Textarea, toast } from '../../components/ui'
@@ -26,6 +26,17 @@ export function OnboardingPage() {
   const [gPhone, setGPhone] = useState('')
   const [busy, setBusy] = useState(false)
 
+  const [dbSchools, setDbSchools] = useState<Record<string, string>>({})
+  useEffect(() => {
+    api.listSchools().then((res) => {
+      if (res.ok && res.data) {
+        const map: Record<string, string> = {}
+        for (const s of res.data) map[s.name] = s.id
+        setDbSchools(map)
+      }
+    })
+  }, [])
+
   const schools = useMemo(
     () => GHANA_SCHOOLS.filter((s) => s.levels.includes(level)),
     [level],
@@ -36,8 +47,8 @@ export function OnboardingPage() {
     setBusy(true)
     const res = await api.completeEducationProfile(user.id, {
       educationLevel: level,
-      schoolId: schoolId || undefined,
-      schoolName: schoolId ? undefined : schoolOther || undefined,
+      schoolId: schoolId ? (dbSchools[schoolId] || undefined) : undefined,
+      schoolName: schoolId ? schoolId : schoolOther || undefined,
       program: program || undefined,
       dob: dob || undefined,
       guardian: gName && gPhone ? { name: gName, phone: gPhone } : undefined,

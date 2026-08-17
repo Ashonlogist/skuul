@@ -33,11 +33,10 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: { cacheName: 'skuul-images', expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 } }
           },
-          {
-            urlPattern: /\.(?:mp4|webm|m3u8)$/,
-            handler: 'NetworkFirst',
-            options: { cacheName: 'skuul-videos', expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 7 } }
-          }
+    {
+      urlPattern: /\.(?:mp4|webm|m3u8)$/,
+      handler: 'NetworkOnly',
+    }
         ]
       }
     })
