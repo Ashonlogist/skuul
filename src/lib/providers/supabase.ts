@@ -285,10 +285,8 @@ class SupabaseProvider implements DataProvider {
       })
       if (error) return { ok: false, error: errMsg(error) }
       const userId = data.user?.id ?? ''
-      // Insert profile row (Supabase auth trigger may also do this)
-      try {
-        await insertOne('users', { id: userId, email: input.email, display_name: input.displayName, role: 'skuuldent', education_level: 'OTHER', onboarded: false, email_verified: false, subscribed: false, locale: 'en', is_anonymous: false, default_role: 'user', roles: ['user'], metadata: {}, created_at: new Date().toISOString(), updated_at: new Date().toISOString() })
-      } catch { /* trigger may have created it */ }
+      // Send OTP via our custom function
+      await callFn('send-otp', { email: input.email })
       return { ok: true, data: { userId, emailVerified: false } }
     } catch (e) {
       return { ok: false, error: errMsg(e) }
@@ -300,18 +298,26 @@ class SupabaseProvider implements DataProvider {
       const { data: { user } } = await sb().auth.getUser()
       const email = user?.email ?? ''
       if (!email) return { ok: false, error: 'No email found' }
-      const { error } = await sb().auth.resend({ type: 'signup', email })
-      if (error) return { ok: false, error: errMsg(error) }
+      const res = await callFn('send-otp', { email })
+      if (res.error) return { ok: false, error: res.error }
       return { ok: true, data: { ok: true } }
     } catch (e) {
       return { ok: false, error: errMsg(e) }
     }
   }
 
-  async verifyEmail(_userId: ID, _code: string) {
-    // Supabase handles email verification via magic link, not OTP codes.
-    // If using custom OTP, call edge function instead.
-    return { ok: true, data: { ok: true } }
+  async verifyEmail(_userId: ID, code: string) {
+    try {
+      const { data: { user } } = await sb().auth.getUser()
+      const email = user?.email ?? ''
+      if (!email) return { ok: false, error: 'No email found' }
+      const res = await callFn<{ ok: boolean }>('verify-otp', { email, otp: code })
+      if (res.error) return { ok: false, error: res.error }
+      await sb().auth.getUser() // refresh session
+      return { ok: true, data: { ok: true } }
+    } catch (e) {
+      return { ok: false, error: errMsg(e) }
+    }
   }
 
   async login(email: string, password: string): Promise<ApiResult<Session>> {
