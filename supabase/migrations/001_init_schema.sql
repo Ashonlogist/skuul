@@ -889,3 +889,13 @@ CREATE OR REPLACE TRIGGER users_updated_at
   BEFORE UPDATE ON public.users
   FOR EACH ROW
   EXECUTE FUNCTION public.update_updated_at();
+
+-- ---------------------------------------------------------------------------
+-- RPC: increment payout_balance (used by creator-scoring)
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.increment_payout_balance(uid uuid, amount numeric)
+RETURNS void AS $$
+BEGIN
+  UPDATE public.users SET payout_balance = payout_balance + amount WHERE id = uid;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
