@@ -22,7 +22,9 @@ configuration:
     education_level: educationLevel
     school_id: schoolId
     school_name: schoolName
-object_relationships:
+computed_fields:
   - name: defaultRole
-    using:
-      foreign_key_constraint_on: default_role
+    definition:
+      function:
+        name: user_default_role
+        schema: public
