@@ -120,8 +120,8 @@ export function rankFeed(input: RecommenderInput, weights: RankWeights = DEFAULT
 // ---- Creator scoring (creator fund / payout pool) --------------------------
 // Computes a periodic (monthly) score per teacher from platform-wide signals,
 // and a share of a subscription-funded pool. This runs server-side as a
-// scheduled Nhost function (see nhost/functions/creator-scoring) — kept here
-// as the single source of truth for the math so UI preview matches the server.
+// scheduled Edge Function — kept here as the single source of truth for the
+// math so UI preview matches the server.
 
 export interface CreatorSignalTotals {
   userId: string

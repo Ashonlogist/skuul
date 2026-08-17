@@ -1,9 +1,0 @@
-{
-  "name": "functions",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Skuul Nhost serverless functions",
-  "type": "module",
-  "main": "index.js",
-  "dependencies": {}
-}

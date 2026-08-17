@@ -6,7 +6,7 @@
   NODE_VERSION = "20"
 
 # Skuul is served at skuul.ashonlogist.website (a subdomain of ashonlogist.website).
-# The Nhost backend is a separate always-on service and is NOT provided by Netlify.
+# The Supabase backend is hosted separately and is NOT provided by Netlify.
 [[redirects]]
   from = "/*"
   to = "/index.html"

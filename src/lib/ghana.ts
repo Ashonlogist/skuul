@@ -9,7 +9,7 @@ export interface GhanaSchoolSeed {
 }
 
 // A starter dataset of well-known Ghanaian institutions. Registration's school
-// picker reads this; a full national list can replace it via the Nhost
+// picker reads this; a full national list can replace it via the Supabase
 // `schools` table seed (the schema accepts any school).
 export const GHANA_SCHOOLS: GhanaSchoolSeed[] = [
   { name: 'Achimota School', shortName: 'Achimota', city: 'Accra', region: 'Greater Accra', levels: ['SHS'] },

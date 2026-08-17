@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useApiData } from '../../lib/useData'
+import { useApiData, useUserMap } from '../../lib/useData'
 import { useAppStore } from '../../context/store'
 import { Icon, type IconName, Card, ProgressBar, Avatar } from '../../components/ui'
 import { api } from '../../lib/useData'
@@ -32,6 +32,7 @@ export function HomePage() {
   const { data: feed } = useApiData(() => api.getFeed(user?.id ?? '', { limit: 6 }), [user?.id])
   const { data: leaderboard } = useApiData(() => api.listLeaderboards('individual', 'overall'), [])
   const { data: enrollments } = useApiData(() => api.listMyEnrollments(user?.id ?? ''), [user?.id])
+  const userMap = useUserMap()
 
   if (!user) return null
 
@@ -40,15 +41,18 @@ export function HomePage() {
 
   return (
     <div className="page" style={{ paddingTop: 10 }}>
-      <div className="hero" style={{ borderRadius: 20, padding: '20px 18px', marginBottom: 14 }}>
+      <div style={{
+        background: 'linear-gradient(160deg, var(--primary), var(--primary-hover))',
+        color: '#fff', borderRadius: 'var(--r-lg)', padding: '20px 18px', marginBottom: 14,
+      }}>
         <div className="row between" style={{ alignItems: 'flex-start' }}>
           <div>
-            <h1 style={{ marginTop: 0, fontSize: 20 }}>
-              {t('home.greeting')}, {user.displayName.split(' ')[0]} 👋
+            <h1 style={{ marginTop: 0, fontSize: '1.25rem', fontFamily: 'var(--font-display)', color: '#fff' }}>
+              {t('home.greeting')}, {user.displayName.split(' ')[0]}
             </h1>
-            <p style={{ marginBottom: 6, fontSize: 13 }}>{user.schoolName ?? user.educationLevel} · {user.program ?? ''}</p>
+            <p style={{ marginBottom: 6, fontSize: '0.8125rem', color: 'rgba(255,255,255,0.8)' }}>{user.schoolName ?? user.educationLevel} · {user.program ?? ''}</p>
             {user.teacherVerificationTier !== 'none' ? (
-              <span className="badge badge-gold">🪔 Teacher</span>
+              <span className="badge badge-gold">Teacher</span>
             ) : (
               <Link to="/teach" className="badge badge-warn" style={{ textDecoration: 'none' }}>{t('teach.title')}</Link>
             )}
@@ -90,12 +94,12 @@ export function HomePage() {
           <div className="section-title">{t('reels.forYou')}</div>
           <Link to="/reels" style={{ textDecoration: 'none' }}>
             <Card className="card-row" style={{ overflow: 'hidden', padding: 0 }}>
-              <div style={{ width: 96, height: 132, background: 'linear-gradient(135deg, var(--blue-900), var(--blue-600))', display: 'grid', placeItems: 'center', color: '#fff', flexShrink: 0 }}>
+              <div style={{ width: 96, height: 132, background: 'linear-gradient(135deg, var(--primary), var(--accent))', display: 'grid', placeItems: 'center', color: '#fff', flexShrink: 0 }}>
                 <Icon name="reels" size={30} />
               </div>
               <div className="card-body" style={{ padding: 12 }}>
                 <div className="card-title">{feed[0].title}</div>
-                <div className="card-sub">{feed[0].subject} · {t('reels.by')} @{feed[0].userId.slice(-6)}</div>
+                <div className="card-sub">{feed[0].subject} · {t('reels.by')} {userMap.get(feed[0].userId)?.displayName ?? 'Creator'}</div>
                 <div className="meta" style={{ marginTop: 6 }}><span className="badge badge-gold">{t('common.seeAll')}</span></div>
               </div>
             </Card>
@@ -126,7 +130,7 @@ export function HomePage() {
               <div key={r.id} className="row between" style={{ padding: '8px 0' }}>
                 <div className="row">
                   <span className={`badge ${i === 0 ? 'badge-gold' : 'badge-neutral'}`}>#{i + 1}</span>
-                  <span className="small">{r.userId}</span>
+                  <span className="small">{r.userId ? (userMap.get(r.userId)?.displayName ?? r.userId.slice(0, 8)) : 'Unknown'}</span>
                 </div>
                 <strong className="small">{r.score}</strong>
               </div>

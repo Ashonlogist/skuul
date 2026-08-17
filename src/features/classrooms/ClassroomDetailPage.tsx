@@ -60,7 +60,7 @@ export function ClassroomDetailPage() {
       {isOwner && (
         <div className="row" style={{ gap: 8, marginBottom: 14 }}>
           <Button variant="secondary" size="sm" onClick={() => navigate(`/live/${c.id}`)}><Icon name="live" size={16} /> Start live</Button>
-          <Button variant="secondary" size="sm" onClick={() => toast('Lesson editor coming with Nhost file upload', 'info')}><Icon name="plus" size={16} /> Add lesson</Button>
+          <Button variant="secondary" size="sm" onClick={() => toast('Lesson editor coming soon', 'info')}><Icon name="plus" size={16} /> Add lesson</Button>
         </div>
       )}
 

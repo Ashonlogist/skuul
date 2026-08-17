@@ -40,6 +40,7 @@ import { ProfilePage } from './features/profile/ProfilePage'
 import { GuardianPage } from './features/guardian/GuardianPage'
 import { PaymentsPage } from './features/payments/PaymentsPage'
 import { NotificationsPage } from './features/notifications/NotificationsPage'
+import { SearchPage } from './features/search/SearchPage'
 import { AdminGate, AdminLoginPage, AdminPanelPage } from './features/admin/AdminPage'
 import { ToastHost } from './components/ui'
 
@@ -173,6 +174,7 @@ function AppRoutes() {
         <Route path="/guardian" element={<GuardianPage />} />
         <Route path="/payments" element={<PaymentsPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />
+        <Route path="/search" element={<SearchPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppLayout>

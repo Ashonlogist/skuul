@@ -35,19 +35,19 @@ export function AdminLoginPage() {
   }
 
   return (
-    <div className="page" style={{ maxWidth: 420, margin: '0 auto', paddingTop: 48 }}>
-      <div style={{ textAlign: 'center', marginBottom: 20 }}>
-        <span className="module-icon" style={{ margin: '0 auto', background: 'var(--blue-100)', color: 'var(--blue-800)' }}><Icon name="shield" size={26} /></span>
-        <h2 style={{ fontSize: 20, margin: '12px 0 0' }}>Skuul Admin</h2>
-        <p className="small muted">Sign in to the platform control room.</p>
+    <div className="page animate-fade-in" style={{ maxWidth: 420, margin: '0 auto', paddingTop: 48 }}>
+      <div style={{ textAlign: 'center', marginBottom: 24 }}>
+        <span className="module-icon" style={{ margin: '0 auto 12px', width: 56, height: 56, borderRadius: 'var(--r-lg)', background: 'var(--primary-light)', color: 'var(--primary)' }}><Icon name="shield" size={28} /></span>
+        <h2 className="display-md">Skuul Admin</h2>
+        <p className="subheading">Sign in to the platform control room.</p>
       </div>
       <form onSubmit={submit} className="stack">
         <Card>
-          <Input label="Username" value={username} onChange={(e) => setUsername(e.target.value)} required autoCapitalize="none" />
-          <Input label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <Input icon="profile" label="Username" value={username} onChange={(e) => setUsername(e.target.value)} required autoCapitalize="none" placeholder="admin" />
+          <Input icon="lock" label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" />
         </Card>
         <Button type="submit" full size="lg" disabled={busy}>{busy ? t('common.loading') : 'Sign in'}</Button>
-        <p className="small muted" style={{ textAlign: 'center' }}>Demo: <code>ashonlogist</code> / <code>Ashinting@1st</code></p>
+        <p className="small" style={{ color: 'var(--text-3)', textAlign: 'center' }}>Demo: <code style={{ fontFamily: 'var(--font-mono)', background: 'var(--surface-2)', padding: '1px 5px', borderRadius: 4 }}>ashonlogist</code> / <code style={{ fontFamily: 'var(--font-mono)', background: 'var(--surface-2)', padding: '1px 5px', borderRadius: 4 }}>Ashinting@1st</code></p>
       </form>
     </div>
   )
@@ -90,10 +90,10 @@ export function AdminPanelPage({ tab }: { tab: AdminTab }) {
   return (
     <div className="admin-shell">
       <header className="admin-topbar">
-        <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-          <span className="module-icon" style={{ width: 30, height: 30, background: 'var(--blue-100)', color: 'var(--blue-800)' }}><Icon name="shield" size={16} /></span>
-          <strong>Skuul Admin</strong>
-          <span className="small faint">· {tab}</span>
+        <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+          <span className="module-icon" style={{ width: 32, height: 32, borderRadius: 'var(--r-sm)', background: 'var(--primary-light)', color: 'var(--primary)' }}><Icon name="shield" size={16} /></span>
+          <strong className="font-display">Skuul Admin</strong>
+          <span className="small" style={{ color: 'var(--text-3)' }}>· {tab}</span>
         </div>
         <div className="row" style={{ gap: 8 }}>
           <button className="btn btn-secondary btn-sm" onClick={logout}>Sign out</button>
@@ -103,12 +103,12 @@ export function AdminPanelPage({ tab }: { tab: AdminTab }) {
       <nav className="admin-tabs">
         {TABS.map((tb) => (
           <button key={tb.id} className={`admin-tab ${tab === tb.id ? 'admin-tab-active' : ''}`} onClick={() => navigate(`/admin${tb.id === 'dashboard' ? '' : '/' + tb.id}`)}>
-            <Icon name={tb.icon} size={16} /> {tb.label}
+            <Icon name={tb.icon} size={14} /> {tb.label}
           </button>
         ))}
       </nav>
 
-      <main className="admin-body">
+      <main className="admin-body" style={{ flex: 1, padding: 'var(--sp-md)', maxWidth: 1100, margin: '0 auto', width: '100%' }}>
         {tab === 'dashboard' && <Dashboard analytics={analytics} pool={pool} counts={{ users: users?.length ?? 0, schools: schools?.length ?? 0, reports: reports?.filter((r) => r.status === 'open').length ?? 0, audits: audits?.length ?? 0 }} />}
         {tab === 'users' && <Users users={users ?? []} refresh={refUsers} />}
         {tab === 'schools' && <Schools schools={schools ?? []} />}

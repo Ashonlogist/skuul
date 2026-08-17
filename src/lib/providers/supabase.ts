@@ -196,7 +196,7 @@ async function deleteWhere(table: TableName, filters: Record<string, unknown>): 
   return count ?? 0
 }
 
-// Supabase Edge Function caller (replaces Nhost functions.call)
+// Supabase Edge Function caller
 async function callFn<T = unknown>(path: string, body?: Record<string, unknown>): Promise<{ data?: T; error?: string }> {
   const { data, error } = await sb().functions.invoke(path, { body: body ?? {} })
   if (error) return { error: errMsg(error) }

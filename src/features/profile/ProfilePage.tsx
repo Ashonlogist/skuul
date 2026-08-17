@@ -1,15 +1,21 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useApiData } from '../../lib/useData'
-import { useAppStore } from '../../context/store'
-import { Avatar, Card, Icon } from '../../components/ui'
-import { api } from '../../lib/useData'
+import { useAppStore, api } from '../../context/store'
+import { Avatar, Card, Icon, toast } from '../../components/ui'
 
-const LANGS = ['en', 'twi', 'ga', 'ewe'] as const
+const LANGS = [
+  { code: 'en', label: 'English' },
+  { code: 'twi', label: 'Twi' },
+  { code: 'ga', label: 'Ga' },
+  { code: 'ewe', label: 'Eʋegbe' },
+] as const
 
 export function ProfilePage() {
   const { t, i18n } = useTranslation()
   const user = useAppStore((s) => s.user)
+  const setUser = useAppStore((s) => s.setUser)
+  const navigate = useNavigate()
   const { data: balance } = useApiData(() => api.getBalance(user?.id ?? ''), [user?.id])
   const { data: enrolled } = useApiData(() => api.listMyEnrollments(user?.id ?? ''), [user?.id])
 
@@ -17,14 +23,24 @@ export function ProfilePage() {
 
   const setLang = (l: string) => i18n.changeLanguage(l)
 
+  const handleLogout = async () => {
+    try { await api.logout() } catch { /* ok */ }
+    setUser(null as any)
+    navigate('/auth')
+  }
+
   return (
-    <div className="page">
-      <Card style={{ background: 'linear-gradient(150deg, var(--blue-900), var(--blue-600))', color: '#fff', border: 'none', marginBottom: 12 }}>
+    <div className="page animate-fade-in">
+      {/* Profile header */}
+      <Card style={{
+        background: 'linear-gradient(160deg, var(--primary), var(--primary-hover))',
+        color: '#fff', border: 'none', marginBottom: 12,
+      }}>
         <div className="row" style={{ gap: 12, alignItems: 'center' }}>
           <Avatar name={user.displayName} size={56} />
           <div>
-            <h2 style={{ margin: 0, fontSize: 19 }}>{user.displayName}</h2>
-            <div className="small" style={{ opacity: 0.85 }}>{user.schoolName ?? 'Independent skuuldent'} · {user.educationLevel}</div>
+            <h2 style={{ margin: 0, fontSize: '1.1875rem', fontFamily: 'var(--font-display)', color: '#fff' }}>{user.displayName}</h2>
+            <div style={{ fontSize: '0.8125rem', color: 'rgba(255,255,255,0.8)' }}>{user.schoolName ?? 'Independent skuuldent'} · {user.educationLevel}</div>
           </div>
         </div>
         <div className="meta" style={{ marginTop: 12 }}>
@@ -34,27 +50,30 @@ export function ProfilePage() {
         </div>
       </Card>
 
+      {/* Wallet */}
       <Card style={{ marginBottom: 12 }}>
         <div className="row between">
           <div>
-            <div className="small faint">Wallet balance</div>
-            <div style={{ fontSize: 22, fontWeight: 800 }}>GH₵{(balance ?? 0).toFixed(2)}</div>
-            <div className="small faint">Payout limit: GH₵{user.payoutBalanceLimitCedis}</div>
+            <div className="small" style={{ color: 'var(--text-3)' }}>{t('payments.balance', 'Wallet balance')}</div>
+            <div style={{ fontSize: '1.375rem', fontWeight: 700, fontFamily: 'var(--font-display)' }}>GH₵{(balance ?? 0).toFixed(2)}</div>
+            <div className="small" style={{ color: 'var(--text-3)' }}>Payout limit: GH₵{user.payoutBalanceLimitCedis}</div>
           </div>
-          <Link to="/payments" className="btn btn-primary btn-sm">Wallet</Link>
+          <Link to="/payments" className="btn btn-primary btn-sm">{t('payments.balance', 'Wallet')}</Link>
         </div>
       </Card>
 
+      {/* Enrolled */}
       <Card style={{ marginBottom: 12 }}>
         <div className="row between">
           <div>
-            <div className="small faint">Enrolled classrooms</div>
-            <div style={{ fontSize: 18, fontWeight: 800 }}>{enrolled?.length ?? 0}</div>
+            <div className="small" style={{ color: 'var(--text-3)' }}>{t('courses.myCourses', 'Enrolled classrooms')}</div>
+            <div style={{ fontSize: '1.125rem', fontWeight: 700, fontFamily: 'var(--font-display)' }}>{enrolled?.length ?? 0}</div>
           </div>
           <Link to="/courses" className="btn btn-secondary btn-sm">My learning</Link>
         </div>
       </Card>
 
+      {/* Account menu */}
       <div className="section-title">Account</div>
       <Card style={{ padding: 0, marginBottom: 12 }}>
         {[
@@ -65,28 +84,38 @@ export function ProfilePage() {
           { to: '/notifications', icon: 'notifications' as const, label: t('nav.notifications') },
         ].map((row) => (
           <Link key={row.to} to={row.to} style={{ textDecoration: 'none', color: 'inherit' }}>
-            <div className="row menu-row" style={{ padding: '14px 16px', borderTop: '1px solid var(--line)' }}>
-              <Icon name={row.icon} size={18} className="faint" />
-              <span className="grow" style={{ marginLeft: 12 }}>{row.label}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderTop: '1px solid var(--border)' }}>
+              <span style={{ color: 'var(--text-3)', display: 'grid', placeItems: 'center' }}><Icon name={row.icon} size={18} /></span>
+              <span className="grow" style={{ fontWeight: 500 }}>{row.label}</span>
               <Icon name="chevron" size={16} className="faint" />
             </div>
           </Link>
         ))}
       </Card>
 
+      {/* Language */}
       <div className="section-title">{t('common.language')}</div>
-      <div className="wrap row" style={{ gap: 8, marginBottom: 20 }}>
+      <div className="wrap row" style={{ gap: 8, marginBottom: 12 }}>
         {LANGS.map((l) => (
           <button
-            key={l}
-            className={`badge ${i18n.language === l ? 'badge-info' : 'badge-neutral'}`}
-            style={{ border: 'none', fontSize: 13 }}
-            onClick={() => setLang(l)}
+            key={l.code}
+            className={`badge ${i18n.language === l.code ? 'badge-info' : 'badge-neutral'}`}
+            style={{ border: 'none', fontSize: '0.8125rem', cursor: 'pointer' }}
+            onClick={() => setLang(l.code)}
           >
-            {l === 'en' ? 'English' : l.toUpperCase()}
+            {l.label}
           </button>
         ))}
       </div>
+
+      {/* Sign out */}
+      <button
+        className="btn btn-danger btn-full"
+        style={{ marginTop: 8 }}
+        onClick={handleLogout}
+      >
+        <Icon name="logout" size={18} /> Sign out
+      </button>
     </div>
   )
 }

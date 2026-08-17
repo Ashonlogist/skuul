@@ -1,7 +1,7 @@
 -- ---------------------------------------------------------------------------
 -- Skuul — Supabase schema (initial migration)
 --
--- Combined from Nhost migrations 0001 through 0008.
+-- Combined from original migrations 0001 through 0008.
 -- Auth lives in auth.users (built-in). Profile in public.users, synced via trigger.
 -- ---------------------------------------------------------------------------
 

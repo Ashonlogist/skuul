@@ -59,9 +59,9 @@ class AssemblyAIProvider implements TranscriptProvider {
     const apiKey = import.meta.env.VITE_ASR_API_KEY as string | undefined
     if (!apiKey) return { ok: false, error: 'VITE_ASR_API_KEY not set' }
     // In production the audio URL upload + transcription poll lives in the
-    // Nhost function nhost/functions/transcript-job; this is the client-side
+    // Edge Function supabase/functions/transcript-job; this is the client-side
     // trigger of the same job.
-    return { ok: false, error: 'AssemblyAI transcriptions run server-side via nhost/functions/transcript-job' }
+    return { ok: false, error: 'AssemblyAI transcriptions run server-side via Edge Functions' }
   }
   searchSegments(segments: TranscriptSegment[], query: string) {
     const q = query.toLowerCase()
@@ -72,7 +72,7 @@ class AssemblyAIProvider implements TranscriptProvider {
 class DeepgramProvider implements TranscriptProvider {
   readonly name = 'deepgram'
   async transcribe(input: TranscriptRequest) {
-    return { ok: false, error: 'Deepgram transcriptions run server-side via nhost/functions/transcript-job' }
+    return { ok: false, error: 'Deepgram transcriptions run server-side via Edge Functions' }
   }
   searchSegments(segments: TranscriptSegment[], query: string) {
     const q = query.toLowerCase()

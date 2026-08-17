@@ -1,11 +1,11 @@
 // ---------------------------------------------------------------------------
 // LOCAL DataProvider — a complete in-browser simulation of the Skuul backend.
 //
-// Used automatically when no Nhost credentials are configured (the default),
+// Used automatically when no Supabase credentials are configured (the default),
 // so the app runs end-to-end out of the box and on Netlify previews. It
-// mirrors the Nhost schema 1:1 (same tables, same shapes), persists to
+// mirrors the Supabase schema 1:1 (same tables, same shapes), persists to
 // localStorage, and seeds realistic Ghanaian demo content. Switching to the
-// real backend is a single env change (VITE_NHOST_SUBDOMAIN/REGION).
+// real backend is a single env change (VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY).
 //
 // Passwords are only ever stored hashed, even in local mode.
 // ---------------------------------------------------------------------------
@@ -33,7 +33,6 @@ import { getPaymentsProvider } from '../payments'
 import { getStreamProvider } from '../streaming'
 import { getTranscriptProvider } from '../transcripts'
 import { createSupabaseProvider } from './supabase'
-import { createNhostProvider } from './nhost'
 
 const DB_KEY = 'skuul.db.v1'
 
@@ -2099,15 +2098,10 @@ export function createProvider(): DataProvider {
   if (useSupabase) {
     return createSupabaseProvider()
   }
-  const useNhost = Boolean(import.meta.env.VITE_NHOST_SUBDOMAIN && import.meta.env.VITE_NHOST_REGION)
-  if (useNhost) {
-    return createNhostProvider()
-  }
   return new LocalProvider()
 }
 
-export function providerKind(): 'local' | 'nhost' | 'supabase' {
+export function providerKind(): 'local' | 'supabase' {
   if (import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY) return 'supabase'
-  if (import.meta.env.VITE_NHOST_SUBDOMAIN && import.meta.env.VITE_NHOST_REGION) return 'nhost'
   return 'local'
 }

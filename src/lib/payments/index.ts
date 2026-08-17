@@ -88,7 +88,7 @@ function delay(ms: number) {
 
 // ----------------------------- PAYSTACK ------------------------------------
 // Real integration. Needs VITE_PAYSTACK_PUBLIC_KEY + VITE_PAYSTACK_SECRET_KEY
-// (secret used server-side only — see nhost/functions/payments-webhook).
+// (secret used server-side only — see supabase/functions/payments-webhook).
 class PaystackProvider implements PaymentsProvider {
   readonly name = 'paystack'
   async initPayment(req: PaymentInitRequest): Promise<PaymentInitResult> {

@@ -27,7 +27,7 @@ export function Dashboard({ analytics, pool, counts }: { analytics?: AnalyticsSu
 function Stat({ label, value, icon }: { label: string; value: string; icon: IconName }) {
   return (
     <Card className="card-tappable" style={{ padding: 14 }}>
-      <span className="module-icon" style={{ width: 32, height: 32, background: 'var(--blue-100)', color: 'var(--blue-800)' }}><Icon name={icon} size={16} /></span>
+      <span className="module-icon" style={{ width: 32, height: 32, background: 'var(--primary-light)', color: 'var(--primary)' }}><Icon name={icon} size={16} /></span>
       <div style={{ fontSize: 22, fontWeight: 800, marginTop: 8 }}>{value}</div>
       <div className="small muted">{label}</div>
     </Card>
@@ -100,7 +100,7 @@ export function Schools({ schools }: { schools: School[] }) {
     <div>
       {schools.map((s) => (
         <Card key={s.id} className="card-row" style={{ marginBottom: 8 }}>
-          <span className="module-icon" style={{ background: 'var(--blue-100)', color: 'var(--blue-800)' }}><Icon name="schools" size={18} /></span>
+          <span className="module-icon" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}><Icon name="schools" size={18} /></span>
           <div className="card-body">
             <div className="card-title">{s.name} {s.officialBadge && <span className="badge badge-success">official</span>}</div>
             <div className="card-sub">{s.levels.join(', ')} · admin: {s.adminUserId ?? 'none'}</div>
@@ -227,7 +227,7 @@ export function Content() {
 export function Competitions({ comps }: { comps: Competition[] }) {
   return (
     <div>
-      {comps.length === 0 && <EmptyState icon="trophy" title="No competitions" body="Create competitions from the Nhost dashboard or API." />}
+      {comps.length === 0 && <EmptyState icon="trophy" title="No competitions" body="Create competitions from the admin panel or API." />}
       {comps.map((c) => (
         <Card key={c.id} className="card-row" style={{ marginBottom: 8 }}>
           <div className="card-body">
@@ -318,7 +318,7 @@ export function Analytics({ analytics, loading }: { analytics?: AnalyticsSummary
           </div>
         ))}
       </Card>
-      <Card className="muted small" style={{ marginTop: 12 }}>Creator scoring and payout allocation are computed by the creator-score serverless function (see nhost/functions).</Card>
+      <Card className="muted small" style={{ marginTop: 12 }}>Creator scoring and payout allocation are computed by the creator-score Edge Function.</Card>
     </div>
   )
 }

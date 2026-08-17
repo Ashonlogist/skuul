@@ -155,11 +155,11 @@ export interface AdminSession {
 
 // ---------------------------------------------------------------------------
 // The single backend surface the entire app talks to.
-// Local provider = in-browser simulation (default, runs without Nhost).
-// Nhost provider = the same shape backed by Nhost Auth + GraphQL + Functions.
+// Local provider = in-browser simulation (default, runs without Supabase).
+// Supabase provider = real backend via Supabase Auth + PostgREST + Edge Functions.
 // ---------------------------------------------------------------------------
 export interface DataProvider {
-  readonly kind: 'local' | 'nhost' | 'supabase'
+  readonly kind: 'local' | 'supabase'
 
   // ---- Auth & registration ----
   registerBasic(input: SignupBasicInput): Promise<ApiResult<{ userId: ID; emailVerified: boolean }>>

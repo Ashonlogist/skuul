@@ -91,9 +91,9 @@ class LiveKitProvider implements StreamProvider {
     return { ok: true, ...t }
   }
   private tokenSync(role: string, claims: Record<string, unknown>): { token?: string; url?: string } {
-    // In production this must be minted by a Nhost serverless function
-    // (nhost/functions/livekit-token) so the API secret never ships to the
-    // browser. The function is provided in the repo.
+    // In production this must be minted by an Edge Function
+    // (supabase/functions/livekit-token) so the API secret never ships to the
+    // browser.
     return { token: '', url: import.meta.env.VITE_LIVEKIT_URL }
   }
 }

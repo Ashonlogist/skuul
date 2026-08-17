@@ -41,7 +41,7 @@ export function useApiData<T>(fn: () => Promise<ApiResult<T>>, deps: unknown[] =
 export { api }
 
 // Convenience hook: all users (local provider returns seeded + new users;
-// nhost adapter resolves via GraphQL). Pages use this to render display names.
+// Supabase adapter resolves via PostgREST). Pages use this to render display names.
 export function useUsers() {
   const { data, ...rest } = useApiData(() => api.listAllUsers(), [])
   return { users: data ?? [], ...rest }

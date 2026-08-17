@@ -1,9 +1,10 @@
 import { type ReactNode } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Icon, type IconName, Avatar } from '../ui'
 import { ThemeToggle } from '../ui/ThemeToggle'
-import { useAppStore } from '../../context/store'
+import { Dwennimmen } from '../brand/Adinkra'
+import { useAppStore, api } from '../../context/store'
 
 const NAV_ITEMS: { to: string; icon: IconName; labelKey: string; end?: boolean }[] = [
   { to: '/', icon: 'home', labelKey: 'nav.home', end: true },
@@ -17,7 +18,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <span className="brand">
       <span className="brand-logo">
-        <Icon name="auntie" size={20} />
+        <Dwennimmen size={22} />
       </span>
       {!compact && (
         <span className="brand-name">
@@ -31,9 +32,17 @@ export function Brand({ compact = false }: { compact?: boolean }) {
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const user = useAppStore((s) => s.user)
+  const setUser = useAppStore((s) => s.setUser)
   const { t } = useTranslation()
   const location = useLocation()
+  const navigate = useNavigate()
   const guardianGate = user?.requiresGuardian && user.guardianConsentStatus !== 'granted'
+
+  const handleLogout = async () => {
+    try { await api.logout() } catch { /* ok */ }
+    setUser(null as any)
+    navigate('/auth')
+  }
 
   const topTitle: Record<string, string> = {
     '/home': 'nav.home',
@@ -56,29 +65,33 @@ export function AppLayout({ children }: { children: ReactNode }) {
     '/payments': 'payments.balance',
   }
   const showTopbar = Object.keys(topTitle).some((p) => location.pathname === p)
+  const isReels = location.pathname.startsWith('/reels')
 
   return (
     <div className="app">
       {showTopbar && (
         <header className="topbar">
           <Link to="/" className="brand" style={{ textDecoration: 'none' }}>
-            <span className="brand-logo"><Icon name="auntie" size={18} /></span>
-            <span className="brand-name" style={{ fontSize: 18 }}>Skuul</span>
+            <span className="brand-logo"><Dwennimmen size={20} /></span>
+            <span className="brand-name" style={{ fontSize: '1.125rem' }}>Skuul</span>
           </Link>
           <span className="topbar-title" style={{ textAlign: 'center', marginLeft: 8 }}>{t(topTitle[location.pathname] ?? '')}</span>
           <div className="topbar-actions">
             <ThemeToggle />
             <NavLink to="/notifications" className="icon-btn" aria-label={t('nav.notifications')}>
-              <Icon name="notifications" />
+              <Icon name="notifications" size={20} />
             </NavLink>
             <NavLink to="/search" className="icon-btn" aria-label={t('common.search')}>
-              <Icon name="search" />
+              <Icon name="search" size={20} />
             </NavLink>
+            <button className="icon-btn" onClick={handleLogout} aria-label={t('common.signOut', 'Sign out')} title={t('common.signOut', 'Sign out')}>
+              <Icon name="logout" size={20} />
+            </button>
           </div>
         </header>
       )}
 
-      <main className={`app-main ${location.pathname.startsWith('/reels') ? 'no-nav' : ''}`}>
+      <main className={`app-main ${isReels ? 'no-nav' : ''}`}>
         {guardianGate && (
           <Link to="/profile" className="page" style={{ textDecoration: 'none' }}>
             <div className="badge badge-warn" style={{ width: '100%', justifyContent: 'center', padding: 8 }}>
@@ -86,10 +99,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
             </div>
           </Link>
         )}
-        {children}
+        <div className="page-enter" key={location.pathname}>
+          {children}
+        </div>
       </main>
 
-      {!location.pathname.startsWith('/reels') && (
+      {!isReels && (
         <nav className="nav" aria-label="Primary">
           {NAV_ITEMS.map((item) => (
             <NavLink
@@ -99,7 +114,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
               className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
             >
               <Icon name={item.icon} size={22} />
-              {t(item.labelKey)}
+              <span>{t(item.labelKey)}</span>
             </NavLink>
           ))}
         </nav>
@@ -111,7 +126,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 export function LogoMark({ size = 40 }: { size?: number }) {
   return (
     <span className="brand-logo" style={{ width: size, height: size, borderRadius: 12 }}>
-      <Icon name="auntie" size={size * 0.58} />
+      <Dwennimmen size={size * 0.5} />
     </span>
   )
 }
@@ -123,8 +138,8 @@ export function UserChip() {
     <div className="row" style={{ gap: 10 }}>
       <Avatar name={user.displayName} url={user.avatarUrl} />
       <div>
-        <div className="row-title">{user.displayName}</div>
-        <div className="small faint">{user.teacherVerificationTier !== 'none' ? 'Teacher' : 'Skuuldent'}</div>
+        <div className="card-title">{user.displayName}</div>
+        <div className="small" style={{ color: 'var(--text-3)' }}>{user.teacherVerificationTier !== 'none' ? 'Teacher' : 'Skuuldent'}</div>
       </div>
     </div>
   )

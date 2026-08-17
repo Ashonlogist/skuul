@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // Skuul domain model
-// Every entity mirrors a table in the Nhost Postgres schema
-// (see nhost/migrations/0001_init.sql). Text fields that can carry math store
+// Every entity mirrors a table in the Supabase Postgres schema
+// (see supabase/migrations/001_init_schema.sql). Text fields that can carry math store
 // LaTeX-compatible markup (e.g. `\\frac{a}{b}`) — never plain text only.
 // ---------------------------------------------------------------------------
 
