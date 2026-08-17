@@ -438,7 +438,7 @@ class SupabaseProvider implements DataProvider {
   }
 
   async createSchool(creatorId: ID, input: Partial<School>) {
-    const s = await insertOne<School>('schools', { ...toSnake(input as Record<string, unknown>), admin_user_id: creatorId, verification_tier: 'community', created_at: new Date().toISOString() })
+    const s = await insertOne<School>('schools', { name: input.name, short_name: input.shortName, levels: input.levels, city: input.city, region: input.region, admin_user_id: creatorId, created_at: new Date().toISOString() })
     return { ok: true, data: s }
   }
 
@@ -493,7 +493,8 @@ class SupabaseProvider implements DataProvider {
 
   async promoteSchoolTier(schoolId: ID, tier: 'none' | 'community' | 'official', actorId: ID) {
     await this.audit(actorId, 'school.tier.set', 'school', schoolId, tier)
-    const s = await updateOne<School>('schools', schoolId, { verification_tier: tier, official_badge: tier === 'official' })
+    const safeTier = tier === 'official' ? 'official' : 'unverified'
+    const s = await updateOne<School>('schools', schoolId, { verification_tier: safeTier, official_badge: tier === 'official' })
     return { ok: true, data: s }
   }
 

@@ -189,10 +189,10 @@ export function UploadReelPage() {
           {/* Or enter URL */}
           <div style={{ margin: '12px 0' }}>
             <p style={{ fontSize: '0.75rem', color: 'var(--text-3)', margin: '0 0 6px' }}>
-              Or paste a video URL:
+              Or paste a video URL (YouTube, TikTok, Instagram, Facebook, Vimeo supported):
             </p>
             <Input
-              placeholder="https://..."
+              placeholder="YouTube, TikTok, Instagram, Vimeo, or direct .mp4 link"
               value={videoUrl}
               onChange={(e) => { setVideoUrl(e.target.value); if (e.target.value) { setFile(null); setPreview(null) } }}
               disabled={!!file}

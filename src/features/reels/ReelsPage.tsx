@@ -196,14 +196,11 @@ export function ReelsPage() {
 
           return (
             <div className="reels-snap" key={reel.id} data-reel-id={reel.id}>
-              <video
-                ref={(el) => { if (el) videoRefs.current.set(reel.id, el) }}
-                src={reel.videoUrl}
-                loop
-                playsInline
+              <ReelVideo
+                reel={reel}
                 muted={muted}
-                className="reels-video"
-                preload="metadata"
+                isPaused={isPaused}
+                onRef={(el) => { if (el) videoRefs.current.set(reel.id, el) }}
               />
 
               <div className="reels-gradient-top" />
@@ -298,6 +295,102 @@ export function ReelsPage() {
         </div>
       </Sheet>
     </div>
+  )
+}
+
+function getVideoEmbed(url: string): { type: 'youtube' | 'tiktok' | 'instagram' | 'facebook' | 'vimeo' | 'native'; id: string } | null {
+  if (!url) return null
+  // YouTube
+  const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/)
+  if (yt) return { type: 'youtube', id: yt[1] }
+  // TikTok
+  const tt = url.match(/(?:tiktok\.com\/@[^/]+\/video\/|vm\.tiktok\.com\/)(\d+)/)
+  if (tt) return { type: 'tiktok', id: tt[1] }
+  // Instagram reels/posts
+  const ig = url.match(/instagram\.com\/(?:reel|p)\/([a-zA-Z0-9_-]+)/)
+  if (ig) return { type: 'instagram', id: ig[1] }
+  // Facebook watch/videos
+  const fb = url.match(/(?:facebook\.com\/watch\?v=|fb\.watch\/|facebook\.com\/[^/]+\/videos\/)(\d+)/)
+  if (fb) return { type: 'facebook', id: fb[1] }
+  // Vimeo
+  const vm = url.match(/(?:vimeo\.com\/|player\.vimeo\.com\/video\/)(\d+)/)
+  if (vm) return { type: 'vimeo', id: vm[1] }
+  return null
+}
+
+function ReelVideo({ reel, muted, isPaused, onRef }: { reel: Reel; muted: boolean; isPaused: boolean; onRef: (el: HTMLVideoElement | null) => void }) {
+  const embed = reel.videoUrl ? getVideoEmbed(reel.videoUrl) : null
+
+  if (embed?.type === 'youtube') {
+    return (
+      <iframe
+        src={`https://www.youtube.com/embed/${embed.id}?playsinline=1&rel=0&modestbranding=1`}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' }}
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowFullScreen
+        title={reel.title}
+      />
+    )
+  }
+
+  if (embed?.type === 'tiktok') {
+    return (
+      <iframe
+        src={`https://www.tiktok.com/embed/v2/${embed.id}`}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' }}
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowFullScreen
+        title={reel.title}
+      />
+    )
+  }
+
+  if (embed?.type === 'instagram') {
+    return (
+      <iframe
+        src={`https://www.instagram.com/p/${embed.id}/embed/`}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' }}
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowFullScreen
+        title={reel.title}
+      />
+    )
+  }
+
+  if (embed?.type === 'facebook') {
+    return (
+      <iframe
+        src={`https://www.facebook.com/plugins/video.php?href=https://www.facebook.com/watch/?v=${embed.id}&show_text=false`}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' }}
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowFullScreen
+        title={reel.title}
+      />
+    )
+  }
+
+  if (embed?.type === 'vimeo') {
+    return (
+      <iframe
+        src={`https://player.vimeo.com/video/${embed.id}?autoplay=0&muted=1`}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' }}
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowFullScreen
+        title={reel.title}
+      />
+    )
+  }
+
+  return (
+    <video
+      ref={onRef}
+      src={reel.videoUrl}
+      loop
+      playsInline
+      muted={muted}
+      className="reels-video"
+      preload="metadata"
+    />
   )
 }
 
