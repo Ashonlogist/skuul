@@ -1,6 +1,7 @@
-import { supaAdmin, ok, bad, lookupUserByEmail } from '../_shared/supa.ts'
+import { supaAdmin, ok, bad, lookupUserByEmail, cors } from '../_shared/supa.ts'
 
 Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return cors()
   try {
     if (req.method !== 'POST') return bad('POST only', 405)
     const { email, otp } = await req.json()

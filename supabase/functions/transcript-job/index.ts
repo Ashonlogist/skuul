@@ -1,4 +1,4 @@
-import { supaAdmin, ok, bad, getConfig } from '../_shared/supa.ts'
+import { supaAdmin, ok, bad, getConfig, cors } from '../_shared/supa.ts'
 
 function mockTranscript(videoId: string, videoKind: string) {
   return {
@@ -16,6 +16,7 @@ function mockTranscript(videoId: string, videoKind: string) {
 }
 
 Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return cors()
   try {
     if (req.method !== 'POST') return bad('POST only', 405)
     const { videoId, videoKind } = await req.json()

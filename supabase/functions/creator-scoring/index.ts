@@ -1,4 +1,4 @@
-import { supaAdmin, ok, bad } from '../_shared/supa.ts'
+import { supaAdmin, ok, bad, cors } from '../_shared/supa.ts'
 
 const DEFAULTS = {
   views: 1,
@@ -9,6 +9,7 @@ const DEFAULTS = {
 }
 
 Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return cors()
   try {
     if (req.method !== 'POST') return bad('POST only', 405)
     const { period, poolCedis } = await req.json()
