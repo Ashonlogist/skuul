@@ -971,3 +971,43 @@ input, select, textarea { font: inherit; color: inherit; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+/* ─── Splash Screen ────────────────────────────────────────────────────── */
+.splash-screen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 16px;
+}
+.splash-logo {
+  animation: splash-pulse 1.2s ease-in-out infinite;
+  color: var(--primary);
+}
+@keyframes splash-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+.splash-name {
+  font-family: var(--font-display);
+  font-size: 1.25rem; font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+.splash-loader {
+  width: 120px; height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.splash-loader-fill {
+  width: 40%; height: 100%;
+  background: var(--primary);
+  border-radius: 2px;
+  animation: splash-slide 1s ease-in-out infinite;
+}
+@keyframes splash-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}

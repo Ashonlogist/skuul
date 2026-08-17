@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useApiData, useUserMap } from '../../lib/useData'
 import { useAppStore } from '../../context/store'
@@ -11,13 +11,14 @@ import type { Reel, ReelComment } from '../../lib/types'
 export function ReelsPage() {
   const { t } = useTranslation()
   const user = useAppStore((s) => s.user)
+  const navigate = useNavigate()
 
   const { data: reels, loading, refresh } = useApiData(() => api.getFeed(user?.id ?? '', {}), [user?.id])
   const userMap = useUserMap()
   const ranked = rankReels(reels, userMap, user)
 
   const [paused, setPaused] = useState<Record<string, boolean>>({})
-  const [muted, setMuted] = useState(true)
+  const [muted, setMuted] = useState(false)
   const [liked, setLiked] = useState<Set<string>>(new Set())
   const [sheetReel, setSheetReel] = useState<string | null>(null)
   const [sheetComments, setSheetComments] = useState<ReelComment[]>([])
@@ -116,8 +117,7 @@ export function ReelsPage() {
   const handleLike = useCallback(async (r: Reel) => {
     if (!user) return
     setLiked((prev) => { const next = new Set(prev); next.has(r.id) ? next.delete(r.id) : next.add(r.id); return next })
-    await api.likeReel(user.id, r.id)
-    refresh()
+    api.likeReel(user.id, r.id)
   }, [user?.id])
 
   const handleFollow = useCallback(async (cid: string, e: React.MouseEvent) => {
@@ -151,6 +151,11 @@ export function ReelsPage() {
   if (loading) {
     return (
       <div className="reels-fullscreen">
+        <div className="reels-topbar" style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 5 }}>
+          <button onClick={() => navigate(-1)} style={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(8px)', border: 'none', borderRadius: '50%', width: 36, height: 36, display: 'grid', placeItems: 'center', color: '#fff', cursor: 'pointer' }}>
+            <Icon name="back" size={18} />
+          </button>
+        </div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 16 }}>
           <Spinner />
           <span style={{ color: 'var(--text-3)', fontSize: '0.875rem' }}>{t('common.loading')}</span>
@@ -162,6 +167,11 @@ export function ReelsPage() {
   if (ranked.length === 0) {
     return (
       <div className="reels-fullscreen">
+        <div className="reels-topbar" style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 5 }}>
+          <button onClick={() => navigate(-1)} style={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(8px)', border: 'none', borderRadius: '50%', width: 36, height: 36, display: 'grid', placeItems: 'center', color: '#fff', cursor: 'pointer' }}>
+            <Icon name="back" size={18} />
+          </button>
+        </div>
         <div className="reels-empty">
           <div style={{ width: 80, height: 80, borderRadius: '50%', margin: '0 auto 20px', background: 'linear-gradient(135deg, var(--primary-light), var(--accent-light))', display: 'grid', placeItems: 'center' }}>
             <Icon name="reels" size={36} />
@@ -205,16 +215,23 @@ export function ReelsPage() {
               {/* Top bar */}
               <div className="reels-topbar">
                 <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+                  <button onClick={() => navigate(-1)} style={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(8px)', border: 'none', borderRadius: '50%', width: 36, height: 36, display: 'grid', placeItems: 'center', color: '#fff', cursor: 'pointer' }}>
+                    <Icon name="back" size={18} />
+                  </button>
                   <span style={{ background: 'var(--accent)', color: '#4A3200', fontSize: '0.625rem', fontWeight: 800, padding: '3px 10px', borderRadius: 'var(--r-full)' }}>{reel.subject}</span>
                   <span style={{ fontSize: '0.6875rem', color: 'rgba(255,255,255,0.7)', fontWeight: 500 }}>{reel.educationLevel}</span>
                 </div>
-                {/* Mute/unmute button */}
-                <button onClick={toggleMute} style={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(8px)', border: 'none', borderRadius: '50%', width: 36, height: 36, display: 'grid', placeItems: 'center', color: '#fff', cursor: 'pointer', position: 'relative' }}>
-                  <Icon name={muted ? 'mute' : 'audio'} size={18} />
-                </button>
+                <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+                  <button onClick={toggleMute} style={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(8px)', border: 'none', borderRadius: '50%', width: 36, height: 36, display: 'grid', placeItems: 'center', color: '#fff', cursor: 'pointer' }}>
+                    <Icon name={muted ? 'mute' : 'audio'} size={18} />
+                  </button>
+                  <Link to="/reels/upload" style={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(8px)', border: 'none', borderRadius: '50%', width: 36, height: 36, display: 'grid', placeItems: 'center', color: '#fff', cursor: 'pointer', textDecoration: 'none' }}>
+                    <Icon name="plus" size={18} />
+                  </Link>
+                </div>
               </div>
 
-              {/* Bottom info + side actions */}
+              {/* Bottom info */}
               <div className="reels-bottom">
                 <div className="reels-info">
                   <h3 className="reels-title">{reel.title}</h3>
@@ -230,18 +247,19 @@ export function ReelsPage() {
                     )}
                   </div>
                 </div>
+              </div>
 
-                <div className="reels-side-actions">
-                  <button className={`reels-side-btn ${liked.has(reel.id) ? 'reels-side-liked' : ''}`} onClick={(e) => { e.stopPropagation(); handleLike(reel) }}>
-                    <Icon name="like" size={24} /><span>{t('common.like')}</span>
-                  </button>
-                  <button className="reels-side-btn" onClick={(e) => { e.stopPropagation(); openComments(reel.id) }}>
-                    <Icon name="comment" size={24} /><span>{t('common.comment')}</span>
-                  </button>
-                  <button className="reels-side-btn" onClick={(e) => { e.stopPropagation(); togglePause(reel.id) }}>
-                    <Icon name={isPaused ? 'play' : 'pause'} size={24} /><span>{isPaused ? 'Play' : 'Pause'}</span>
-                  </button>
-                </div>
+              {/* Side actions — positioned relative to reels-snap */}
+              <div className="reels-side-actions">
+                <button className={`reels-side-btn ${liked.has(reel.id) ? 'reels-side-liked' : ''}`} onClick={(e) => { e.stopPropagation(); handleLike(reel) }}>
+                  <Icon name="like" size={24} /><span>{t('common.like')}</span>
+                </button>
+                <button className="reels-side-btn" onClick={(e) => { e.stopPropagation(); openComments(reel.id) }}>
+                  <Icon name="comment" size={24} /><span>{t('common.comment')}</span>
+                </button>
+                <button className="reels-side-btn" onClick={(e) => { e.stopPropagation(); togglePause(reel.id) }}>
+                  <Icon name={isPaused ? 'play' : 'pause'} size={24} /><span>{isPaused ? 'Play' : 'Pause'}</span>
+                </button>
               </div>
 
               {/* Progress */}

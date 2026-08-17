@@ -43,6 +43,7 @@ import { NotificationsPage } from './features/notifications/NotificationsPage'
 import { SearchPage } from './features/search/SearchPage'
 import { AdminGate, AdminLoginPage, AdminPanelPage } from './features/admin/AdminPage'
 import { ToastHost } from './components/ui'
+import { Dwennimmen } from './components/brand/Adinkra'
 
 function Bootstrap() {
   const setSession = useAppStore((s) => s.setSession)
@@ -79,11 +80,13 @@ function AppRoutes() {
 
   if (initializing) {
     return (
-      <AuthLayout>
-        <div className="empty-state">
-          <span className="spinner" />
+      <div className="splash-screen">
+        <div className="splash-logo">
+          <Dwennimmen size={64} />
         </div>
-      </AuthLayout>
+        <div className="splash-name">Skuuldent</div>
+        <div className="splash-loader"><div className="splash-loader-fill" /></div>
+      </div>
     )
   }
 
