@@ -81,65 +81,58 @@ function AppRoutes() {
   const initializing = useAppStore((s) => s.initializing)
   const location = useLocation()
 
-  if (initializing) {
-    return (
-      <div className="splash-screen">
-        <div className="splash-logo">
-          <Dwennimmen size={64} />
-        </div>
-        <div className="splash-name">Skuuldent</div>
-        <div className="splash-loader"><div className="splash-loader-fill" /></div>
-      </div>
-    )
-  }
-
   const isAdminRoute = location.pathname.startsWith('/admin')
-
-  // /admin never shares the skuuldent session gate.
-  if (isAdminRoute) {
-    return (
-      <Routes>
-        <Route path="/admin/login" element={<AdminLoginPage />} />
-        <Route path="/admin" element={<AdminGate />}>
-          <Route index element={<AdminPanelPage tab="dashboard" />} />
-          <Route path="users" element={<AdminPanelPage tab="users" />} />
-          <Route path="schools" element={<AdminPanelPage tab="schools" />} />
-          <Route path="moderation" element={<AdminPanelPage tab="moderation" />} />
-          <Route path="payments" element={<AdminPanelPage tab="payments" />} />
-          <Route path="content" element={<AdminPanelPage tab="content" />} />
-          <Route path="competitions" element={<AdminPanelPage tab="competitions" />} />
-          <Route path="news" element={<AdminPanelPage tab="news" />} />
-          <Route path="analytics" element={<AdminPanelPage tab="analytics" />} />
-          <Route path="audit" element={<AdminPanelPage tab="audit" />} />
-          <Route path="settings" element={<AdminPanelPage tab="settings" />} />
-        </Route>
-      </Routes>
-    )
-  }
-
-  if (!user) {
-    return (
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/auth" element={<AuthPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    )
-  }
-
-  // A verified-but-unonboarded skuuldent must finish education profile first.
-  if (!user.onboarded) {
-    return (
-      <Routes>
-        <Route path="/onboarding" element={<OnboardingPage />} />
-        <Route path="/teach" element={<TeachApplyPage />} />
-        <Route path="*" element={<Navigate to="/onboarding" replace />} />
-      </Routes>
-    )
-  }
+  const routeKey = initializing ? 'init' : isAdminRoute ? 'admin' : !user ? 'guest' : !user.onboarded ? 'onboard' : 'app'
 
   return (
-    <Routes>
+    <div key={routeKey} style={{ display: 'contents' }}>
+      {routeKey === 'init' && (
+        <div className="splash-screen">
+          <div className="splash-logo">
+            <Dwennimmen size={64} />
+          </div>
+          <div className="splash-name">Skuuldent</div>
+          <div className="splash-loader"><div className="splash-loader-fill" /></div>
+        </div>
+      )}
+
+      {routeKey === 'admin' && (
+        <Routes>
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/admin" element={<AdminGate />}>
+            <Route index element={<AdminPanelPage tab="dashboard" />} />
+            <Route path="users" element={<AdminPanelPage tab="users" />} />
+            <Route path="schools" element={<AdminPanelPage tab="schools" />} />
+            <Route path="moderation" element={<AdminPanelPage tab="moderation" />} />
+            <Route path="payments" element={<AdminPanelPage tab="payments" />} />
+            <Route path="content" element={<AdminPanelPage tab="content" />} />
+            <Route path="competitions" element={<AdminPanelPage tab="competitions" />} />
+            <Route path="news" element={<AdminPanelPage tab="news" />} />
+            <Route path="analytics" element={<AdminPanelPage tab="analytics" />} />
+            <Route path="audit" element={<AdminPanelPage tab="audit" />} />
+            <Route path="settings" element={<AdminPanelPage tab="settings" />} />
+          </Route>
+        </Routes>
+      )}
+
+      {routeKey === 'guest' && (
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/auth" element={<AuthPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      )}
+
+      {routeKey === 'onboard' && (
+        <Routes>
+          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/teach" element={<TeachApplyPage />} />
+          <Route path="*" element={<Navigate to="/onboarding" replace />} />
+        </Routes>
+      )}
+
+      {routeKey === 'app' && (
+        <Routes>
       <Route path="/reels" element={<ReelsPage />} />
       <Route path="/reels/upload" element={<UploadReelPage />} />
       <Route element={<AppLayout />}>
@@ -187,6 +180,8 @@ function AppRoutes() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+      )}
+    </div>
   )
 }
 
