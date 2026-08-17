@@ -27,7 +27,6 @@ configuration:
     locale: locale
     is_anonymous: isAnonymous
     default_role: defaultRole
-    roles: roles
     metadata: metadata
     active_mfa_type: activeMfaType
     disabled: disabled
