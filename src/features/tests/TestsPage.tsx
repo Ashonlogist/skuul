@@ -58,23 +58,26 @@ export function TestsPage() {
 
       {loading && <div className="spinner-wrap"><span className="spinner" /></div>}
       {tests && tests.length === 0 && <EmptyState icon="tests" title={t('tests.emptyTitle')} body={t('tests.emptyBody')} />}
-      {tests?.map((test) => (
-        <Link key={test.id} to={`/tests/${test.id}`} style={{ textDecoration: 'none' }}>
-          <Card className="card-row" style={{ marginBottom: 10 }}>
-            <span className="module-icon" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}><Icon name="tests" size={20} /></span>
-            <div className="card-body">
-              <div className="card-title">{test.title}</div>
-              <div className="meta" style={{ marginTop: 4 }}>
-                <span className="badge badge-neutral">{test.examType}</span>
-                <span>{test.questionCount} questions · {test.durationMinutes} min</span>
-                {test.reviewStatus === 'approved' && <span className="badge badge-success">{t('tests.approved')}</span>}
-                {completed.has(test.id) && <span className="badge badge-gold">✓ {t('tests.done')}</span>}
+      <div className="grid-cards-3">
+        {tests?.map((test) => (
+          <Link key={test.id} to={`/tests/${test.id}`} style={{ textDecoration: 'none' }}>
+            <Card className="card-tappable">
+              <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                <span className="module-icon" style={{ background: 'var(--orange-soft)', color: 'var(--orange)', flexShrink: 0 }}><Icon name="tests" size={20} /></span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div className="card-title">{test.title}</div>
+                  <div className="meta" style={{ marginTop: 4 }}>
+                    <span className="badge badge-neutral">{test.examType}</span>
+                    <span>{test.questionCount} questions · {test.durationMinutes} min</span>
+                    {test.reviewStatus === 'approved' && <span className="badge badge-success">{t('tests.approved')}</span>}
+                    {completed.has(test.id) && <span className="badge badge-gold">✓ {t('tests.done')}</span>}
+                  </div>
+                </div>
               </div>
-            </div>
-            <Icon name="chevron" size={18} className="faint" />
-          </Card>
-        </Link>
-      ))}
+            </Card>
+          </Link>
+        ))}
+      </div>
     </div>
   )
 }

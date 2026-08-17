@@ -68,22 +68,25 @@ export function CoursesPage() {
       {data && data.length === 0 && (
         <EmptyState icon="courses" title={t('courses.emptyTitle')} body={t('courses.emptyBody')} />
       )}
-      {data?.map((c) => (
-        <Link key={c.id} to={`/courses/${c.id}`} style={{ textDecoration: 'none' }}>
-          <Card className="card-row" style={{ marginBottom: 10 }}>
-            <span className="module-icon" style={{ background: 'var(--green-soft)', color: 'var(--green)' }}><Icon name="book" size={20} /></span>
-            <div className="card-body">
-              <div className="card-title">{c.title}</div>
-              <div className="card-sub">{c.subject} · {c.topic ?? ''}</div>
-              <div className="meta" style={{ marginTop: 4 }}>
-                {(c.creditHours ?? 0) > 0 && <span>{c.creditHours} {t('courses.creditHours')}</span>}
-                {c.isOfficial && <span className="badge badge-success">{t('courses.gesAligned')}</span>}
+      <div className="grid-cards-3">
+        {data?.map((c) => (
+          <Link key={c.id} to={`/courses/${c.id}`} style={{ textDecoration: 'none' }}>
+            <Card className="card-tappable">
+              <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                <span className="module-icon" style={{ background: 'var(--green-soft)', color: 'var(--green)', flexShrink: 0 }}><Icon name="book" size={20} /></span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div className="card-title">{c.title}</div>
+                  <div className="card-sub">{c.subject} · {c.topic ?? ''}</div>
+                  <div className="meta" style={{ marginTop: 4 }}>
+                    {(c.creditHours ?? 0) > 0 && <span>{c.creditHours} {t('courses.creditHours')}</span>}
+                    {c.isOfficial && <span className="badge badge-success">{t('courses.gesAligned')}</span>}
+                  </div>
+                </div>
               </div>
-            </div>
-            <Icon name="chevron" size={18} className="faint" />
-          </Card>
-        </Link>
-      ))}
+            </Card>
+          </Link>
+        ))}
+      </div>
     </div>
   )
 }

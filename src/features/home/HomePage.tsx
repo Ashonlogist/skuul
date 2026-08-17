@@ -41,6 +41,7 @@ export function HomePage() {
 
   return (
     <div className="page" style={{ paddingTop: 10 }}>
+      {/* Greeting hero */}
       <div style={{
         background: 'linear-gradient(160deg, var(--primary), var(--primary-hover))',
         color: '#fff', borderRadius: 'var(--r-lg)', padding: '20px 18px', marginBottom: 14,
@@ -61,6 +62,7 @@ export function HomePage() {
         </div>
       </div>
 
+      {/* Stats */}
       <div className="stat-grid" style={{ margin: '0 0 14px', padding: 0 }}>
         <div className="stat-tile">
           <div className="num">{(enrollments?.length ?? 0)}</div>
@@ -72,88 +74,111 @@ export function HomePage() {
         </div>
       </div>
 
-      <div className="section-title">{t('home.modules')}</div>
-      <div className="grid-modules">
-        {modules.map((m) => (
-          <Link key={m.to} to={m.to} className="module-tile">
-            <span className="module-icon"><Icon name={m.icon} size={22} /></span>
-            {t(m.titleKey)}
-          </Link>
-        ))}
+      {/* Desktop: two-column layout for modules + sidebar content */}
+      <div style={{ display: 'grid', gap: 20, gridTemplateColumns: '1fr' }} className="home-grid">
+        <div>
+          {/* Modules */}
+          <div className="section-title">{t('home.modules')}</div>
+          <div className="grid-modules">
+            {modules.map((m) => (
+              <Link key={m.to} to={m.to} className="module-tile">
+                <span className="module-icon"><Icon name={m.icon} size={22} /></span>
+                {t(m.titleKey)}
+              </Link>
+            ))}
+          </div>
+
+          {/* Continue learning */}
+          {courses && courses.length > 0 && (
+            <>
+              <div className="section-title">{t('courses.continueLearning')}</div>
+              {courses.slice(0, 3).map((c) => <ContinueCard key={c.id} courseId={c.id} />)}
+            </>
+          )}
+
+          {/* Feed */}
+          {feed && feed.length > 0 && (
+            <>
+              <div className="section-title">{t('reels.forYou')}</div>
+              <Link to="/reels" style={{ textDecoration: 'none' }}>
+                <Card className="card-row" style={{ overflow: 'hidden', padding: 0 }}>
+                  <div style={{ width: 96, height: 132, background: 'linear-gradient(135deg, var(--primary), var(--accent))', display: 'grid', placeItems: 'center', color: '#fff', flexShrink: 0 }}>
+                    <Icon name="reels" size={30} />
+                  </div>
+                  <div className="card-body" style={{ padding: 12 }}>
+                    <div className="card-title">{feed[0].title}</div>
+                    <div className="card-sub">{feed[0].subject} · {t('reels.by')} {userMap.get(feed[0].userId)?.displayName ?? 'Creator'}</div>
+                    <div className="meta" style={{ marginTop: 6 }}><span className="badge badge-gold">{t('common.seeAll')}</span></div>
+                  </div>
+                </Card>
+              </Link>
+            </>
+          )}
+        </div>
+
+        {/* Sidebar content — events, leaderboard, news */}
+        <div className="home-sidebar">
+          {events && events.length > 0 && (
+            <>
+              <div className="section-title">{t('nav.events')}</div>
+              <Card style={{ marginBottom: 12 }}>
+                {events.slice(0, 3).map((e) => (
+                  <div key={e.id} className="row" style={{ padding: '8px 0', gap: 10 }}>
+                    <span className="module-icon" style={{ background: 'var(--gold-soft)', color: 'var(--warn)', width: 36, height: 36, borderRadius: 'var(--r-sm)' }}><Icon name="calendar" size={18} /></span>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="card-title" style={{ fontSize: '0.875rem' }}>{e.title}</div>
+                      <div className="card-sub">{new Date(e.startsAt).toLocaleDateString()} · {e.kind}</div>
+                    </div>
+                  </div>
+                ))}
+              </Card>
+            </>
+          )}
+
+          {leaderboard && leaderboard.length > 0 && (
+            <>
+              <div className="section-title">{t('competitions.leaderboard')}</div>
+              <Card style={{ marginBottom: 12 }}>
+                {leaderboard.slice(0, 3).map((r, i) => (
+                  <div key={r.id} className="row between" style={{ padding: '8px 0' }}>
+                    <div className="row">
+                      <span className={`badge ${i === 0 ? 'badge-gold' : 'badge-neutral'}`}>#{i + 1}</span>
+                      <span className="small">{r.userId ? (userMap.get(r.userId)?.displayName ?? r.userId.slice(0, 8)) : 'Unknown'}</span>
+                    </div>
+                    <strong className="small">{r.score}</strong>
+                  </div>
+                ))}
+                <Link to="/leaderboards" className="btn btn-secondary btn-sm btn-full" style={{ marginTop: 8 }}>{t('common.seeAll')}</Link>
+              </Card>
+            </>
+          )}
+
+          {news && news.length > 0 && (
+            <>
+              <div className="section-title">{t('nav.news')}</div>
+              <Card>
+                {news.slice(0, 3).map((n) => (
+                  <div key={n.id} className="row" style={{ padding: '8px 0', gap: 10 }}>
+                    <span className="module-icon" style={{ background: 'var(--blue-100)', color: 'var(--blue-800)', width: 36, height: 36, borderRadius: 'var(--r-sm)' }}><Icon name="news" size={18} /></span>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="card-title" style={{ fontSize: '0.875rem' }}>{n.title}</div>
+                      <div className="card-sub">{n.category}</div>
+                    </div>
+                  </div>
+                ))}
+              </Card>
+            </>
+          )}
+        </div>
       </div>
 
-      {courses && courses.length > 0 && (
-        <>
-          <div className="section-title">{t('courses.continueLearning')}</div>
-          {courses.slice(0, 3).map((c) => <ContinueCard key={c.id} courseId={c.id} />)}
-        </>
-      )}
-
-      {feed && feed.length > 0 && (
-        <>
-          <div className="section-title">{t('reels.forYou')}</div>
-          <Link to="/reels" style={{ textDecoration: 'none' }}>
-            <Card className="card-row" style={{ overflow: 'hidden', padding: 0 }}>
-              <div style={{ width: 96, height: 132, background: 'linear-gradient(135deg, var(--primary), var(--accent))', display: 'grid', placeItems: 'center', color: '#fff', flexShrink: 0 }}>
-                <Icon name="reels" size={30} />
-              </div>
-              <div className="card-body" style={{ padding: 12 }}>
-                <div className="card-title">{feed[0].title}</div>
-                <div className="card-sub">{feed[0].subject} · {t('reels.by')} {userMap.get(feed[0].userId)?.displayName ?? 'Creator'}</div>
-                <div className="meta" style={{ marginTop: 6 }}><span className="badge badge-gold">{t('common.seeAll')}</span></div>
-              </div>
-            </Card>
-          </Link>
-        </>
-      )}
-
-      {events && events.length > 0 && (
-        <>
-          <div className="section-title">{t('nav.events')}</div>
-          {events.slice(0, 3).map((e) => (
-            <Card key={e.id} className="card-row" style={{ marginBottom: 10 }}>
-              <span className="module-icon" style={{ background: 'var(--gold-soft)', color: 'var(--warn)' }}><Icon name="calendar" size={20} /></span>
-              <div className="card-body">
-                <div className="card-title">{e.title}</div>
-                <div className="card-sub">{new Date(e.startsAt).toLocaleDateString()} · {e.kind}</div>
-              </div>
-            </Card>
-          ))}
-        </>
-      )}
-
-      {leaderboard && leaderboard.length > 0 && (
-        <>
-          <div className="section-title">{t('competitions.leaderboard')}</div>
-          <Card>
-            {leaderboard.slice(0, 3).map((r, i) => (
-              <div key={r.id} className="row between" style={{ padding: '8px 0' }}>
-                <div className="row">
-                  <span className={`badge ${i === 0 ? 'badge-gold' : 'badge-neutral'}`}>#{i + 1}</span>
-                  <span className="small">{r.userId ? (userMap.get(r.userId)?.displayName ?? r.userId.slice(0, 8)) : 'Unknown'}</span>
-                </div>
-                <strong className="small">{r.score}</strong>
-              </div>
-            ))}
-            <Link to="/leaderboards" className="btn btn-secondary btn-sm btn-full" style={{ marginTop: 8 }}>{t('common.seeAll')}</Link>
-          </Card>
-        </>
-      )}
-
-      {news && news.length > 0 && (
-        <>
-          <div className="section-title">{t('nav.news')}</div>
-          {news.slice(0, 2).map((n) => (
-            <Card key={n.id} className="card-row" style={{ marginBottom: 10 }}>
-              <span className="module-icon" style={{ background: 'var(--blue-100)', color: 'var(--blue-800)' }}><Icon name="news" size={20} /></span>
-              <div className="card-body">
-                <div className="card-title">{n.title}</div>
-                <div className="card-sub">{n.category}</div>
-              </div>
-            </Card>
-          ))}
-        </>
-      )}
+      {/* Desktop two-column override */}
+      <style>{`
+        @media (min-width: 900px) {
+          .home-grid { grid-template-columns: 1fr 320px; align-items: start; }
+          .home-sidebar { position: sticky; top: 84px; }
+        }
+      `}</style>
     </div>
   )
 }

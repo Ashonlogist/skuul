@@ -11,7 +11,7 @@ export type IconName =
   | 'send' | 'settings' | 'logout' | 'lock' | 'shield' | 'money' | 'users' | 'flag' | 'download'
   | 'book' | 'video' | 'camera' | 'pen' | 'text' | 'eraser' | 'undo' | 'clock' | 'calendar'
   | 'menu' | 'warning' | 'pin' | 'spark' | 'auntie' | 'globe' | 'trophy'
-  | 'sun' | 'moon' | 'zap'
+  | 'sun' | 'moon' | 'zap' | 'leaderboards' | 'payments'
 
 const paths: Record<IconName, ReactNode> = {
   home: <path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />,
@@ -73,6 +73,8 @@ const paths: Record<IconName, ReactNode> = {
   auntie: <path d="M12 3a6 6 0 0 0-6 6v2a2 2 0 0 1 2 2v6a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-6a2 2 0 0 1 2-2V9a6 6 0 0 0-6-6zM12 3v-1M10 3v1M12 6v2" />,
   globe: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />,
   trophy: <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3" />,
+  leaderboards: <path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM12 8v4M9 10h6M4 12h2M18 12h2" />,
+  payments: <path d="M3 10V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4M3 10h18M3 10v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8M7 15h.01M17 15h.01" />,
   sun: <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />,
   moon: <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />,
   zap: <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />,

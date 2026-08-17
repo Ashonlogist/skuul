@@ -42,6 +42,13 @@ const STATS = [
   { value: '5K+', key: 'statReels' },
 ]
 
+const FOOTER_LINKS = [
+  { key: 'footerAbout', href: '#' },
+  { key: 'footerPrivacy', href: '#' },
+  { key: 'footerTerms', href: '#' },
+  { key: 'footerContact', href: '#' },
+]
+
 export function LandingPage() {
   const { t } = useTranslation()
 
@@ -52,6 +59,8 @@ export function LandingPage() {
         <Brand compact />
         <div className="topbar-actions">
           <ThemeToggle />
+          <Link to="/auth?mode=signin" className="btn btn-sm btn-ghost">{t('landing.signIn')}</Link>
+          <Link to="/auth?mode=signup" className="btn btn-sm btn-gold">{t('landing.getStarted')}</Link>
         </div>
       </header>
 
@@ -59,38 +68,41 @@ export function LandingPage() {
         {/* ─── Hero ──────────────────────────────────────────────── */}
         <section className="landing-hero adinkra-bg" style={{
           background: 'linear-gradient(160deg, var(--primary) 0%, #2A5A8F 50%, #3A7BC0 100%)',
-          color: '#fff', padding: 'clamp(40px, 8vw, 80px) 24px', textAlign: 'center',
+          color: '#fff', padding: 'clamp(40px, 8vw, 80px) 24px',
           position: 'relative', overflow: 'hidden',
         }}>
           <div style={{ position: 'absolute', inset: 0, opacity: 0.06 }}>
             <Dwennimmen size={120} />
           </div>
-          <div style={{ position: 'relative', zIndex: 1, maxWidth: 560, margin: '0 auto' }}>
-            <div className="animate-float" style={{ marginBottom: 24 }}>
-              <HeroIllustration style={{ width: '100%', maxWidth: 400, height: 'auto', margin: '0 auto' }} />
+          {/* Desktop: side-by-side hero */}
+          <div className="landing-hero-content" style={{ position: 'relative', zIndex: 1 }}>
+            <div style={{ textAlign: 'left' }}>
+              <span style={{
+                display: 'inline-block', background: 'rgba(212,168,67,0.2)', backdropFilter: 'blur(8px)',
+                color: '#E8C36A', fontSize: '0.6875rem', fontWeight: 700, padding: '5px 14px',
+                borderRadius: 999, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 16,
+              }}>
+                Made for Ghana 🇬🇭
+              </span>
+              <h1 className="display-xl" style={{ color: '#fff', marginBottom: 12 }}>
+                {t('landing.heroTitle')}
+              </h1>
+              <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: 'clamp(0.9375rem, 2.5vw, 1.0625rem)', lineHeight: 1.6, maxWidth: 480, marginBottom: 28 }}>
+                {t('landing.heroSubtitle')}
+              </p>
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                <Link to="/auth?mode=signup" className="btn btn-lg" style={{
+                  background: 'var(--accent)', color: '#4A3200', fontWeight: 700,
+                  boxShadow: '0 4px 16px rgba(212,168,67,0.4)',
+                }}>{t('landing.getStarted')}</Link>
+                <Link to="/auth?mode=signin" className="btn btn-lg" style={{
+                  background: 'rgba(255,255,255,0.12)', color: '#fff', backdropFilter: 'blur(8px)',
+                  border: '1px solid rgba(255,255,255,0.2)',
+                }}>{t('landing.signIn')}</Link>
+              </div>
             </div>
-            <span style={{
-              display: 'inline-block', background: 'rgba(212,168,67,0.2)', backdropFilter: 'blur(8px)',
-              color: '#E8C36A', fontSize: '0.6875rem', fontWeight: 700, padding: '5px 14px',
-              borderRadius: 999, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 16,
-            }}>
-              Made for Ghana 🇬🇭
-            </span>
-            <h1 className="display-xl" style={{ color: '#fff', marginBottom: 12 }}>
-              {t('landing.heroTitle')}
-            </h1>
-            <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: 'clamp(0.9375rem, 2.5vw, 1.0625rem)', lineHeight: 1.6, maxWidth: 480, margin: '0 auto 28px' }}>
-              {t('landing.heroSubtitle')}
-            </p>
-            <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link to="/auth?mode=signup" className="btn btn-lg" style={{
-                background: 'var(--accent)', color: '#4A3200', fontWeight: 700,
-                boxShadow: '0 4px 16px rgba(212,168,67,0.4)',
-              }}>{t('landing.getStarted')}</Link>
-              <Link to="/auth?mode=signin" className="btn btn-lg" style={{
-                background: 'rgba(255,255,255,0.12)', color: '#fff', backdropFilter: 'blur(8px)',
-                border: '1px solid rgba(255,255,255,0.2)',
-              }}>{t('landing.signIn')}</Link>
+            <div className="animate-float" style={{ display: 'flex', justifyContent: 'center' }}>
+              <HeroIllustration style={{ width: '100%', maxWidth: 440, height: 'auto' }} />
             </div>
           </div>
           {/* Decorative gradient orbs */}
@@ -104,7 +116,7 @@ export function LandingPage() {
             <h2 className="display-md">{t('landing.howItWorks')}</h2>
             <p className="subheading" style={{ marginTop: 4 }}>Three steps to start learning</p>
           </RevealSection>
-          <div className="landing-steps stagger" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, padding: 0 }}>
+          <div className="landing-steps stagger">
             {[
               { n: 1 as const, title: t('landing.step1Title'), desc: t('landing.step1Desc') },
               { n: 2 as const, title: t('landing.step2Title'), desc: t('landing.step2Desc') },
@@ -112,11 +124,11 @@ export function LandingPage() {
             ].map((s) => (
               <RevealSection key={s.n}>
                 <div className="card animate-slide-up" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '28px 20px', gap: 12 }}>
-                  <StepIllustration step={s.n} style={{ width: '100%', maxWidth: 160, height: 'auto' }} />
+                  <StepIllustration step={s.n} style={{ width: '100%', maxWidth: 180, height: 'auto' }} />
                   <span style={{
-                    width: 32, height: 32, borderRadius: '50%', background: 'var(--primary)',
+                    width: 36, height: 36, borderRadius: '50%', background: 'var(--primary)',
                     color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700,
-                    fontSize: 14, fontFamily: 'var(--font-display)',
+                    fontSize: 15, fontFamily: 'var(--font-display)',
                   }}>{s.n}</span>
                   <div className="card-title" style={{ fontSize: '1rem' }}>{s.title}</div>
                   <div className="card-sub" style={{ lineHeight: 1.5 }}>{s.desc}</div>
@@ -132,10 +144,10 @@ export function LandingPage() {
             <h2 className="display-md">{t('landing.featuresTitle')}</h2>
             <p className="subheading" style={{ marginTop: 4 }}>{t('landing.featuresSubtitle')}</p>
           </RevealSection>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12, maxWidth: 900, margin: '0 auto' }}>
-            {FEATURES.map((f, i) => (
+          <div className="grid-3" style={{ maxWidth: 1000, margin: '0 auto' }}>
+            {FEATURES.map((f) => (
               <RevealSection key={f.icon}>
-                <div className="card animate-slide-up" style={{ padding: 20, display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+                <div className="card animate-slide-up" style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
                   <div style={{
                     width: 44, height: 44, borderRadius: 'var(--r)', flexShrink: 0,
                     background: 'var(--primary-light)', color: 'var(--primary)',
@@ -157,10 +169,10 @@ export function LandingPage() {
         <RevealSection>
           <section style={{ padding: 'clamp(32px, 6vw, 48px) 16px' }}>
             <h2 className="display-md text-center" style={{ marginBottom: 24 }}>{t('landing.statsTitle')}</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 12, maxWidth: 600, margin: '0 auto' }}>
+            <div className="stat-grid" style={{ maxWidth: 800, margin: '0 auto' }}>
               {STATS.map((s) => (
-                <div key={s.key} className="card text-center" style={{ padding: 20 }}>
-                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', fontWeight: 700, color: 'var(--primary)' }}>{s.value}</div>
+                <div key={s.key} className="card text-center" style={{ padding: 24 }}>
+                  <div style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', fontWeight: 700, color: 'var(--primary)' }}>{s.value}</div>
                   <div className="subheading" style={{ marginTop: 4 }}>{t(`landing.${s.key}`)}</div>
                 </div>
               ))}
@@ -175,7 +187,7 @@ export function LandingPage() {
             padding: 'clamp(40px, 8vw, 64px) 24px', textAlign: 'center', color: '#fff',
             position: 'relative', overflow: 'hidden',
           }}>
-            <div style={{ position: 'relative', zIndex: 1, maxWidth: 480, margin: '0 auto' }}>
+            <div style={{ position: 'relative', zIndex: 1, maxWidth: 560, margin: '0 auto' }}>
               <Dwennimmen size={56} style={{ color: 'rgba(255,255,255,0.3)', marginBottom: 20 }} />
               <h2 className="display-md" style={{ color: '#fff' }}>{t('landing.ctaTitle')}</h2>
               <p style={{ color: 'rgba(255,255,255,0.8)', margin: '8px 0 24px', fontSize: '0.9375rem' }}>
@@ -190,16 +202,18 @@ export function LandingPage() {
         </RevealSection>
 
         {/* ─── Footer ────────────────────────────────────────────── */}
-        <footer style={{ padding: '24px 16px 32px', borderTop: '1px solid var(--border)', textAlign: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 12 }}>
-            <Brand compact />
+        <footer style={{ padding: '32px 16px 40px', borderTop: '1px solid var(--border)' }}>
+          <div className="landing-footer">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16, marginBottom: 20 }}>
+              <Brand compact />
+              <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
+                {FOOTER_LINKS.map((l) => (
+                  <span key={l.key} className="small" style={{ color: 'var(--text-3)', cursor: 'pointer' }}>{t(`landing.${l.key}`)}</span>
+                ))}
+              </div>
+            </div>
+            <div className="caption" style={{ textAlign: 'center' }}>© 2026 Skuul. Built in Ghana 🇬🇭</div>
           </div>
-          <div style={{ display: 'flex', gap: 20, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
-            {['footerAbout', 'footerPrivacy', 'footerTerms', 'footerContact'].map((k) => (
-              <span key={k} className="small" style={{ color: 'var(--text-3)', cursor: 'pointer' }}>{t(`landing.${k}`)}</span>
-            ))}
-          </div>
-          <div className="caption">© 2026 Skuul. Built in Ghana 🇬🇭</div>
         </footer>
       </main>
     </div>
