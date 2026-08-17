@@ -27,7 +27,7 @@ export function TeachApplyPage() {
     setBusy(true)
     const res = await api.submitTeacherVerification(user.id, {
       statement,
-      schoolId: schoolName || undefined,
+      schoolName: schoolName || undefined,
     })
     setBusy(false)
     if (!res.ok || !res.data) return toast(res.error ?? t('teacher.submissionFailed'), 'error')
@@ -43,7 +43,7 @@ export function TeachApplyPage() {
           <div className="empty-state">
             <span className="empty-icon"><span style={{ fontSize: 34 }}>🪔</span></span>
             <h3>{t('teach.applied')}</h3>
-            <p>{t('teach.probation')}</p>
+            <p>You are now a verified teacher on Skuuldent.</p>
             <div className="badge badge-warn">{t('teach.payoutLimit')}: GH₵200</div>
             <Button full onClick={() => navigate('/profile')} style={{ marginTop: 18 }}>{t('common.continue')}</Button>
           </div>
@@ -60,8 +60,8 @@ export function TeachApplyPage() {
               <Textarea label={t('teach.statement')} value={statement} onChange={(e) => setStatement(e.target.value)} placeholder={t('teach.statementHint')} rows={5} required />
             </Card>
             <Card className="small muted">
-              <p>{t('teach.payoutLimit')}: GH₵200 during probation</p>
-              <p className="small faint">{t('teacher.probationDetails')}</p>
+              <p>{t('teach.payoutLimit')}: GH₵200</p>
+              <p className="small faint">You can start creating courses and earning immediately.</p>
             </Card>
             <Button type="submit" full size="lg" disabled={busy}>{busy ? t('common.loading') : t('teach.apply')}</Button>
           </form>

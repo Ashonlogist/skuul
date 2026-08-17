@@ -528,7 +528,9 @@ input, select, textarea { font: inherit; color: inherit; }
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
   overscroll-behavior: contain;
+  scrollbar-width: none;
 }
+.reels-scroll::-webkit-scrollbar { display: none; }
 .reels-snap {
   position: relative;
   width: 100%;

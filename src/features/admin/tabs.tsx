@@ -50,7 +50,7 @@ export function Users({ users, refresh }: { users: User[]; refresh: () => void }
         else next.add(u.id)
         return next
       })
-      toast(isSuspended(u) ? 'Reinstated' : 'Suspended', 'success')
+      toast(!isSuspended(u) ? 'Suspended' : 'Reinstated', 'success')
     }
     else toast(res.error ?? 'Failed', 'error')
   }
@@ -91,11 +91,30 @@ function useAppStoreGetAdmin() {
 }
 
 export function Schools({ schools }: { schools: School[] }) {
+  const { data: joinApps, refresh: refreshApps } = useApiData(() => api.listJoinApplications(), [])
+  const { data: claims, refresh: refreshClaims } = useApiData(() => api.listSchoolClaims(), [])
+
   async function promote(s: School, tier: string) {
     const res = await api.promoteSchoolTier(s.id, tier as School['verificationTier'], useAppStoreGetAdmin())
     if (res.ok) toast('School tier updated', 'success')
     else toast(res.error ?? 'Failed', 'error')
   }
+
+  async function reviewApp(appId: string, accept: boolean) {
+    const res = await api.reviewJoinApplication(appId, accept, useAppStoreGetAdmin())
+    if (res.ok) { toast(accept ? 'Application accepted' : 'Application rejected', 'success'); refreshApps() }
+    else toast(res.error ?? 'Failed', 'error')
+  }
+
+  async function reviewClaim(claimId: string, accept: boolean) {
+    const res = await api.reviewSchoolClaim(claimId, accept, useAppStoreGetAdmin())
+    if (res.ok) { toast(accept ? 'Claim approved' : 'Claim rejected', 'success'); refreshClaims() }
+    else toast(res.error ?? 'Failed', 'error')
+  }
+
+  const pendingApps = (joinApps ?? []).filter((a) => a.status === 'pending')
+  const pendingClaims = (claims ?? []).filter((c) => c.status === 'pending')
+
   return (
     <div>
       {schools.map((s) => (
@@ -110,6 +129,52 @@ export function Schools({ schools }: { schools: School[] }) {
           </select>
         </Card>
       ))}
+
+      {pendingApps.length > 0 && (
+        <>
+          <div className="section-title">Pending Join Applications ({pendingApps.length})</div>
+          {pendingApps.map((a) => {
+            const school = schools.find((s) => s.id === a.schoolId)
+            return (
+              <Card key={a.id} className="card-row" style={{ marginBottom: 8 }}>
+                <div className="card-body">
+                  <div className="card-title">{school?.name ?? a.schoolId}</div>
+                  <div className="card-sub">User: {a.userId} · {new Date(a.createdAt).toLocaleDateString()}</div>
+                </div>
+                <div className="row" style={{ gap: 6 }}>
+                  <Button variant="success" size="sm" onClick={() => reviewApp(a.id, true)}>Accept</Button>
+                  <Button variant="ghost" size="sm" onClick={() => reviewApp(a.id, false)}>Reject</Button>
+                </div>
+              </Card>
+            )
+          })}
+        </>
+      )}
+
+      {pendingClaims.length > 0 && (
+        <>
+          <div className="section-title">Pending School Claims ({pendingClaims.length})</div>
+          {pendingClaims.map((c) => {
+            const school = schools.find((s) => s.id === c.schoolId)
+            return (
+              <Card key={c.id} className="card-row" style={{ marginBottom: 8 }}>
+                <div className="card-body">
+                  <div className="card-title">{school?.name ?? c.schoolId}</div>
+                  <div className="card-sub">Claimant: {c.claimantUserId} · Evidence: {c.evidenceType}</div>
+                </div>
+                <div className="row" style={{ gap: 6 }}>
+                  <Button variant="success" size="sm" onClick={() => reviewClaim(c.id, true)}>Approve</Button>
+                  <Button variant="ghost" size="sm" onClick={() => reviewClaim(c.id, false)}>Reject</Button>
+                </div>
+              </Card>
+            )
+          })}
+        </>
+      )}
+
+      {pendingApps.length === 0 && pendingClaims.length === 0 && (
+        <Card className="muted small" style={{ textAlign: 'center', marginTop: 10 }}>No pending join applications or school claims.</Card>
+      )}
     </div>
   )
 }
@@ -178,48 +243,95 @@ export function Payments({ pool, users }: { pool?: PayoutPoolHealth; users: User
 }
 
 export function Content() {
-  const { data: reels } = useApiData(() => api.getFeed('', {}), [])
+  const { data: reels, refresh: refreshReels } = useApiData(() => api.listReels({ includeAll: true }), [])
   const { data: qas } = useApiData(() => api.listQuestions({}), [])
   const { data: posts } = useApiData(() => api.listPosts({}), [])
+  const { data: marketplace, refresh: refreshMarketplace } = useApiData(() => api.listMarketplace({ includeAll: true }), [])
+
+  const [reelFilter, setReelFilter] = useState<'all' | 'pending' | 'approved' | 'removed'>('all')
+  const filteredReels = (reels ?? []).filter((r) => reelFilter === 'all' || r.moderationStatus === reelFilter)
+
+  const pendingMarketplace = (marketplace ?? []).filter((m) => m.moderationStatus === 'pending')
 
   async function moderate(targetType: string, targetId: string, remove: boolean) {
     const res = await api.moderateContent(targetType, targetId, remove, useAppStoreGetAdmin())
-    if (res.ok) toast(remove ? 'Content removed' : 'Content restored', 'success')
+    if (res.ok) {
+      toast(remove ? 'Content removed' : 'Content restored', 'success')
+      if (targetType === 'reel') refreshReels()
+      if (targetType === 'marketplace') refreshMarketplace()
+    }
     else toast(res.error ?? 'Failed', 'error')
+  }
+
+  function statusBadge(status: string) {
+    if (status === 'approved') return <span className="badge badge-success">approved</span>
+    if (status === 'pending') return <span className="badge badge-warn">pending</span>
+    if (status === 'removed') return <span className="badge badge-danger">removed</span>
+    return <span className="badge badge-neutral">{status}</span>
   }
 
   return (
     <div>
       <div className="section-title">Reels</div>
-      {(reels ?? []).map((r) => (
+      <div className="row" style={{ gap: 6, marginBottom: 10 }}>
+        {(['all', 'pending', 'approved', 'removed'] as const).map((f) => (
+          <button key={f} className={`badge ${reelFilter === f ? 'badge-info' : 'badge-neutral'}`} style={{ border: 'none' }} onClick={() => setReelFilter(f)}>{f}</button>
+        ))}
+      </div>
+      {filteredReels.map((r) => (
         <Card key={r.id} className="card-row" style={{ marginBottom: 8 }}>
           <div className="card-body">
-            <div className="card-title">{r.title}</div>
-            <div className="card-sub">{r.subject}</div>
+            <div className="card-title">{r.title} {statusBadge(r.moderationStatus)}</div>
+            <div className="card-sub">{r.subject} · {r.educationLevel}</div>
           </div>
-          <button className="badge badge-danger" style={{ border: 'none' }} onClick={() => moderate('reel', r.id, true)}>Remove</button>
+          <div className="row" style={{ gap: 6 }}>
+            {r.moderationStatus !== 'removed' && (
+              <button className="badge badge-danger" style={{ border: 'none' }} onClick={() => moderate('reel', r.id, true)}>Remove</button>
+            )}
+            {r.moderationStatus === 'removed' && (
+              <button className="badge badge-success" style={{ border: 'none' }} onClick={() => moderate('reel', r.id, false)}>Restore</button>
+            )}
+          </div>
         </Card>
       ))}
+      {filteredReels.length === 0 && <Card className="muted small">No reels match the current filter.</Card>}
+
       <div className="section-title">Questions</div>
       {(qas ?? []).map((q) => (
         <Card key={q.id} className="card-row" style={{ marginBottom: 8 }}>
           <div className="card-body">
-            <div className="card-title">{q.title}</div>
-            <div className="card-sub">{q.status}</div>
+            <div className="card-title">{q.title} {statusBadge(q.status)}</div>
+            <div className="card-sub">{q.subject} · {q.educationLevel}</div>
           </div>
           <button className="badge badge-danger" style={{ border: 'none' }} onClick={() => moderate('qa_question', q.id, true)}>Remove</button>
         </Card>
       ))}
+
       <div className="section-title">Posts</div>
       {(posts ?? []).map((p) => (
         <Card key={p.id} className="card-row" style={{ marginBottom: 8 }}>
           <div className="card-body">
-            <div className="card-title">{p.title}</div>
-            <div className="card-sub">{p.status}</div>
+            <div className="card-title">{p.title} {statusBadge(p.status)}</div>
+            <div className="card-sub">{new Date(p.createdAt).toLocaleDateString()}</div>
           </div>
           <button className="badge badge-danger" style={{ border: 'none' }} onClick={() => moderate('long_form_post', p.id, true)}>Remove</button>
         </Card>
       ))}
+
+      <div className="section-title">Marketplace — Pending ({pendingMarketplace.length})</div>
+      {pendingMarketplace.map((m) => (
+        <Card key={m.id} className="card-row" style={{ marginBottom: 8 }}>
+          <div className="card-body">
+            <div className="card-title">{m.title} {statusBadge(m.moderationStatus)}</div>
+            <div className="card-sub">GH₵{m.priceCedis} · {m.kind} · {m.sellerKind}</div>
+          </div>
+          <div className="row" style={{ gap: 6 }}>
+            <button className="badge badge-success" style={{ border: 'none' }} onClick={() => moderate('marketplace', m.id, false)}>Approve</button>
+            <button className="badge badge-danger" style={{ border: 'none' }} onClick={() => moderate('marketplace', m.id, true)}>Reject</button>
+          </div>
+        </Card>
+      ))}
+      {pendingMarketplace.length === 0 && <Card className="muted small">No pending marketplace items.</Card>}
     </div>
   )
 }

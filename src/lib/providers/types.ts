@@ -77,6 +77,7 @@ export interface EducationProfileInput {
 export interface TeacherVerificationInput {
   statement: string
   schoolId?: ID
+  schoolName?: string
   uploadUniversityId?: boolean
 }
 
@@ -242,7 +243,7 @@ export interface DataProvider {
   listWhiteboardSnapshots(sessionId: ID): Promise<ApiResult<string[]>>
 
   // ---- Reels & engagement ----
-  listReels(options?: FeedOptions): Promise<ApiResult<Reel[]>>
+  listReels(options?: FeedOptions & { includeAll?: boolean }): Promise<ApiResult<Reel[]>>
   getReel(id: ID): Promise<ApiResult<Reel>>
   uploadReel(userId: ID, input: Partial<Reel>): Promise<ApiResult<Reel>>
   deleteReel(userId: ID, reelId: ID): Promise<ApiResult<{ ok: boolean }>>
@@ -325,7 +326,7 @@ export interface DataProvider {
   createEvent(creatorId: ID, input: Partial<EventItem>): Promise<ApiResult<EventItem>>
 
   // ---- Marketplace ----
-  listMarketplace(filters?: { kind?: 'textbook' | 'merch'; schoolId?: ID }): Promise<ApiResult<MarketplaceItem[]>>
+  listMarketplace(filters?: { kind?: 'textbook' | 'merch'; schoolId?: ID; includeAll?: boolean }): Promise<ApiResult<MarketplaceItem[]>>
   getItem(id: ID): Promise<ApiResult<MarketplaceItem>>
   createItem(sellerId: ID, input: Partial<MarketplaceItem>): Promise<ApiResult<MarketplaceItem>>
   purchase(userId: ID, itemId: ID, paymentMethod: string): Promise<ApiResult<Order>>

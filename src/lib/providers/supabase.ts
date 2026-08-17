@@ -368,8 +368,10 @@ class SupabaseProvider implements DataProvider {
 
   async submitTeacherVerification(userId: ID, input: TeacherVerificationInput) {
     try {
-      const u = await updateOne<User>('users', userId, { teacher_verification_tier: 'self_attested', teacher_verification_reason: input.statement, content_review_priority: 'low', payout_balance_limit_cedis: 200, role: 'teacher', onboarded: true })
-      await insertOne('teacher_verifications', { user_id: userId, tier: 'self_attested', statement: input.statement, school_id: input.schoolId, status: 'probation', created_at: new Date().toISOString() })
+      const patch: Record<string, unknown> = { teacher_verification_tier: 'self_attested', teacher_verification_reason: input.statement, content_review_priority: 'low', payout_balance_limit_cedis: 200, role: 'teacher', onboarded: true }
+      if (input.schoolName) patch.school_name = input.schoolName
+      const u = await updateOne<User>('users', userId, patch)
+      await insertOne('teacher_verifications', { user_id: userId, tier: 'self_attested', statement: input.statement, school_id: input.schoolId, status: 'approved', created_at: new Date().toISOString() })
       return { ok: true, data: u }
     } catch (e) {
       return { ok: false, error: (e as Error).message }
@@ -471,7 +473,10 @@ class SupabaseProvider implements DataProvider {
 
   async reviewJoinApplication(applicationId: ID, accept: boolean, reviewerId: ID) {
     await this.audit(reviewerId, 'school.join.review', 'school_join_application', applicationId)
-    const app = await updateOne('school_join_applications', applicationId, { status: accept ? 'accepted' : 'rejected', reviewed_at: new Date().toISOString() })
+    const app = await updateOne<any>('school_join_applications', applicationId, { status: accept ? 'accepted' : 'rejected', reviewed_at: new Date().toISOString() })
+    if (accept) {
+      await updateOne('users', app.user_id, { school_id: app.school_id })
+    }
     return { ok: true, data: app as never }
   }
 
@@ -728,7 +733,7 @@ class SupabaseProvider implements DataProvider {
       await insertOne('lessons', { classroom_id: s.classroom_id, title: s.title + ' (recorded)', content_type: 'video', video_url: s.video_url, created_at: new Date().toISOString() })
     }
     if (options.clipToReel) {
-      await insertOne('reels', { user_id: s.teacher_id, title: s.title + ' — clip', video_url: s.video_url, subject: 'General', education_level: 'OTHER', moderation_status: 'pending', created_at: new Date().toISOString() })
+      await insertOne('reels', { user_id: s.teacher_id, title: s.title + ' — clip', video_url: s.video_url, subject: 'General', education_level: 'OTHER', moderation_status: 'approved', created_at: new Date().toISOString() })
     }
     return { ok: true, data: s }
   }
@@ -745,8 +750,9 @@ class SupabaseProvider implements DataProvider {
 
   // ==================== REELS & ENGAGEMENT ===================================
 
-  async listReels(_options?: FeedOptions) {
-    const reels = await all<Reel>('reels', { moderation_status: { _eq: 'approved' } }, { col: 'created_at', ascending: false })
+  async listReels(_options?: FeedOptions & { includeAll?: boolean }) {
+    const filters: Record<string, unknown> = _options?.includeAll ? {} : { moderation_status: { _eq: 'approved' } }
+    const reels = await all<Reel>('reels', Object.keys(filters).length ? filters : undefined, { col: 'created_at', ascending: false })
     return { ok: true, data: reels }
   }
 
@@ -756,7 +762,7 @@ class SupabaseProvider implements DataProvider {
   }
 
   async uploadReel(userId: ID, input: Partial<Reel>) {
-    const r = await insertOne<Reel>('reels', { ...toSnake(input as Record<string, unknown>), user_id: userId, moderation_status: 'pending', created_at: new Date().toISOString() })
+    const r = await insertOne<Reel>('reels', { ...toSnake(input as Record<string, unknown>), user_id: userId, moderation_status: 'approved', created_at: new Date().toISOString() })
     return { ok: true, data: r }
   }
 
@@ -1161,11 +1167,11 @@ class SupabaseProvider implements DataProvider {
 
   // ============================ MARKETPLACE ==================================
 
-  async listMarketplace(filters?: { kind?: 'textbook' | 'merch'; schoolId?: ID }) {
-    const filtersObj: Record<string, unknown> = { moderation_status: { _eq: 'approved' } }
+  async listMarketplace(filters?: { kind?: 'textbook' | 'merch'; schoolId?: ID; includeAll?: boolean }) {
+    const filtersObj: Record<string, unknown> = filters?.includeAll ? {} : { moderation_status: { _eq: 'approved' } }
     if (filters?.kind) filtersObj.kind = { _eq: filters.kind }
     if (filters?.schoolId) filtersObj.school_id = { _eq: filters.schoolId }
-    const ms = await all<MarketplaceItem>('marketplace_items', filtersObj, { col: 'created_at', ascending: false })
+    const ms = await all<MarketplaceItem>('marketplace_items', Object.keys(filtersObj).length ? filtersObj : undefined, { col: 'created_at', ascending: false })
     return { ok: true, data: ms }
   }
 

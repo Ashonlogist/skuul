@@ -766,7 +766,7 @@ export class LocalProvider implements DataProvider {
     user.role = 'teacher'
     user.onboarded = true
     user.updatedAt = nowIso()
-    this.db.teacherVerifications.push({ id: uid('tv'), userId, tier: 'self_attested', statement: input.statement, schoolId: input.schoolId, status: 'probation', createdAt: nowIso() })
+    this.db.teacherVerifications.push({ id: uid('tv'), userId, tier: 'self_attested', statement: input.statement, schoolId: input.schoolId, status: 'approved', createdAt: nowIso() })
     this.save()
     this.notify(userId, 'teacher_verified', 'You are now a teacher', 'Your classroom can go live. Welcome to the teaching family!')
     return ok({ ...user })
@@ -1244,7 +1244,7 @@ export class LocalProvider implements DataProvider {
     if (options.clipToReel) {
       const teacher = this.getUser(s.teacherId)
       const cls = this.db.classrooms.find((c) => c.id === s.classroomId)
-      const reel: Reel = { id: uid('reel'), userId: s.teacherId, title: s.title + ' — clip', description: 'Recorded from a live session', subject: cls?.subject ?? 'General', educationLevel: cls?.educationLevel ?? 'OTHER', videoUrl: s.videoUrl ?? SAMPLE_VIDEOS.bbb, durationSec: 60, sourceKind: 'live_clip', moderationStatus: 'pending', reported: false, createdAt: nowIso() }
+      const reel: Reel = { id: uid('reel'), userId: s.teacherId, title: s.title + ' — clip', description: 'Recorded from a live session', subject: cls?.subject ?? 'General', educationLevel: cls?.educationLevel ?? 'OTHER', videoUrl: s.videoUrl ?? SAMPLE_VIDEOS.bbb, durationSec: 60, sourceKind: 'live_clip', moderationStatus: 'approved', reported: false, createdAt: nowIso() }
       this.db.reels.push(reel)
       void teacher
     }
@@ -1264,8 +1264,9 @@ export class LocalProvider implements DataProvider {
 
   // ==================== REELS & ENGAGEMENT ===================================
 
-  async listReels(_options?: FeedOptions) {
-    return ok(this.db.reels.filter((r) => r.moderationStatus === 'approved').sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
+  async listReels(_options?: FeedOptions & { includeAll?: boolean }) {
+    const filtered = _options?.includeAll ? this.db.reels : this.db.reels.filter((r) => r.moderationStatus === 'approved')
+    return ok(filtered.sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
   }
 
   async getReel(id: ID) {
@@ -1274,7 +1275,7 @@ export class LocalProvider implements DataProvider {
   }
 
   async uploadReel(userId: ID, input: Partial<Reel>) {
-    const reel: Reel = { id: uid('reel'), userId, title: input.title ?? 'New reel', description: input.description ?? '', subject: input.subject ?? 'General', educationLevel: input.educationLevel ?? 'OTHER', videoUrl: input.videoUrl ?? '', videoLowUrl: input.videoLowUrl, thumbUrl: input.thumbUrl, durationSec: input.durationSec ?? 30, sourceKind: input.sourceKind ?? 'upload', sourceLessonId: input.sourceLessonId, moderationStatus: 'pending', reported: false, createdAt: nowIso() }
+    const reel: Reel = { id: uid('reel'), userId, title: input.title ?? 'New reel', description: input.description ?? '', subject: input.subject ?? 'General', educationLevel: input.educationLevel ?? 'OTHER', videoUrl: input.videoUrl ?? '', videoLowUrl: input.videoLowUrl, thumbUrl: input.thumbUrl, durationSec: input.durationSec ?? 30, sourceKind: input.sourceKind ?? 'upload', sourceLessonId: input.sourceLessonId, moderationStatus: 'approved', reported: false, createdAt: nowIso() }
     this.db.reels.push(reel)
     if (reel.videoUrl) {
       const t = await this.requestTranscript({ videoId: reel.id, videoKind: 'reel' })
@@ -1747,8 +1748,8 @@ export class LocalProvider implements DataProvider {
 
   // ============================ MARKETPLACE ==================================
 
-  async listMarketplace(filters?: { kind?: 'textbook' | 'merch'; schoolId?: ID }) {
-    return ok(this.db.marketplace.filter((m) => m.moderationStatus === 'approved' && (filters?.kind ? m.kind === filters.kind : true) && (filters?.schoolId ? m.schoolId === filters.schoolId : true)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
+  async listMarketplace(filters?: { kind?: 'textbook' | 'merch'; schoolId?: ID; includeAll?: boolean }) {
+    return ok(this.db.marketplace.filter((m) => (filters?.includeAll || m.moderationStatus === 'approved') && (filters?.kind ? m.kind === filters.kind : true) && (filters?.schoolId ? m.schoolId === filters.schoolId : true)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
   }
 
   async getItem(id: ID) {
