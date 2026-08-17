@@ -30,7 +30,7 @@ export default async (req: any, res: any) => {
         subscriptions { price_cedis status }
         schools { id name school_claims_aggregate { aggregate { count } } }
         reels { user_id }
-        creators: users(where: { role: { _nin: ["platform_admin"] } }) { id display_name }
+        creators: users(where: { role: { _nin: ["platform_admin"] } }) { id displayName }
         pending_reels: reels_aggregate(where: { moderation_status: { _eq: "pending" } }) { aggregate { count } }
         pending_posts: long_form_posts_aggregate(where: { status: { _eq: "pending" } }) { aggregate { count } }
         pending_items: marketplace_items_aggregate(where: { moderation_status: { _eq: "pending" } }) { aggregate { count } }
@@ -56,7 +56,7 @@ export default async (req: any, res: any) => {
       .slice(0, 5)
 
     const topCreators = (d.creators ?? [])
-      .map((c) => ({ userId: c.id, displayName: c.display_name ?? '', score: reelCountByUser[c.id] ?? 0 }))
+      .map((c) => ({ userId: c.id, displayName: c.displayName ?? '', score: reelCountByUser[c.id] ?? 0 }))
       .sort((a, b) => b.score - a.score)
       .slice(0, 5)
 

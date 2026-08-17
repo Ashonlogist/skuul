@@ -30,17 +30,17 @@ export default async (req: any, res: any) => {
     if (!okHash) return bad(res, 'invalid credentials', 401)
 
     const adminUserId = process.env.ADMIN_USER_ID
-    const { users } = await gql<{ users: { id: string; display_name: string; role: string }[] }>(
+    const { users } = await gql<{ users: { id: string; displayName: string; role: string }[] }>(
       adminUserId
-        ? `query($id: uuid!) { users(where: { id: { _eq: $id } }) { id display_name role } }`
-        : `query { users(where: { role: { _eq: "platform_admin" } }) { id display_name role } }`,
+        ? `query($id: uuid!) { users(where: { id: { _eq: $id } }) { id displayName role } }`
+        : `query { users(where: { role: { _eq: "platform_admin" } }) { id displayName role } }`,
       adminUserId ? { id: adminUserId } : {},
     )
-    const admin = users?.[0] ?? { id: adminUserId ?? 'admin', display_name: 'Admin', role: 'platform_admin' }
+    const admin = users?.[0] ?? { id: adminUserId ?? 'admin', displayName: 'Admin', role: 'platform_admin' }
 
     const session = {
       adminUserId: admin.id,
-      adminName: admin.display_name ?? 'Admin',
+      adminName: admin.displayName ?? 'Admin',
       role: admin.role ?? 'platform_admin',
       username,
       loggedInAt: new Date().toISOString(),

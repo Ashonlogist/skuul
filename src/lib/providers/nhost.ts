@@ -82,7 +82,7 @@ type TableName =
   | 'reports' | 'notifications' | 'transcripts' | 'live_sessions' | 'whiteboard_snapshots'
 
 const FIELDS: Record<string, string> = {
-  users: 'id email phone display_name role created_at updated_at education_level school_id school_name program dob requires_guardian guardian_consent_status teacher_verification_tier payout_balance_limit_cedis payout_balance content_review_priority avatar_url bio onboarded subscribed email_verified locale is_anonymous default_role roles metadata phone_number phone_number_verified active_mfa_type disabled last_seen',
+  users: 'id email phone display_name role createdAt updatedAt educationLevel schoolId schoolName program dob requires_guardian guardian_consent_status teacher_verification_tier payout_balance_limit_cedis payout_balance content_review_priority avatarUrl bio onboarded subscribed emailVerified locale isAnonymous default_role roles metadata phoneNumber phoneNumberVerified activeMfaType disabled lastSeen',
   schools: 'id name short_name levels city region verification_tier official_badge admin_user_id merch_enabled created_at',
   clubs: 'id name description creator_id school_id affiliation_status created_at',
   club_memberships: 'id club_id user_id role joined_at',
@@ -170,19 +170,20 @@ function rows<T>(arr: unknown[]): T {
   return arr as T
 }
 
-// Converts a snake_case DB row (users table) into the app's camelCase User.
+// Converts a DB row (public.users) into the app's camelCase User.
+// Fields with custom_column_names come back as camelCase; unmapped fields stay snake_case.
 function mapUser(r: any): User {
   return {
     id: r.id ?? '',
     email: r.email ?? '',
     phone: r.phone ?? '',
-    displayName: r.display_name ?? r.displayName ?? '',
+    displayName: r.displayName ?? '',
     role: r.role ?? 'skuuldent',
-    createdAt: r.created_at ?? new Date().toISOString(),
-    updatedAt: r.updated_at ?? new Date().toISOString(),
-    educationLevel: r.education_level ?? 'OTHER',
-    schoolId: r.school_id ?? undefined,
-    schoolName: r.school_name ?? undefined,
+    createdAt: r.createdAt ?? new Date().toISOString(),
+    updatedAt: r.updatedAt ?? new Date().toISOString(),
+    educationLevel: r.educationLevel ?? 'OTHER',
+    schoolId: r.schoolId ?? undefined,
+    schoolName: r.schoolName ?? undefined,
     program: r.program ?? undefined,
     dob: r.dob ?? undefined,
     requiresGuardian: Boolean(r.requires_guardian),
@@ -193,22 +194,22 @@ function mapUser(r: any): User {
     payoutBalanceLimitCedis: Number(r.payout_balance_limit_cedis ?? 0),
     payoutBalance: Number(r.payout_balance ?? 0),
     contentReviewPriority: r.content_review_priority ?? 'normal',
-    avatarUrl: r.avatar_url ?? undefined,
+    avatarUrl: r.avatarUrl ?? undefined,
     bio: r.bio ?? undefined,
     localLanguage: r.local_language ?? undefined,
     onboarded: Boolean(r.onboarded),
-    emailVerified: Boolean(r.email_verified),
+    emailVerified: Boolean(r.emailVerified),
     subscribed: Boolean(r.subscribed),
     locale: r.locale ?? 'en',
-    isAnonymous: Boolean(r.is_anonymous),
+    isAnonymous: Boolean(r.isAnonymous),
     defaultRole: r.default_role ?? 'user',
     roles: Array.isArray(r.roles) ? r.roles : ['user'],
     metadata: (typeof r.metadata === 'object' && r.metadata !== null) ? r.metadata : {},
-    phoneNumber: r.phone_number ?? null,
-    phoneNumberVerified: Boolean(r.phone_number_verified),
-    activeMfaType: r.active_mfa_type ?? null,
+    phoneNumber: r.phoneNumber ?? null,
+    phoneNumberVerified: Boolean(r.phoneNumberVerified),
+    activeMfaType: r.activeMfaType ?? null,
     disabled: Boolean(r.disabled),
-    lastSeen: r.last_seen ?? null,
+    lastSeen: r.lastSeen ?? null,
   }
 }
 
@@ -366,7 +367,7 @@ class NhostProvider implements DataProvider {
   }
 
   async searchUsers(query: string) {
-    const users = await all<any>('users', `{ _or: [{display_name: {_ilike: "%${query}%"}}, {email: {_ilike: "%${query}%"}}] }`)
+    const users = await all<any>('users', `{ _or: [{displayName: {_ilike: "%${query}%"}}, {email: {_ilike: "%${query}%"}}] }`)
     return { ok: true, data: users.map(mapUser) }
   }
 
@@ -714,7 +715,7 @@ class NhostProvider implements DataProvider {
       this.getProfile(userId),
     ])
     const users = await all('users', '{}')
-    const creators = new Map(users.map((u: any) => [u.id, { id: u.id, displayName: u.display_name, avatarUrl: u.avatar_url }]))
+    const creators = new Map(users.map((u: any) => [u.id, { id: u.id, displayName: u.displayName, avatarUrl: u.avatarUrl }]))
     const ranked = rankFeed(
       { viewer: { id: userId, educationLevel: profile.data?.educationLevel ?? 'SHS', program: profile.data?.program, schoolId: profile.data?.schoolId }, reels: reels.data ?? [], creators, engagementEvents: events as never, follows },
       DEFAULT_WEIGHTS,

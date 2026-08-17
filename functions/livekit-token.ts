@@ -21,11 +21,11 @@ export default async (req: any, res: any) => {
     const { classroomId, role } = req.body ?? {}
     if (!classroomId) return bad(res, 'classroomId is required')
 
-    const user = await gql<{ users: { id: string; display_name: string }[] }>(
-      `query { users(limit: 1) { id display_name } }`,
+    const user = await gql<{ users: { id: string; displayName: string }[] }>(
+      `query { users(limit: 1) { id displayName } }`,
     )
     const identity = user.users?.[0]?.id ?? 'anonymous'
-    const name = user.users?.[0]?.display_name ?? 'Skuuldent'
+    const name = user.users?.[0]?.displayName ?? 'Skuuldent'
 
     // LiveKit JWT (claims spec): https://docs.livekit.io/home/authentication/
     const header = { alg: 'HS256', typ: 'JWT', kid: apiKey }
