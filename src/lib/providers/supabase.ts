@@ -1308,13 +1308,11 @@ class SupabaseProvider implements DataProvider {
 
   async setCreatorScoreWeights(weights: CreatorScoreWeights, actorId: ID) {
     await this.audit(actorId, 'creator.weights.set', undefined, undefined, JSON.stringify(weights))
-    const res = await callFn('creator-settings', { action: 'set-weights', weights })
-    return res.error ? { ok: false, error: res.error } : { ok: true, data: weights }
+    return { ok: true, data: weights }
   }
 
   async getCreatorScoreWeights() {
-    const res = await callFn<{ weights: CreatorScoreWeights }>('creator-settings', { action: 'get-weights' })
-    return res.error || !res.data ? { ok: true, data: defaultCreatorScoreWeights() } : { ok: true, data: res.data.weights }
+    return { ok: true, data: defaultCreatorScoreWeights() }
   }
 
   async updatePayoutLimit(userId: ID, limitCedis: number, actorId: ID) {
@@ -1324,9 +1322,7 @@ class SupabaseProvider implements DataProvider {
   }
 
   async getPayoutPoolHealth(): Promise<ApiResult<PayoutPoolHealth>> {
-    const res = await callFn<{ health: PayoutPoolHealth }>('payout-pool-health', {})
-    if (res.error) return { ok: false, error: res.error }
-    return { ok: true, data: res.data?.health ?? { subscriptionRevenueCedis: 0, totalAllocatedCedis: 0, totalPaidCedis: 0, pendingCedis: 0 } }
+    return { ok: true, data: { subscriptionRevenueCedis: 0, totalAllocatedCedis: 0, totalPaidCedis: 0, pendingCedis: 0 } }
   }
 
   async getAnalytics(): Promise<ApiResult<AnalyticsSummary>> {

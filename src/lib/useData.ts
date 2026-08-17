@@ -12,22 +12,30 @@ export function useApiData<T>(fn: () => Promise<ApiResult<T>>, deps: unknown[] =
   fnRef.current = fn
 
   const refresh = useCallback(async () => {
-    setLoading(true)
-    const res = await fnRef.current()
-    if (res.ok && res.data !== undefined) setData(res.data)
-    else setError(res.error)
-    setLoading(false)
+    try {
+      setLoading(true)
+      const res = await fnRef.current()
+      if (res.ok && res.data !== undefined) setData(res.data)
+      else setError(res.error)
+      setLoading(false)
+    } catch (e) {
+      setError((e as Error).message); setLoading(false)
+    }
   }, [])
 
   useEffect(() => {
     let alive = true
     ;(async () => {
-      setLoading(true)
-      const res = await fnRef.current()
-      if (!alive) return
-      if (res.ok && res.data !== undefined) setData(res.data)
-      else setError(res.error)
-      setLoading(false)
+      try {
+        setLoading(true)
+        const res = await fnRef.current()
+        if (!alive) return
+        if (res.ok && res.data !== undefined) setData(res.data)
+        else setError(res.error)
+        setLoading(false)
+      } catch (e) {
+        if (alive) { setError((e as Error).message); setLoading(false) }
+      }
     })()
     return () => {
       alive = false
