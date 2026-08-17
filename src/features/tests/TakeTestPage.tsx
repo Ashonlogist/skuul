@@ -43,7 +43,7 @@ export function TakeTestPage() {
     setSubmitting(true)
     const res = await api.submitAttempt(attemptId, answersRef.current)
     setSubmitting(false)
-    if (res.ok) toast(submitted ? 'Updated' : 'Test submitted', 'success')
+    if (res.ok) toast(submitted ? t('tests.updated') : t('tests.submitted'), 'success')
     else toast(res.error ?? 'Failed', 'error')
     navigate(`/tests/${id}`, { replace: true })
   }
@@ -51,21 +51,21 @@ export function TakeTestPage() {
   const qs = useMemo(() => [...(questions ?? [])].sort((a, b) => a.order - b.order), [questions])
 
   if (loading) return <Spinner />
-  if (!attempt) return <div className="page">Attempt not found</div>
+  if (!attempt) return <div className="page">{t('tests.attemptNotFound')}</div>
   if (submitted) {
     const correct = qs.filter((q) => q.kind === 'objective' && answers[q.id]?.trim() === (q.correctAnswer ?? '').trim()).length
     return (
       <div className="page">
         <Link to={`/tests/${id}`} className="icon-btn" style={{ marginBottom: 10 }}><Icon name="back" size={20} /></Link>
         <Card style={{ background: 'linear-gradient(150deg, var(--green-700), var(--green))', color: '#fff', border: 'none', textAlign: 'center', padding: 24 }}>
-          <div className="small" style={{ opacity: 0.85 }}>Your score</div>
+          <div className="small" style={{ opacity: 0.85 }}>{t('tests.yourScore')}</div>
           <div style={{ fontSize: 34, fontWeight: 800 }}>{attempt.score} / {attempt.maxScore}</div>
-          {qs.length > 0 && <div className="small" style={{ marginTop: 6, opacity: 0.9 }}>{Math.round((attempt.score! / attempt.maxScore!) * 100)}% · {correct} objective correct</div>}
-          {attempt.autoGraded ? <span className="badge badge-gold" style={{ marginTop: 8 }}>auto-graded</span> : <span className="badge badge-warn" style={{ marginTop: 8 }}>theory pending teacher grading</span>}
+          {qs.length > 0 && <div className="small" style={{ marginTop: 6, opacity: 0.9 }}>{Math.round((attempt.score! / attempt.maxScore!) * 100)}% · {correct} {t('tests.objectiveCorrect')}</div>}
+          {attempt.autoGraded ? <span className="badge badge-gold" style={{ marginTop: 8 }}>{t('tests.autoGraded')}</span> : <span className="badge badge-warn" style={{ marginTop: 8 }}>{t('tests.theoryPendingGrading')}</span>}
         </Card>
         {qs.map((q) => (
           <Card key={q.id} style={{ marginBottom: 10 }}>
-            <div className="small muted">Q{q.order} · {q.marks} marks · {q.kind}</div>
+            <div className="small muted">Q{q.order} · {q.marks} {t('tests.marks')} · {q.kind}</div>
             <Markdown source={q.questionMarkdown} />
             {q.options?.map((opt) => (
               <div key={opt} className={`badge ${opt === q.correctAnswer ? 'badge-success' : answers[q.id] === opt ? 'badge-warn' : 'badge-neutral'}`} style={{ marginTop: 6, display: 'block' }}>
@@ -74,7 +74,7 @@ export function TakeTestPage() {
             ))}
             {q.solutionMarkdown && (
               <div style={{ marginTop: 10, padding: 10, background: 'var(--blue-100)', borderRadius: 10 }}>
-                <strong className="small">Solution</strong>
+                <strong className="small">{t('tests.solution')}</strong>
                 <Markdown source={q.solutionMarkdown} />
               </div>
             )}
@@ -91,7 +91,7 @@ export function TakeTestPage() {
           <Link to={`/tests/${id}`} className="icon-btn"><Icon name="back" size={20} /></Link>
           <div>
             <div className="row-title">{test?.title}</div>
-            <div className="small faint">{qs.length} questions</div>
+            <div className="small faint">{qs.length} {t('tests.questions')}</div>
           </div>
         </div>
         {secondsLeft !== null && (
@@ -103,7 +103,7 @@ export function TakeTestPage() {
 
       {qs.map((q) => (
         <Card key={q.id} style={{ marginBottom: 10 }}>
-          <div className="small muted">Q{q.order} · {q.marks} marks · {q.kind}</div>
+          <div className="small muted">Q{q.order} · {q.marks} {t('tests.marks')} · {q.kind}</div>
           <Markdown source={q.questionMarkdown} />
           {q.kind === 'objective' && q.options ? (
             <div className="stack" style={{ marginTop: 8 }}>
@@ -123,7 +123,7 @@ export function TakeTestPage() {
             <textarea
               className="field-input"
               rows={4}
-              placeholder="Type your answer — show your working, use $...$ for maths"
+              placeholder={t('tests.theoryPlaceholder')}
               value={answers[q.id] ?? ''}
               onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
             />

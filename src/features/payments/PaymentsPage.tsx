@@ -27,13 +27,13 @@ export function PaymentsPage() {
   async function requestPayout() {
     if (!user) return
     const amt = Number(amount)
-    if (!amt || amt <= 0) return toast('Enter an amount', 'error')
-    if (amt > (balance ?? 0)) return toast('Insufficient balance', 'error')
+    if (!amt || amt <= 0) return toast(t('payments.enterAmount'), 'error')
+    if (amt > (balance ?? 0)) return toast(t('payments.insufficientBalance'), 'error')
     setBusy(true)
     const res = await api.requestPayout(user.id, amt, momoNumber, momoProvider)
     setBusy(false)
     if (!res.ok) return toast(res.error ?? 'Failed', 'error')
-    toast('Payout requested — admin review pending', 'success')
+    toast(t('payments.payoutRequested'), 'success')
     setAmount(''); refBalance(); refLedger()
   }
 
@@ -45,7 +45,7 @@ export function PaymentsPage() {
       : await api.subscribe(user.id, period, 'mtn_momo')
     setBusy(false)
     if (!res.ok) return toast(res.error ?? 'Failed', 'error')
-    toast(sub ? 'Subscription cancelled' : 'Welcome to Skuul Plus!', 'success')
+    toast(sub ? t('payments.subscriptionCancelled') : t('payments.welcomeSkuulPlus'), 'success')
     refSub(); refLedger()
   }
 
@@ -54,30 +54,30 @@ export function PaymentsPage() {
       <h2 className="page-title" style={{ fontSize: 18, marginBottom: 12 }}>{t('nav.payments')}</h2>
 
       <Card style={{ background: 'linear-gradient(150deg, var(--green-700), var(--green))', color: '#fff', border: 'none', marginBottom: 12 }}>
-        <div className="small" style={{ opacity: 0.85 }}>Wallet balance</div>
+        <div className="small" style={{ opacity: 0.85 }}>{t('payments.balance')}</div>
         <div style={{ fontSize: 32, fontWeight: 800 }}>GH₵{(balance ?? 0).toFixed(2)}</div>
-        <div className="small" style={{ opacity: 0.85 }}>Payout limit GH₵{user.payoutBalanceLimitCedis} · tier {user.teacherVerificationTier}</div>
+        <div className="small" style={{ opacity: 0.85 }}>{t('payments.payoutLimit')} GH₵{user.payoutBalanceLimitCedis} · tier {user.teacherVerificationTier}</div>
       </Card>
 
       <Card style={{ marginBottom: 12 }}>
-        <div className="section-title" style={{ marginTop: 0 }}>Request payout (creators)</div>
+        <div className="section-title" style={{ marginTop: 0 }}>{t('payments.requestPayout')}</div>
         <div className="row" style={{ gap: 8 }}>
-          <Input label="Amount (GH₵)" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="min 20" />
+          <Input label={t('payments.amountLabel')} type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={t('payments.amountPlaceholder')} />
         </div>
-        <Select label="MoMo provider" value={momoProvider} onChange={(e) => setMomoProvider(e.target.value as typeof momoProvider)}>
-          <option value="mtn_momo">MTN Mobile Money</option>
-          <option value="vodafone_cash">Telecel Cash</option>
-          <option value="airteltigo_money">AT Money</option>
+        <Select label={t('payments.momoProvider')} value={momoProvider} onChange={(e) => setMomoProvider(e.target.value as typeof momoProvider)}>
+          <option value="mtn_momo">{t('payments.mtnMomo')}</option>
+          <option value="vodafone_cash">{t('payments.telecelCash')}</option>
+          <option value="airteltigo_money">{t('payments.atMoney')}</option>
         </Select>
-        <Input label="MoMo number" value={momoNumber} onChange={(e) => setMomoNumber(e.target.value)} />
-        <Button variant="primary" full size="md" onClick={requestPayout} disabled={busy}>Request payout</Button>
+        <Input label={t('payments.momoNumber')} value={momoNumber} onChange={(e) => setMomoNumber(e.target.value)} />
+        <Button variant="primary" full size="md" onClick={requestPayout} disabled={busy}>{t('payments.requestPayoutBtn')}</Button>
       </Card>
 
       <Card style={{ marginBottom: 12 }}>
         <div className="row between">
           <div>
-            <div className="section-title" style={{ margin: 0 }}>Skuul Plus</div>
-            <div className="small muted">{sub ? `Active · ${sub.period ?? 'monthly'}` : 'Learn premium courses, ad-free reels and offline notes.'}</div>
+            <div className="section-title" style={{ margin: 0 }}>{t('payments.skuulPlus')}</div>
+            <div className="small muted">{sub ? `Active · ${sub.period ?? 'monthly'}` : t('payments.skuulPlusDesc')}</div>
           </div>
           {!sub && (
             <div className="wrap row" style={{ gap: 6 }}>
@@ -88,12 +88,12 @@ export function PaymentsPage() {
           )}
         </div>
         <Button variant={sub ? 'secondary' : 'success'} full size="md" onClick={toggleSubscribe} disabled={busy} style={{ marginTop: 10 }}>
-          {sub ? 'Cancel subscription' : `Subscribe · ${period === 'monthly' ? 'GH₵15/mo' : 'GH₵150/yr'}`}
+          {sub ? t('payments.cancelSubscription') : `${t('payments.subscribe')} · ${period === 'monthly' ? 'GH₵15/mo' : 'GH₵150/yr'}`}
         </Button>
       </Card>
 
-      <div className="section-title">Ledger</div>
-      {ledger && ledger.length === 0 && <Card className="muted small" style={{ textAlign: 'center' }}>No transactions yet.</Card>}
+      <div className="section-title">{t('payments.ledger')}</div>
+      {ledger && ledger.length === 0 && <Card className="muted small" style={{ textAlign: 'center' }}>{t('payments.noTransactions')}</Card>}
       {ledger?.map((l) => (
         <Card key={l.id} className="card-row" style={{ marginBottom: 8 }}>
           <div className="card-body">
@@ -106,8 +106,8 @@ export function PaymentsPage() {
         </Card>
       ))}
 
-      <div className="section-title">Payouts</div>
-      {payouts && payouts.length === 0 && <Card className="muted small" style={{ textAlign: 'center' }}>No payout requests yet.</Card>}
+      <div className="section-title">{t('payments.payoutsSection')}</div>
+      {payouts && payouts.length === 0 && <Card className="muted small" style={{ textAlign: 'center' }}>{t('payments.noPayouts')}</Card>}
       {payouts?.map((p) => (
         <Card key={p.id} className="card-row" style={{ marginBottom: 8 }}>
           <div className="card-body">

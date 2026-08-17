@@ -66,19 +66,19 @@ export function LivePage() {
     if (!c) return
     const dataUrl = c.toDataURL('image/png')
     const res = await api.saveWhiteboardSnapshot(id, dataUrl, user?.id ?? '')
-    if (res.ok) toast('Whiteboard saved', 'success')
+    if (res.ok) toast(t('live.whiteboardSaved'), 'success')
     else toast(res.error ?? 'Failed', 'error')
   }
 
   if (loading) return <Spinner />
-  if (!session) return <div className="page">Live session not found</div>
+  if (!session) return <div className="page">{t('live.notFound')}</div>
 
   const isTeacher = user?.id === session.teacherId
   const isLive = session.status === 'live'
 
   async function end(record: boolean) {
     const res = await api.endLiveSession(id, { recordAsLesson: record, clipToReel: false })
-    if (res.ok) toast('Session ended', 'success')
+    if (res.ok) toast(t('live.sessionEnded'), 'success')
     else toast(res.error ?? 'Failed', 'error')
   }
 
@@ -93,13 +93,13 @@ export function LivePage() {
           </div>
         </div>
         <div className="row" style={{ gap: 6 }}>
-          {isLive && <span className="badge badge-danger"><span className="live-dot" /> LIVE</span>}
+          {isLive && <span className="badge badge-danger"><span className="live-dot" /> {t('live.badgeLive')}</span>}
           <span className="badge badge-neutral">👁 {session.viewerCount}</span>
         </div>
       </div>
 
       <button className={`badge ${lowData ? 'badge-info' : 'badge-neutral'}`} onClick={() => setLowData(!lowData)} style={{ border: 'none', marginBottom: 10 }}>
-        {lowData ? '📶 Audio-only (low data)' : 'Video on'}
+        {lowData ? `📶 ${t('live.audioOnly')}` : t('live.videoOn')}
       </button>
 
       {session.videoUrl && !lowData ? (
@@ -110,12 +110,12 @@ export function LivePage() {
         <Card style={{ marginBottom: 12, display: 'grid', placeItems: 'center', height: 130, background: 'var(--blue-900)', color: '#fff' }}>
           <div className="row" style={{ gap: 10, alignItems: 'center' }}>
             <span className="live-dot" />
-            <strong>{lowData ? 'Audio stream active' : isLive ? 'Live stream starting…' : 'Session ended'}</strong>
+            <strong>{lowData ? t('live.audioStreamActive') : isLive ? t('live.streamStarting') : t('live.sessionEnded')}</strong>
           </div>
         </Card>
       )}
 
-      <div className="section-title">Whiteboard {isTeacher && hasInk && <span className="small faint">· draw with your finger/stylus</span>}</div>
+      <div className="section-title">{t('live.whiteboard')} {isTeacher && hasInk && <span className="small faint">· {t('live.drawHint')}</span>}</div>
       <Card style={{ padding: 0, overflow: 'hidden', marginBottom: 8 }}>
         <canvas
           ref={canvasRef}
@@ -127,19 +127,19 @@ export function LivePage() {
         />
       </Card>
       <div className="row" style={{ gap: 8, marginBottom: 14 }}>
-        <Button variant="secondary" size="sm" onClick={clear} disabled={!hasInk}>Clear</Button>
-        <Button variant="primary" size="sm" onClick={saveSnapshot}>Save snapshot</Button>
+        <Button variant="secondary" size="sm" onClick={clear} disabled={!hasInk}>{t('common.clear')}</Button>
+        <Button variant="primary" size="sm" onClick={saveSnapshot}>{t('live.saveSnapshot')}</Button>
         {isTeacher && isLive && (
           <>
-            <Button variant="success" size="sm" onClick={() => end(true)}>End + save as lesson</Button>
-            <Button variant="danger" size="sm" onClick={() => end(false)}>End</Button>
+            <Button variant="success" size="sm" onClick={() => end(true)}>{t('live.endSaveLesson')}</Button>
+            <Button variant="danger" size="sm" onClick={() => end(false)}>{t('common.end')}</Button>
           </>
         )}
       </div>
 
       {session.whiteboardSnapshots.length > 0 && (
         <>
-          <div className="section-title">Saved whiteboards</div>
+          <div className="section-title">{t('live.savedWhiteboards')}</div>
           <div className="wrap row" style={{ gap: 8 }}>
             {session.whiteboardSnapshots.map((s, i) => <img key={i} src={s} alt="whiteboard" style={{ width: 96, height: 64, objectFit: 'cover', borderRadius: 10, border: '1px solid var(--line)' }} />)}
           </div>

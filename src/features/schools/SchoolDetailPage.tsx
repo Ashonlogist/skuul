@@ -23,7 +23,7 @@ export function SchoolDetailPage() {
   const [proofNote, setProofNote] = useState('')
 
   if (loading) return <Spinner />
-  if (!school) return <div className="page">School not found</div>
+  if (!school) return <div className="page">{t('schools.notFound')}</div>
 
   const isMember = user?.schoolId === school.id
   const applied = (myApps ?? []).some((a) => a.schoolId === school.id)
@@ -34,7 +34,7 @@ export function SchoolDetailPage() {
     const res = await api.applyToJoinSchool(user.id, school.id)
     setApplyBusy(false)
     if (!res.ok) return toast(res.error ?? 'Failed', 'error')
-    toast('Application sent to school admin', 'success')
+    toast(t('schools.applicationSent'), 'success')
     refresh()
   }
 
@@ -43,7 +43,7 @@ export function SchoolDetailPage() {
     if (!user || !school) return
     const res = await api.requestSchoolClaim(user.id, school.id, evidenceType, proofNote)
     if (!res.ok) return toast(res.error ?? 'Failed', 'error')
-    toast('School claim submitted for review', 'success')
+    toast(t('schools.claimSubmitted'), 'success')
     setClaimOpen(false)
   }
 
@@ -59,47 +59,47 @@ export function SchoolDetailPage() {
               {school.city ?? ''}{school.region ? ` · ${school.region}` : ''} · {school.levels.join(', ')}
             </p>
           </div>
-          {school.officialBadge && <span className="badge badge-gold">GES Official</span>}
+          {school.officialBadge && <span className="badge badge-gold">{t('schools.gesOfficial')}</span>}
         </div>
         {school.description && <p style={{ color: 'rgba(255,255,255,0.9)', fontSize: 14, marginTop: 10 }}>{school.description}</p>}
 
-        {isMember && <div className="badge badge-success" style={{ marginTop: 10 }}>✓ You belong to this school</div>}
+        {isMember && <div className="badge badge-success" style={{ marginTop: 10 }}>✓ {t('schools.belongBadge')}</div>}
         {!isMember && !applied && (
           <Button variant="success" full size="md" onClick={apply} disabled={applyBusy} style={{ marginTop: 12 }}>
             {applyBusy ? '…' : t('schools.applyToJoin')}
           </Button>
         )}
-        {applied && !isMember && <div className="badge badge-warn" style={{ marginTop: 10 }}>Application pending review</div>}
+        {applied && !isMember && <div className="badge badge-warn" style={{ marginTop: 10 }}>{t('schools.applicationPending')}</div>}
       </Card>
 
       <Card style={{ marginBottom: 12 }}>
         <div className="row between">
           <div>
-            <div className="card-title">Verification</div>
-            <div className="small muted">Tier: {school.verificationTier}</div>
+            <div className="card-title">{t('schools.verification')}</div>
+            <div className="small muted">{t('schools.tier')}{school.verificationTier}</div>
           </div>
-          <span className="badge badge-neutral">{school.merchEnabled ? 'Merch store open' : 'No merch store'}</span>
+          <span className="badge badge-neutral">{school.merchEnabled ? t('schools.merchOpen') : t('schools.noMerch')}</span>
         </div>
         {user?.role === 'teacher' && user.id !== school.adminUserId && (
           <Button variant="secondary" size="sm" onClick={() => setClaimOpen(!claimOpen)} style={{ marginTop: 10 }}>
-            Claim this school page
+            {t('schools.claimButton')}
           </Button>
         )}
         {claimOpen && (
           <form onSubmit={claim} className="stack" style={{ marginTop: 10 }}>
-            <Select label="Evidence type" value={evidenceType} onChange={(e) => setEvidenceType(e.target.value as SchoolClaimEvidence)}>
-              <option value="official_email">Official school email</option>
-              <option value="document">GES approval document</option>
+            <Select label={t('schools.evidenceType')} value={evidenceType} onChange={(e) => setEvidenceType(e.target.value as SchoolClaimEvidence)}>
+              <option value="official_email">{t('schools.evidenceOfficialEmail')}</option>
+              <option value="document">{t('schools.evidenceDocument')}</option>
               
               
             </Select>
-            <Input label="Proof note" placeholder="e.g. headmaster@achimota.edu.gh" value={proofNote} onChange={(e) => setProofNote(e.target.value)} required />
-            <Button type="submit" full size="md">Submit claim</Button>
+            <Input label={t('schools.proofNote')} placeholder="e.g. headmaster@achimota.edu.gh" value={proofNote} onChange={(e) => setProofNote(e.target.value)} required />
+            <Button type="submit" full size="md">{t('schools.submitClaim')}</Button>
           </form>
         )}
       </Card>
 
-      <div className="section-title">{t('nav.classrooms')} at this school</div>
+      <div className="section-title">{t('schools.classroomsAtSchool')}</div>
       {classrooms?.filter((c) => c.title.toLowerCase().includes(school.shortName?.toLowerCase() ?? '')).map((c) => (
         <Link key={c.id} to={`/classrooms/${c.id}`} style={{ textDecoration: 'none' }}>
           <Card className="card-row" style={{ marginBottom: 10 }}>
@@ -111,7 +111,7 @@ export function SchoolDetailPage() {
         </Link>
       ))}
       {classrooms && !classrooms.some((c) => c.title.toLowerCase().includes(school.shortName?.toLowerCase() ?? '')) && (
-        <Card className="muted small" style={{ textAlign: 'center' }}>No public classrooms listed for this school yet.</Card>
+        <Card className="muted small" style={{ textAlign: 'center' }}>{t('schools.noClassrooms')}</Card>
       )}
     </div>
   )
