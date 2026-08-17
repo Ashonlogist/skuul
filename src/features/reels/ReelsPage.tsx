@@ -18,7 +18,7 @@ export function ReelsPage() {
   const ranked = rankReels(reels, userMap, user)
 
   const [paused, setPaused] = useState<Record<string, boolean>>({})
-  const [muted, setMuted] = useState(false)
+  const [muted, setMuted] = useState(true)
   const [liked, setLiked] = useState<Set<string>>(new Set())
   const [sheetReel, setSheetReel] = useState<string | null>(null)
   const [sheetComments, setSheetComments] = useState<ReelComment[]>([])
@@ -201,7 +201,7 @@ export function ReelsPage() {
                 src={reel.videoUrl}
                 loop
                 playsInline
-                muted
+                muted={muted}
                 className="reels-video"
                 preload="metadata"
               />
