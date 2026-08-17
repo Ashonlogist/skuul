@@ -6,6 +6,7 @@ import { AuthLayout } from '../../components/layouts/AuthLayout'
 import { Brand } from '../../components/layouts/AppLayout'
 import { useApi, useAppStore } from '../../context/store'
 import { isEmail } from '../../lib/utils'
+import { providerKind } from '../../lib/providers/local'
 
 type Mode = 'signin' | 'signup' | 'verify' | 'reset'
 
@@ -30,7 +31,7 @@ export function AuthPage() {
   const [confirm, setConfirm] = useState('')
   const [code, setCode] = useState('')
 
-  const isLocal = import.meta.env.VITE_NHOST_SUBDOMAIN ? false : true
+  const isLocal = providerKind() === 'local'
 
   async function handleSignIn(e: React.FormEvent) {
     e.preventDefault()
