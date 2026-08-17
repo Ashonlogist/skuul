@@ -9,7 +9,7 @@ import { initReactI18next } from 'react-i18next'
 
 export const SUPPORTED_LANGUAGES = [
   { code: 'en', label: 'English', native: 'English' },
-  { code: 'twi', label: 'Twi', native: 'Tw' },
+  { code: 'twi', label: 'Twi', native: 'Twi' },
   { code: 'ga', label: 'Ga', native: 'Gã' },
   { code: 'ewe', label: 'Ewe', native: 'Eʋegbe' },
 ] as const

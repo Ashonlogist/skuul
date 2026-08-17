@@ -22,10 +22,20 @@ interface AppStore {
 
 const savedTheme = (localStorage.getItem('skuul.theme') ?? 'light') as Theme
 
+function safeJsonParse<T>(key: string, fallback: T): T {
+  try {
+    const raw = sessionStorage.getItem(key)
+    return raw ? JSON.parse(raw) : fallback
+  } catch {
+    sessionStorage.removeItem(key)
+    return fallback
+  }
+}
+
 export const useAppStore = create<AppStore>((set) => ({
   session: null,
   user: null,
-  adminSession: JSON.parse(sessionStorage.getItem('skuul.admin.session') ?? 'null') as AdminSession | null,
+  adminSession: safeJsonParse<AdminSession | null>('skuul.admin.session', null),
   initializing: true,
   theme: savedTheme,
   setSession: (session) => set({ session }),
@@ -56,5 +66,5 @@ export function useUserId(): ID | null {
 }
 
 export function isAdminAuthed(): boolean {
-  return Boolean(JSON.parse(sessionStorage.getItem('skuul.admin.session') ?? 'null'))
+  return Boolean(safeJsonParse<AdminSession | null>('skuul.admin.session', null))
 }

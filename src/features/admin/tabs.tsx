@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApiData } from '../../lib/useData'
 import { useAppStore } from '../../context/store'
@@ -342,7 +342,7 @@ export function Audit({ audits, refresh }: { audits: AdminAuditLog[]; refresh: (
 export function Settings({ weights, refresh }: { weights?: CreatorScoreWeights; refresh: () => void }) {
   const [local, setLocal] = useState<CreatorScoreWeights | undefined>(weights)
   const [busy, setBusy] = useState(false)
-  if (local !== weights && weights) setLocal(weights)
+  useEffect(() => { if (weights) setLocal(weights) }, [weights])
 
   async function save() {
     if (!local) return

@@ -136,7 +136,7 @@ export interface CreatorSignalTotals {
 export interface CreatorScoringInput {
   creators: string[]
   events: EngagementEvent[]
-  enrollmentsByClassroom: Record<string, number> // classroomId -> count
+  enrollmentsByCreator: Record<string, number> // creatorId -> enrollment count across their classrooms
   lessonsByCreator: Record<string, string[]>
   liveSessionsByCreator: Record<string, string[]>
   weights: {
@@ -198,7 +198,7 @@ export function computeCreatorSignals(input: CreatorScoringInput): Map<string, C
         }
       }
     }
-    t.enrollments = input.enrollmentsByClassroom[creatorId] ?? 0
+    t.enrollments = input.enrollmentsByCreator[creatorId] ?? 0
     t.completionRate = Math.min(t.completionRate, 1)
   }
 

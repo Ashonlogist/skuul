@@ -11,9 +11,7 @@ export function NotificationsPage() {
 
   async function markAll() {
     if (!user) return
-    for (const n of items ?? []) {
-      if (!n.read) await api.markNotificationRead(user.id, n.id)
-    }
+    await Promise.all((items ?? []).filter((n) => !n.read).map((n) => api.markNotificationRead(user.id, n.id)))
     refresh()
   }
 

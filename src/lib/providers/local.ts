@@ -1847,10 +1847,21 @@ export class LocalProvider implements DataProvider {
   async computeCreatorScores(period: string, poolCedis: number, actorId: ID) {
     const teachers = this.db.users.filter((u) => u.role === 'teacher' || (u.teacherVerificationTier ?? 'none') !== 'none')
     const classroomOfLesson = new Map(this.db.lessons.map((l) => [l.id, l.classroomId ?? '']))
-    const enrollmentsByClassroom = new Map<string, number>()
-    for (const e of this.db.enrollments) {
-      const key = e.classroomId
-      enrollmentsByClassroom.set(key, (enrollmentsByClassroom.get(key) ?? 0) + 1)
+    const classroomsByCreator = new Map<string, string[]>()
+    for (const c of this.db.classrooms) {
+      if (teacherIs(c.teacherId, teachers)) {
+        const existing = classroomsByCreator.get(c.teacherId) ?? []
+        classroomsByCreator.set(c.teacherId, [...existing, c.id])
+      }
+    }
+    const enrollmentsByCreator: Record<string, number> = {}
+    for (const teacher of teachers) {
+      const classroomIds = classroomsByCreator.get(teacher.id) ?? []
+      let count = 0
+      for (const e of this.db.enrollments) {
+        if (classroomIds.includes(e.classroomId)) count++
+      }
+      enrollmentsByCreator[teacher.id] = count
     }
     const lessonsByCreator = new Map<string, string[]>()
     for (const c of this.db.classrooms) {
@@ -1862,7 +1873,7 @@ export class LocalProvider implements DataProvider {
     const signals = computeCreatorSignals({
       creators: teachers.map((t) => t.id),
       events: this.db.engagementEvents,
-      enrollmentsByClassroom: Object.fromEntries(enrollmentsByClassroom),
+      enrollmentsByCreator,
       lessonsByCreator: Object.fromEntries(lessonsByCreator),
       liveSessionsByCreator: Object.fromEntries(this.db.liveSessions.map((s) => [s.teacherId, [s.id]])),
       weights: this.db.creatorWeights,

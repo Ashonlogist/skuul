@@ -19,6 +19,8 @@ export function TakeTestPage() {
   const [submitting, setSubmitting] = useState(false)
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null)
   const submittingRef = useRef(false)
+  const answersRef = useRef<Record<string, string>>({})
+  answersRef.current = answers
 
   const submitted = !!attempt?.submittedAt
 
@@ -39,7 +41,7 @@ export function TakeTestPage() {
     if (submittingRef.current) return
     submittingRef.current = true
     setSubmitting(true)
-    const res = await api.submitAttempt(attemptId, answers)
+    const res = await api.submitAttempt(attemptId, answersRef.current)
     setSubmitting(false)
     if (res.ok) toast(submitted ? 'Updated' : 'Test submitted', 'success')
     else toast(res.error ?? 'Failed', 'error')

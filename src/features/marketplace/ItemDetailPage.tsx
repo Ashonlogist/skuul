@@ -52,7 +52,7 @@ export function ItemDetailPage({ library = false }: { library?: boolean }) {
       toast(`Confirm the prompt on your phone to pay GH₵${item.priceCedis} (demo: auto-confirms)`, 'info')
     }
     const paid = await provider.verifyPayment(init.providerRef)
-    if (!paid) { setBusy(false); return toast('Payment not confirmed', 'error') }
+    if (!paid.ok || !paid.paid) { setBusy(false); return toast('Payment not confirmed', 'error') }
     const res = await api.purchase(user.id, item.id, method)
     setBusy(false)
     if (!res.ok) return toast(res.error ?? 'Failed', 'error')

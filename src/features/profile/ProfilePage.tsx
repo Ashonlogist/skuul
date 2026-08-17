@@ -58,9 +58,9 @@ export function ProfilePage() {
       <div className="section-title">Account</div>
       <Card style={{ padding: 0, marginBottom: 12 }}>
         {[
-          { to: '/profile/guardian', icon: 'guardian' as const, label: t('nav.guardian') },
-          { to: '/profile/payments', icon: 'money' as const, label: 'Payments & wallet' },
-          { to: '/teach', icon: 'star' as const, label: t('teacher.title') },
+          { to: '/guardian', icon: 'guardian' as const, label: t('nav.guardian') },
+          { to: '/payments', icon: 'money' as const, label: 'Payments & wallet' },
+          { to: '/teach', icon: 'star' as const, label: t('teach.title') },
           { to: '/admin', icon: 'shield' as const, label: 'Admin console' },
           { to: '/notifications', icon: 'notifications' as const, label: t('nav.notifications') },
         ].map((row) => (

@@ -55,13 +55,16 @@ function Bootstrap() {
 
   useEffect(() => {
     ;(async () => {
-      const { api } = await import('./context/store')
-      const res = await api.getSession()
-      if (res.ok && res.data) {
-        setSession(res.data)
-        setUser(res.data.user)
+      try {
+        const { api } = await import('./context/store')
+        const res = await api.getSession()
+        if (res.ok && res.data) {
+          setSession(res.data)
+          setUser(res.data.user)
+        }
+      } finally {
+        setInitializing(false)
       }
-      setInitializing(false)
     })()
   }, [setSession, setInitializing, setUser])
 
@@ -154,7 +157,7 @@ function AppRoutes() {
         <Route path="/research/:id" element={<ProjectPage />} />
         <Route path="/tests" element={<TestsPage />} />
         <Route path="/tests/:id" element={<TestDetailPage />} />
-        <Route path="/tests/:id/take" element={<TakeTestPage />} />
+        <Route path="/tests/:id/take/:attemptId" element={<TakeTestPage />} />
         <Route path="/marketplace" element={<MarketplacePage />} />
         <Route path="/marketplace/library" element={<ItemDetailPage library />} />
         <Route path="/marketplace/item/:id" element={<ItemDetailPage />} />

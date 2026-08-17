@@ -1294,7 +1294,7 @@ class SupabaseProvider implements DataProvider {
 
   async suspendUser(userId: ID, suspend: boolean, actorId: ID) {
     await this.audit(actorId, 'user.suspend', 'user', userId, String(suspend))
-    const u = await updateOne<User>('users', userId, { suspended: suspend } as never)
+    const u = await updateOne<User>('users', userId, { disabled: suspend } as never)
     return { ok: true, data: u }
   }
 
