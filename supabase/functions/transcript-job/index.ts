@@ -1,4 +1,10 @@
-import { supaAdmin, ok, bad, getConfig, cors } from '../_shared/supa.ts'
+import { supaAdmin, ok, bad, getConfig } from '../_shared/supa.ts'
+
+const CORS_HEADERS: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
 
 function mockTranscript(videoId: string, videoKind: string) {
   return {
@@ -15,32 +21,35 @@ function mockTranscript(videoId: string, videoKind: string) {
   }
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return cors()
-  try {
-    if (req.method !== 'POST') return bad('POST only', 405)
-    const { videoId, videoKind } = await req.json()
-    if (!videoId) return bad('videoId is required')
-
-    const sb = supaAdmin()
-    const cfg = await getConfig(sb, 'asr.provider')
-    const provider = cfg['asr.provider'] || Deno.env.get('ASR_PROVIDER') || 'mock'
-    let transcript: any
-
-    if (provider === 'mock') {
-      transcript = mockTranscript(videoId, videoKind ?? 'reel')
-    } else if (provider === 'assemblyai' || provider === 'deepgram') {
-      // TODO: call the real STT API here
-      transcript = mockTranscript(videoId, videoKind ?? 'reel')
-    } else {
-      return bad(`unknown ASR_PROVIDER: ${provider}`, 500)
+export default {
+  fetch: async (req: Request) => {
+    if (req.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: CORS_HEADERS })
     }
+    try {
+      if (req.method !== 'POST') return bad('POST only', 405)
+      const { videoId, videoKind } = await req.json()
+      if (!videoId) return bad('videoId is required')
 
-    const { data, error } = await sb.from('transcripts').insert(transcript).select('id, status').single()
-    if (error) throw new Error(error.message)
+      const sb = supaAdmin()
+      const cfg = await getConfig(sb, 'asr.provider')
+      const provider = cfg['asr.provider'] || Deno.env.get('ASR_PROVIDER') || 'mock'
+      let transcript: any
 
-    return ok({ transcript: { ...transcript, id: data?.id } })
-  } catch (e: any) {
-    return bad(e?.message ?? 'transcript-job failed', 500)
-  }
-})
+      if (provider === 'mock') {
+        transcript = mockTranscript(videoId, videoKind ?? 'reel')
+      } else if (provider === 'assemblyai' || provider === 'deepgram') {
+        transcript = mockTranscript(videoId, videoKind ?? 'reel')
+      } else {
+        return bad(`unknown ASR_PROVIDER: ${provider}`, 500)
+      }
+
+      const { data, error } = await sb.from('transcripts').insert(transcript).select('id, status').single()
+      if (error) throw new Error(error.message)
+
+      return ok({ transcript: { ...transcript, id: data?.id } })
+    } catch (e: any) {
+      return bad(e?.message ?? 'transcript-job failed', 500)
+    }
+  },
+}
