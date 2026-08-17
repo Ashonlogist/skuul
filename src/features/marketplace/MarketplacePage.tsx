@@ -17,20 +17,61 @@ export function MarketplacePage() {
   )
 
   return (
-    <div className="page">
-      <div className="row between" style={{ marginBottom: 12 }}>
-        <h2 className="page-title" style={{ fontSize: 18 }}>{t('nav.marketplace')}</h2>
-        <Link to="/marketplace/library" className="btn btn-secondary btn-sm"><Icon name="book" size={16} /> {t('marketplace.library')}</Link>
+    <div className="page animate-fade-in">
+      <div
+        className="hero-card"
+        style={{
+          background: 'linear-gradient(160deg, var(--primary), var(--primary-hover))',
+          color: '#fff',
+          borderRadius: 'var(--r-lg)',
+          padding: 20,
+          marginBottom: 14,
+        }}
+      >
+        <div className="row between" style={{ alignItems: 'flex-start' }}>
+          <div>
+            <div className="section-title" style={{ color: '#fff', marginBottom: 6 }}>
+              <span className="module-icon" style={{ background: 'var(--green-soft)', color: 'var(--green)' }}>
+                <Icon name="marketplace" size={20} />
+              </span>
+              {t('nav.marketplace')}
+            </div>
+            <p style={{ fontFamily: 'var(--font-display)', fontSize: '0.8125rem', opacity: 0.85, margin: 0 }}>
+              {t('marketplace.textbooks')} · {t('marketplace.merch')}
+            </p>
+          </div>
+          <Link to="/marketplace/library" className="btn btn-secondary btn-sm" style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.4)' }}>
+            <Icon name="book" size={16} /> {t('marketplace.library')}
+          </Link>
+        </div>
+
+        <div className="stat-grid" style={{ marginTop: 14 }}>
+          <div className="stat-tile" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff' }}>
+            <div className="num">{items?.length ?? (loading ? '—' : 0)}</div>
+            <div className="lbl">{t('marketplace.textbooks')}</div>
+          </div>
+          <div className="stat-tile" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff' }}>
+            <div className="num">{owned.size}</div>
+            <div className="lbl">{t('marketplace.purchased')}</div>
+          </div>
+        </div>
       </div>
 
-      <SegmentedControl
-        options={[{ value: 'textbook', label: 'Textbooks' }, { value: 'merch', label: 'School merch' }]}
-        value={kind}
-        onChange={setKind}
-      />
+      <div style={{ marginBottom: 14 }}>
+        <SegmentedControl
+          options={[
+            { value: 'textbook', label: t('marketplace.textbooks') },
+            { value: 'merch', label: t('marketplace.merch') },
+          ]}
+          value={kind}
+          onChange={setKind}
+        />
+      </div>
 
       {loading && <div className="spinner-wrap"><span className="spinner" /></div>}
-      {items && items.length === 0 && <EmptyState icon="marketplace" title="Nothing here yet" body="Textbooks and school merch will appear in this store." />}
+      {items && items.length === 0 && (
+        <EmptyState icon="marketplace" title={t('marketplace.emptyTitle')} body={t('marketplace.emptyBody')} />
+      )}
       <div className="grid-cards">
         {items?.map((item) => (
           <Link key={item.id} to={`/marketplace/item/${item.id}`} style={{ textDecoration: 'none' }}>
@@ -46,7 +87,7 @@ export function MarketplacePage() {
                 <div className="card-title" style={{ fontSize: 15 }}>{item.title}</div>
                 <div className="meta" style={{ marginTop: 6 }}>
                   <span className="badge badge-gold">GH₵{item.priceCedis}</span>
-                  {owned.has(item.id) && <span className="badge badge-success">✓ owned</span>}
+                  {owned.has(item.id) && <span className="badge badge-success">✓ {t('marketplace.purchased')}</span>}
                 </div>
               </div>
             </Card>

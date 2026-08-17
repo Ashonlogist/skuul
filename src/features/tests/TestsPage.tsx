@@ -24,10 +24,32 @@ export function TestsPage() {
   const completed = useMemo(() => new Set((attempts ?? []).filter((a) => a.submittedAt).map((a) => a.testId)), [attempts])
 
   return (
-    <div className="page">
-      <h2 className="page-title" style={{ fontSize: 18, marginBottom: 12 }}>{t('nav.tests')}</h2>
+    <div className="page animate-fade-in">
+      <div style={{
+        background: 'linear-gradient(160deg, var(--primary), var(--primary-hover))',
+        color: '#fff', borderRadius: 'var(--r-lg)', padding: '20px 18px', marginBottom: 14,
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span className="module-icon" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}><Icon name="tests" size={20} /></span>
+          <div>
+            <h1 style={{ margin: 0, fontSize: '1.25rem', fontFamily: 'var(--font-display)', color: '#fff' }}>{t('nav.tests')}</h1>
+            <p style={{ margin: 0, fontSize: '0.8125rem', color: 'rgba(255,255,255,0.8)' }}>{level}</p>
+          </div>
+        </div>
+      </div>
 
-      <SegmentedControl options={EXAM_FILTERS.map((e) => ({ value: e, label: e === 'ALL' ? 'All' : e }))} value={exam} onChange={setExam} />
+      <div className="stat-grid" style={{ marginBottom: 14 }}>
+        <div className="stat-tile">
+          <div className="num">{tests?.length ?? 0}</div>
+          <div className="lbl">{t('tests.totalTests')}</div>
+        </div>
+        <div className="stat-tile">
+          <div className="num">{completed.size}</div>
+          <div className="lbl">{t('tests.done')}</div>
+        </div>
+      </div>
+
+      <SegmentedControl options={EXAM_FILTERS.map((e) => ({ value: e, label: e === 'ALL' ? t('common.all') : e }))} value={exam} onChange={setExam} />
       <div className="wrap row" style={{ margin: '12px 0', gap: 6 }}>
         {(['JHS', 'SHS', 'UNIVERSITY'] as EducationLevel[]).map((l) => (
           <button key={l} className={`badge ${level === l ? 'badge-info' : 'badge-neutral'}`} style={{ border: 'none' }} onClick={() => setLevel(l)}>{l}</button>
@@ -35,7 +57,7 @@ export function TestsPage() {
       </div>
 
       {loading && <div className="spinner-wrap"><span className="spinner" /></div>}
-      {tests && tests.length === 0 && <EmptyState icon="tests" title="No tests here" body="Practise BECE, WASSCE and Nov/Dec GCE past questions." />}
+      {tests && tests.length === 0 && <EmptyState icon="tests" title={t('tests.emptyTitle')} body={t('tests.emptyBody')} />}
       {tests?.map((test) => (
         <Link key={test.id} to={`/tests/${test.id}`} style={{ textDecoration: 'none' }}>
           <Card className="card-row" style={{ marginBottom: 10 }}>
@@ -45,8 +67,8 @@ export function TestsPage() {
               <div className="meta" style={{ marginTop: 4 }}>
                 <span className="badge badge-neutral">{test.examType}</span>
                 <span>{test.questionCount} questions · {test.durationMinutes} min</span>
-                {test.reviewStatus === 'approved' && <span className="badge badge-success">approved</span>}
-                {completed.has(test.id) && <span className="badge badge-gold">✓ done</span>}
+                {test.reviewStatus === 'approved' && <span className="badge badge-success">{t('tests.approved')}</span>}
+                {completed.has(test.id) && <span className="badge badge-gold">✓ {t('tests.done')}</span>}
               </div>
             </div>
             <Icon name="chevron" size={18} className="faint" />
