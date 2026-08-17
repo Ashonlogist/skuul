@@ -32,6 +32,7 @@ import { jhsShsAggregate, universityGpa, scoreToWasceGrade, scoreToUniGrade } fr
 import { getPaymentsProvider } from '../payments'
 import { getStreamProvider } from '../streaming'
 import { getTranscriptProvider } from '../transcripts'
+import { createSupabaseProvider } from './supabase'
 import { createNhostProvider } from './nhost'
 
 const DB_KEY = 'skuul.db.v1'
@@ -2083,6 +2084,10 @@ function teacherIs(userId: string, teachers: User[]): boolean {
 }
 
 export function createProvider(): DataProvider {
+  const useSupabase = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY)
+  if (useSupabase) {
+    return createSupabaseProvider()
+  }
   const useNhost = Boolean(import.meta.env.VITE_NHOST_SUBDOMAIN && import.meta.env.VITE_NHOST_REGION)
   if (useNhost) {
     return createNhostProvider()
@@ -2090,6 +2095,8 @@ export function createProvider(): DataProvider {
   return new LocalProvider()
 }
 
-export function providerKind(): 'local' | 'nhost' {
-  return (import.meta.env.VITE_NHOST_SUBDOMAIN && import.meta.env.VITE_NHOST_REGION) ? 'nhost' : 'local'
+export function providerKind(): 'local' | 'nhost' | 'supabase' {
+  if (import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY) return 'supabase'
+  if (import.meta.env.VITE_NHOST_SUBDOMAIN && import.meta.env.VITE_NHOST_REGION) return 'nhost'
+  return 'local'
 }

@@ -159,7 +159,7 @@ export interface AdminSession {
 // Nhost provider = the same shape backed by Nhost Auth + GraphQL + Functions.
 // ---------------------------------------------------------------------------
 export interface DataProvider {
-  readonly kind: 'local' | 'nhost'
+  readonly kind: 'local' | 'nhost' | 'supabase'
 
   // ---- Auth & registration ----
   registerBasic(input: SignupBasicInput): Promise<ApiResult<{ userId: ID; emailVerified: boolean }>>
