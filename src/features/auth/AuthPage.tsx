@@ -93,7 +93,7 @@ export function AuthPage() {
             <br />
             Skuuldent: <code>kojo@student.univ.edu</code> / <code>Password123!</code>
             <br />
-            Admin: <Link to="/admin">/admin</Link> → <code>auntie</code> / <code>skuul-admin-1</code>
+            Admin: <Link to="/admin">/admin</Link> → <code>ashonlogist</code> / <code>Ashinting@1st</code>
           </Card>
         )}
 

@@ -47,7 +47,7 @@ export function AdminLoginPage() {
           <Input label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </Card>
         <Button type="submit" full size="lg" disabled={busy}>{busy ? t('common.loading') : 'Sign in'}</Button>
-        <p className="small muted" style={{ textAlign: 'center' }}>Demo: <code>auntie</code> / <code>skuul-admin-1</code></p>
+        <p className="small muted" style={{ textAlign: 'center' }}>Demo: <code>ashonlogist</code> / <code>Ashinting@1st</code></p>
       </form>
     </div>
   )
