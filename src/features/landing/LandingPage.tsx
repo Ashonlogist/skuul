@@ -53,7 +53,7 @@ export function LandingPage() {
   const { t } = useTranslation()
 
   return (
-    <div className="app">
+    <div className="app landing-shell">
       {/* Topbar */}
       <header className="topbar" style={{ justifyContent: 'space-between' }}>
         <Brand compact />

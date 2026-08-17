@@ -31,7 +31,7 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string
 
 let _supabase: SupabaseClient | undefined
 
-function sb(): SupabaseClient {
+export function sb(): SupabaseClient {
   if (!_supabase) {
     _supabase = createClient(supabaseUrl, supabaseAnonKey)
   }

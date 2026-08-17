@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, Outlet, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useApiData } from '../../lib/useData'
 import { useAppStore, isAdminAuthed } from '../../context/store'
@@ -8,9 +8,9 @@ import { api } from '../../lib/useData'
 import type { AdminTab } from './types'
 import { Dashboard, Users, Schools, Moderation, Payments, Content, Competitions, NewsAdmin, Analytics, Audit, Settings } from './tabs'
 
-export function AdminGate({ children }: { children?: React.ReactNode }) {
+export function AdminGate() {
   if (!isAdminAuthed()) return <Navigate to="/admin/login" replace />
-  return <>{children}</>
+  return <Outlet />
 }
 
 export function AdminLoginPage() {
