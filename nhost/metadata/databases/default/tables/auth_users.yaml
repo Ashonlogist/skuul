@@ -1,0 +1,33 @@
+table:
+  name: users
+  schema: auth
+configuration:
+  custom_root_fields:
+    select: users
+    select_by_pk: user
+    select_aggregate: users_aggregate
+    insert: insert_users
+    insert_one: insert_user
+    update: update_users
+    update_by_pk: update_user
+    delete: delete_users
+    delete_by_pk: delete_user
+  custom_column_names:
+    id: id
+    created_at: createdAt
+    updated_at: updatedAt
+    email: email
+    password_hash: passwordHash
+    email_verified: emailVerified
+    phone_number: phoneNumber
+    phone_number_verified: phoneNumberVerified
+    last_seen: lastSeen
+    display_name: displayName
+    avatar_url: avatarUrl
+    locale: locale
+    is_anonymous: isAnonymous
+    default_role: defaultRole
+    roles: roles
+    metadata: metadata
+    active_mfa_type: activeMfaType
+    disabled: disabled
