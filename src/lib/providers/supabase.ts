@@ -1173,10 +1173,33 @@ class SupabaseProvider implements DataProvider {
 
   async subscribe(userId: ID, period: 'monthly' | 'yearly', paymentMethod: string) {
     const price = period === 'yearly' ? 150 : 15
-    const payments = getPaymentsProvider()
-    const res = await payments.createSubscription({ method: paymentMethod as never, amountCedis: price, period, email: '' })
-    if (!res.ok) return { ok: false, error: res.error }
-    const s = await insertOne('subscriptions', { user_id: userId, status: 'active', period, price_cedis: price, started_at: new Date().toISOString(), next_billing_at: new Date().toISOString(), provider_ref: res.providerRef, created_at: new Date().toISOString() })
+    const u = await byPk<any>('users', userId)
+    const email = u?.email ?? ''
+    if (!email) return { ok: false, error: 'User email not found' }
+
+    if (paymentMethod === 'card') {
+      const res = await callFn<{ reference: string; authorizationUrl: string }>('paystack', {
+        action: 'init-subscription',
+        email,
+        amountCedis: price,
+        period,
+        metadata: { userId, purpose: 'skuul_plus' },
+      })
+      if (res.error) return { ok: false, error: res.error }
+      const s = await insertOne('subscriptions', { user_id: userId, status: 'pending', period, price_cedis: price, started_at: new Date().toISOString(), next_billing_at: new Date().toISOString(), provider_ref: res.data?.reference ?? '', created_at: new Date().toISOString() })
+      return { ok: true, data: { ...(s as Record<string, unknown>), authorizationUrl: res.data?.authorizationUrl } as never }
+    }
+
+    const res = await callFn<{ reference: string; status: string }>('paystack', {
+      action: 'charge-momo',
+      email,
+      amountCedis: price,
+      phone: (u as any)?.phone_number ?? '',
+      provider: paymentMethod,
+      metadata: { userId, purpose: 'skuul_plus' },
+    })
+    if (res.error) return { ok: false, error: res.error }
+    const s = await insertOne('subscriptions', { user_id: userId, status: 'pending', period, price_cedis: price, started_at: new Date().toISOString(), next_billing_at: new Date().toISOString(), provider_ref: res.data?.reference ?? '', created_at: new Date().toISOString() })
     await this.updateProfile(userId, { subscribed: true } as never)
     return { ok: true, data: s as never }
   }

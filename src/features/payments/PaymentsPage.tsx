@@ -40,12 +40,27 @@ export function PaymentsPage() {
   async function toggleSubscribe() {
     if (!user) return
     setBusy(true)
-    const res = sub
-      ? await api.cancelSubscription(user.id)
-      : await api.subscribe(user.id, period, 'mtn_momo')
+    if (sub) {
+      const res = await api.cancelSubscription(user.id)
+      setBusy(false)
+      if (!res.ok) return toast(res.error ?? 'Failed', 'error')
+      toast(t('payments.subscriptionCancelled'), 'success')
+      refSub(); refLedger()
+      return
+    }
+
+    const payMethod = period === 'monthly' ? 'card' : momoProvider
+    const res = await api.subscribe(user.id, period, payMethod)
     setBusy(false)
     if (!res.ok) return toast(res.error ?? 'Failed', 'error')
-    toast(sub ? t('payments.subscriptionCancelled') : t('payments.welcomeSkuulPlus'), 'success')
+
+    const data = res.data as any
+    if (data?.authorizationUrl) {
+      window.location.href = data.authorizationUrl
+      return
+    }
+
+    toast(t('payments.welcomeSkuulPlus'), 'success')
     refSub(); refLedger()
   }
 
@@ -102,6 +117,14 @@ export function PaymentsPage() {
             </div>
           )}
         </div>
+        {!sub && (
+          <Select label={t('payments.payWith')} value={momoProvider} onChange={(e) => setMomoProvider(e.target.value as typeof momoProvider)}>
+            <option value="card">{t('payments.card')}</option>
+            <option value="mtn_momo">{t('payments.mtnMomo')}</option>
+            <option value="vodafone_cash">{t('payments.telecelCash')}</option>
+            <option value="airteltigo_money">{t('payments.atMoney')}</option>
+          </Select>
+        )}
         <Button variant={sub ? 'secondary' : 'success'} full size="md" onClick={toggleSubscribe} disabled={busy} style={{ marginTop: 10 }}>
           {sub ? t('payments.cancelSubscription') : `${t('payments.subscribe')} · ${period === 'monthly' ? 'GH₵15/mo' : 'GH₵150/yr'}`}
         </Button>

@@ -543,6 +543,8 @@ const en = {
     monthly: 'Monthly',
     yearly: 'Yearly',
     creatorFund: 'Creator fund',
+    payWith: 'Pay with',
+    card: 'Card',
     payoutRequests: 'Payout requests',
     pending: 'pending',
   },
@@ -955,6 +957,8 @@ const twi: DeepPartial<typeof en> = {
     creatorFund: 'Creator fund',
     ledger: 'Nsɛm a ɛfa sika',
     pending: 'da hɔ',
+    payWith: 'Tua denam',
+    card: 'Kaad',
   },
   admin: {
     title: 'Skuul Admin',
@@ -1279,6 +1283,8 @@ const ga: DeepPartial<typeof en> = {
     creatorFund: 'Creator fund',
     ledger: 'Sika nii',
     pending: 'daa',
+    payWith: 'Tsɛɛ ni',
+    card: 'Kaad',
   },
   admin: {
     title: 'Skuul Admin',
@@ -1597,6 +1603,8 @@ const ewe: DeepPartial<typeof en> = {
     creatorFund: 'Creator fund',
     ledger: 'Sika nuwo',
     pending: 'le mɔ',
+    payWith: 'Di be',
+    card: 'Kaad',
   },
   admin: {
     title: 'Skuul Admin',

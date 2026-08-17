@@ -45,6 +45,26 @@ export function ReelsPage() {
     if (reel && user) api.logEngagement({ userId: user.id, targetType: 'reel', targetId: reel.id, eventType: 'watch', weight: 1 })
   }, [reel?.id])
 
+  const handleLike = useCallback(async (r: Reel) => {
+    if (!user || !r) return
+    const res = await api.likeReel(user.id, r.id)
+    if (res.ok) { toast(t('reels.liked'), 'success'); refresh() }
+  }, [user?.id, reel?.id])
+
+  const handleFollow = useCallback(async (cid: string, e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (!user) return
+    const res = await api.follow(user.id, cid, 'creator')
+    if (res.ok) { toast(t('reels.followed'), 'success'); refresh() }
+  }, [user?.id])
+
+  const handleComment = useCallback(async (reelId: string) => {
+    const body = comments[reelId] ?? ''
+    if (!body.trim()) return
+    const res = await api.commentOnReel(user?.id ?? '', reelId, body)
+    if (res.ok) { toast(t('reels.commented'), 'success'); setComments((c) => ({ ...c, [reelId]: '' })); refresh() }
+  }, [user?.id, comments])
+
   if (!reel) {
     return (
       <div className="page animate-fade-in" style={{ paddingTop: 40 }}>
@@ -73,26 +93,6 @@ export function ReelsPage() {
   }
 
   const creator = reel.userId ? userMap.get(reel.userId) : undefined
-
-  const handleLike = useCallback(async (r: typeof reel) => {
-    if (!user) return
-    const res = await api.likeReel(user.id, r.id)
-    if (res.ok) { toast(t('reels.liked'), 'success'); refresh() }
-  }, [user?.id, reel?.id])
-
-  const handleFollow = useCallback(async (cid: string, e: React.MouseEvent) => {
-    e.stopPropagation()
-    if (!user) return
-    const res = await api.follow(user.id, cid, 'creator')
-    if (res.ok) { toast(t('reels.followed'), 'success'); refresh() }
-  }, [user?.id])
-
-  const handleComment = useCallback(async (reelId: string) => {
-    const body = comments[reelId] ?? ''
-    if (!body.trim()) return
-    const res = await api.commentOnReel(user?.id ?? '', reelId, body)
-    if (res.ok) { toast(t('reels.commented'), 'success'); setComments((c) => ({ ...c, [reelId]: '' })); refresh() }
-  }, [user?.id, comments])
 
   return (
     <div style={{ position: 'relative', height: 'calc(100dvh - var(--nav-h) - var(--safe-bottom) - 60px)', overflow: 'hidden', borderRadius: 'var(--r-md)', margin: '0 14px' }}>
