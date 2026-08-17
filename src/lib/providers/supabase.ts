@@ -104,7 +104,7 @@ const FIELDS: Record<string, string> = {
   follows: 'id, follower_id, following_id, following_kind, created_at',
   engagement_events: 'id, user_id, target_type, target_id, event_type, weight, created_at',
   course_progress: 'id, course_id, user_id, lesson_progress, completed_at, streak_days, last_visited_at, percent_complete',
-  enrollments: 'id, classroom_id, user_id, status, created_at',
+  enrollments: 'id, classroom_id, user_id, status, enrolled_at',
   academic_years: 'id, school_id, name, start_date, end_date, created_at',
   terms_or_semesters: 'id, academic_year_id, school_id, name, kind, start_date, end_date, created_at',
   grades: 'id, user_id, school_id, term_or_semester_id, academic_year_id, course_id, course_name, credit_hours, score, grade_letter, grade_point, kind, created_at',
@@ -136,6 +136,10 @@ function toCamel(o: Record<string, any>): Record<string, any> {
   for (const [k, v] of Object.entries(o)) {
     const key = k.replace(/_([a-z])/g, (_, c) => c.toUpperCase())
     out[key] = v
+  }
+  // Normalize: enrollments table uses enrolled_at, app expects createdAt
+  if ('enrolledAt' in out && !('createdAt' in out)) {
+    out.createdAt = out.enrolledAt
   }
   return out
 }
