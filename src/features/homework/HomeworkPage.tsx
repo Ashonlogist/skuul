@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useApiData } from '../../lib/useData'
 import { useAppStore } from '../../context/store'
-import { Card, Icon, EmptyState, SegmentedControl } from '../../components/ui'
+import { Card, Icon, EmptyState, SegmentedControl, toast } from '../../components/ui'
 import { api } from '../../lib/useData'
 import { SUBJECTS } from '../../lib/ghana'
 
@@ -16,10 +16,18 @@ export function HomeworkPage() {
   const [subject, setSubject] = useState('')
 
   const status = filter === 'all' ? undefined : filter === 'unanswered' ? 'open' : 'answered'
-  const { data, loading } = useApiData(() => api.listQuestions({ subject: subject || undefined, status }), [subject, status])
+  const { data, loading, refresh } = useApiData(() => api.listQuestions({ subject: subject || undefined, status }), [subject, status])
   const { data: mine } = useApiData(() => api.listMyQuestions(user?.id ?? ''), [user?.id])
 
   const subjects = SUBJECTS[user?.educationLevel ?? 'SHS'] ?? []
+
+  async function deleteQuestion(questionId: string) {
+    if (!user) return
+    if (!window.confirm('Delete this question?')) return
+    const res = await api.deleteQuestion(user.id, questionId)
+    if (res.ok) { toast('Question deleted', 'success'); refresh() }
+    else toast(res.error ?? 'Failed to delete', 'error')
+  }
 
   return (
     <div className="page animate-fade-in">
@@ -63,7 +71,16 @@ export function HomeworkPage() {
       )}
       {data?.map((q) => (
         <Link key={q.id} to={`/homework/${q.id}`} style={{ textDecoration: 'none' }}>
-          <Card className="card-row" style={{ marginBottom: 10 }}>
+          <Card className="card-row" style={{ marginBottom: 10, position: 'relative' }}>
+            {q.userId === user?.id && (
+              <button
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); deleteQuestion(q.id) }}
+                className="btn btn-sm"
+                style={{ position: 'absolute', top: 8, right: 8, background: 'var(--red-soft)', color: 'var(--red)', border: 'none', borderRadius: 8, padding: '4px 8px', zIndex: 1 }}
+              >
+                <Icon name="close" size={14} />
+              </button>
+            )}
             <span className="module-icon" style={{ background: q.status === 'open' ? 'var(--gold-soft)' : 'var(--green-soft)', color: q.status === 'open' ? 'var(--warn)' : 'var(--green)' }}>
               <Icon name="homework" size={20} />
             </span>

@@ -32,6 +32,14 @@ export function ResearchPage() {
     navigate(`/research/${res.data.id}`)
   }
 
+  async function deleteProject(projectId: string) {
+    if (!user) return
+    if (!window.confirm('Delete this project?')) return
+    const res = await api.deleteProject(user.id, projectId)
+    if (res.ok) { toast('Project deleted', 'success'); refresh() }
+    else toast(res.error ?? 'Failed to delete', 'error')
+  }
+
   return (
     <div className="page animate-fade-in">
       <div style={{ background: 'linear-gradient(160deg, var(--indigo-soft), var(--indigo))', color: '#fff', borderRadius: 'var(--r-lg)', padding: '20px 18px', marginBottom: 14 }}>
@@ -64,7 +72,16 @@ export function ResearchPage() {
       )}
       {projects?.map((p) => (
         <Link key={p.id} to={`/research/${p.id}`} style={{ textDecoration: 'none' }}>
-          <Card className="card-row" style={{ marginBottom: 10 }}>
+          <Card className="card-row" style={{ marginBottom: 10, position: 'relative' }}>
+            {p.userId === user?.id && (
+              <button
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); deleteProject(p.id) }}
+                className="btn btn-sm"
+                style={{ position: 'absolute', top: 8, right: 8, background: 'var(--red-soft)', color: 'var(--red)', border: 'none', borderRadius: 8, padding: '4px 8px', zIndex: 1 }}
+              >
+                <Icon name="close" size={14} />
+              </button>
+            )}
             <span className="module-icon" style={{ background: 'var(--purple-soft)', color: 'var(--purple)' }}><Icon name="research" size={20} /></span>
             <div className="card-body">
               <div className="card-title">{p.title}</div>

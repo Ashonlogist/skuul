@@ -1035,6 +1035,12 @@ export class LocalProvider implements DataProvider {
     return ok(club)
   }
 
+  async deleteClub(userId: ID, clubId: ID) {
+    this.db.clubs = this.db.clubs.filter((c) => !(c.id === clubId && c.creatorId === userId))
+    this.save()
+    return ok({ ok: true })
+  }
+
   async joinClub(userId: ID, clubId: ID) {
     const existing = this.db.clubMemberships.find((m) => m.clubId === clubId && m.userId === userId)
     if (existing) return err('Already a member')
@@ -1326,6 +1332,18 @@ export class LocalProvider implements DataProvider {
     return ok(this.db.reels.filter((r) => r.userId === userId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
   }
 
+  async deleteReel(userId: ID, reelId: ID) {
+    this.db.reels = this.db.reels.filter((r) => !(r.id === reelId && r.userId === userId))
+    this.save()
+    return ok({ ok: true })
+  }
+
+  async deleteReelComment(userId: ID, commentId: ID) {
+    this.db.reelComments = this.db.reelComments.filter((c) => !(c.id === commentId && c.userId === userId))
+    this.save()
+    return ok({ ok: true })
+  }
+
   async reportContent(reporterId: ID, targetType: string, targetId: ID, reason: string) {
     const report: ReportItem = { id: uid('report'), reporterId, targetType: targetType as ReportItem['targetType'], targetId, reason, status: 'open', createdAt: nowIso() }
     this.db.reports.push(report)
@@ -1411,6 +1429,12 @@ export class LocalProvider implements DataProvider {
     return ok(this.db.qaQuestions.filter((q) => q.userId === userId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
   }
 
+  async deleteQuestion(userId: ID, questionId: ID) {
+    this.db.qaQuestions = this.db.qaQuestions.filter((q) => !(q.id === questionId && q.userId === userId))
+    this.save()
+    return ok({ ok: true })
+  }
+
   // ============================ LONG-FORM POSTS ==============================
 
   async listPosts(filters?: { authorId?: ID; includeDrafts?: boolean }) {
@@ -1437,6 +1461,12 @@ export class LocalProvider implements DataProvider {
     Object.assign(p, patch, { updatedAt: nowIso() })
     this.save()
     return ok({ ...p })
+  }
+
+  async deletePost(userId: ID, postId: ID) {
+    this.db.posts = this.db.posts.filter((p) => !(p.id === postId && p.userId === userId))
+    this.save()
+    return ok({ ok: true })
   }
 
   async subscribeToAuthor(subscriberId: ID, authorId: ID) {
@@ -1477,6 +1507,12 @@ export class LocalProvider implements DataProvider {
     this.db.projects.push(p)
     this.save()
     return ok(p)
+  }
+
+  async deleteProject(userId: ID, projectId: ID) {
+    this.db.projects = this.db.projects.filter((p) => !(p.id === projectId && p.userId === userId))
+    this.save()
+    return ok({ ok: true })
   }
 
   async updateProject(id: ID, patch: Partial<ResearchProject>) {
@@ -1679,6 +1715,11 @@ export class LocalProvider implements DataProvider {
     return ok([...this.db.news].sort((a, b) => Number(b.isPinned) - Number(a.isPinned) || b.createdAt.localeCompare(a.createdAt)))
   }
 
+  async getNews(id: ID) {
+    const n = this.db.news.find((x) => x.id === id)
+    return n ? ok(n) : { ok: false, error: 'Not found' }
+  }
+
   async createNews(creatorId: ID, input: Partial<NewsPost>) {
     const n: NewsPost = { id: uid('news'), title: input.title ?? 'News', bodyMarkdown: input.bodyMarkdown ?? '', category: input.category ?? 'general', isPinned: input.isPinned ?? false, createdAt: nowIso(), createdByUserId: creatorId }
     this.db.news.push(n)
@@ -1689,6 +1730,11 @@ export class LocalProvider implements DataProvider {
 
   async listEvents(filters?: { kind?: string; schoolId?: ID }) {
     return ok(this.db.events.filter((e) => (filters?.kind ? e.kind === filters.kind : true) && (filters?.schoolId ? e.schoolId === filters.schoolId : true)).sort((a, b) => a.startsAt.localeCompare(b.startsAt)))
+  }
+
+  async getEvent(id: ID) {
+    const e = this.db.events.find((x) => x.id === id)
+    return e ? ok(e) : { ok: false, error: 'Not found' }
   }
 
   async createEvent(creatorId: ID, input: Partial<EventItem>) {

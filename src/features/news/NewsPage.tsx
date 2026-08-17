@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useApiData } from '../../lib/useData'
 import { Card, EmptyState, Icon } from '../../components/ui'
@@ -40,21 +41,23 @@ export function NewsPage() {
         />
       )}
       {news?.map((n) => (
-        <Card key={n.id} className="card-row" style={{ marginBottom: 10 }}>
-          <span className="module-icon" style={{ background: 'var(--blue-100)', color: 'var(--blue-800)' }}>
-            <Icon name="news" size={20} />
-          </span>
-          <div className="card-body">
-            <div className="card-title" style={{ fontSize: 16 }}>{n.title}</div>
-            <div className="meta" style={{ marginTop: 6 }}>
-              <span className={`badge ${n.isPinned ? 'badge-danger' : 'badge-info'}`}>{n.isPinned ? t('news.pinned') : n.category}</span>
-              <span>{new Date(n.createdAt).toLocaleDateString()}</span>
+        <Link key={n.id} to={`/news/${n.id}`} style={{ textDecoration: 'none' }}>
+          <Card className="card-row" style={{ marginBottom: 10 }}>
+            <span className="module-icon" style={{ background: 'var(--blue-100)', color: 'var(--blue-800)' }}>
+              <Icon name="news" size={20} />
+            </span>
+            <div className="card-body">
+              <div className="card-title" style={{ fontSize: 16 }}>{n.title}</div>
+              <div className="meta" style={{ marginTop: 6 }}>
+                <span className={`badge ${n.isPinned ? 'badge-danger' : 'badge-info'}`}>{n.isPinned ? t('news.pinned') : n.category}</span>
+                <span>{new Date(n.createdAt).toLocaleDateString()}</span>
+              </div>
+              <div style={{ marginTop: 8 }}>
+                <Markdown source={n.bodyMarkdown} />
+              </div>
             </div>
-            <div style={{ marginTop: 8 }}>
-              <Markdown source={n.bodyMarkdown} />
-            </div>
-          </div>
-        </Card>
+          </Card>
+        </Link>
       ))}
     </div>
   )

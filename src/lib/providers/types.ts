@@ -209,6 +209,7 @@ export interface DataProvider {
   listClubs(filters?: { schoolId?: ID }): Promise<ApiResult<Club[]>>
   getClub(id: ID): Promise<ApiResult<Club>>
   createClub(userId: ID, input: Partial<Club>): Promise<ApiResult<Club>>
+  deleteClub(userId: ID, clubId: ID): Promise<ApiResult<{ ok: boolean }>>
   joinClub(userId: ID, clubId: ID): Promise<ApiResult<ClubMembership>>
   listClubMembers(clubId: ID): Promise<ApiResult<ClubMembership[]>>
   listClubPosts(clubId: ID): Promise<ApiResult<ClubPost[]>>
@@ -244,9 +245,11 @@ export interface DataProvider {
   listReels(options?: FeedOptions): Promise<ApiResult<Reel[]>>
   getReel(id: ID): Promise<ApiResult<Reel>>
   uploadReel(userId: ID, input: Partial<Reel>): Promise<ApiResult<Reel>>
+  deleteReel(userId: ID, reelId: ID): Promise<ApiResult<{ ok: boolean }>>
   getFeed(userId: ID, options?: FeedOptions): Promise<ApiResult<Reel[]>>
   likeReel(userId: ID, reelId: ID): Promise<ApiResult<{ ok: boolean }>>
   commentOnReel(userId: ID, reelId: ID, body: string): Promise<ApiResult<ReelComment>>
+  deleteReelComment(userId: ID, commentId: ID): Promise<ApiResult<{ ok: boolean }>>
   listReelComments(reelId: ID): Promise<ApiResult<ReelComment[]>>
   logEngagement(event: Omit<EngagementEvent, 'id' | 'createdAt'>): Promise<ApiResult<{ ok: boolean }>>
   listMyReels(userId: ID): Promise<ApiResult<Reel[]>>
@@ -262,6 +265,7 @@ export interface DataProvider {
   listQuestions(filters?: { subject?: string; status?: string }): Promise<ApiResult<QaQuestion[]>>
   getQuestion(id: ID): Promise<ApiResult<QaQuestion>>
   askQuestion(userId: ID, input: Partial<QaQuestion>): Promise<ApiResult<QaQuestion>>
+  deleteQuestion(userId: ID, questionId: ID): Promise<ApiResult<{ ok: boolean }>>
   listAnswers(questionId: ID): Promise<ApiResult<QaAnswer[]>>
   answerQuestion(userId: ID, questionId: ID, bodyMarkdown: string): Promise<ApiResult<QaAnswer>>
   upvoteAnswer(userId: ID, answerId: ID): Promise<ApiResult<QaAnswer>>
@@ -272,6 +276,7 @@ export interface DataProvider {
   getPost(id: ID): Promise<ApiResult<LongFormPost>>
   createPost(userId: ID, input: Partial<LongFormPost>): Promise<ApiResult<LongFormPost>>
   updatePost(postId: ID, patch: Partial<LongFormPost>): Promise<ApiResult<LongFormPost>>
+  deletePost(userId: ID, postId: ID): Promise<ApiResult<{ ok: boolean }>>
   subscribeToAuthor(subscriberId: ID, authorId: ID): Promise<ApiResult<PostSubscription>>
   unsubscribeFromAuthor(subscriberId: ID, authorId: ID): Promise<ApiResult<{ ok: boolean }>>
   listSubscribers(authorId: ID): Promise<ApiResult<PostSubscription[]>>
@@ -282,6 +287,7 @@ export interface DataProvider {
   getProject(id: ID): Promise<ApiResult<ResearchProject>>
   createProject(userId: ID, input: Partial<ResearchProject>): Promise<ApiResult<ResearchProject>>
   updateProject(id: ID, patch: Partial<ResearchProject>): Promise<ApiResult<ResearchProject>>
+  deleteProject(userId: ID, projectId: ID): Promise<ApiResult<{ ok: boolean }>>
   addSource(projectId: ID, input: Partial<ResearchSource>): Promise<ApiResult<ResearchSource>>
   removeSource(projectId: ID, sourceId: ID): Promise<ApiResult<{ ok: boolean }>>
   listSources(projectId: ID): Promise<ApiResult<ResearchSource[]>>
@@ -312,8 +318,10 @@ export interface DataProvider {
 
   // ---- News & events ----
   listNews(): Promise<ApiResult<NewsPost[]>>
+  getNews(id: ID): Promise<ApiResult<NewsPost>>
   createNews(creatorId: ID, input: Partial<NewsPost>): Promise<ApiResult<NewsPost>>
   listEvents(filters?: { kind?: string; schoolId?: ID }): Promise<ApiResult<EventItem[]>>
+  getEvent(id: ID): Promise<ApiResult<EventItem>>
   createEvent(creatorId: ID, input: Partial<EventItem>): Promise<ApiResult<EventItem>>
 
   // ---- Marketplace ----

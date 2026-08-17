@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useApiData } from '../../lib/useData'
 import { Card, Icon, EmptyState, SegmentedControl } from '../../components/ui'
@@ -40,20 +41,22 @@ export function CompetitionsPage() {
       {filtered.map((c) => {
         const isLive = new Date(c.startAt).getTime() <= now && new Date(c.endAt).getTime() >= now
         return (
-          <Card key={c.id} className="card-row" style={{ marginBottom: 10 }}>
-            <span className="module-icon" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}><Icon name="competitions" size={20} /></span>
-            <div className="card-body">
-              <div className="card-title">{c.title}</div>
-              <div className="card-sub">{c.level} · {c.mode}</div>
-              <div className="meta" style={{ marginTop: 4 }}>
-                <span className={`badge ${isLive ? 'badge-danger' : c.status === 'scheduled' ? 'badge-info' : 'badge-neutral'}`}>
-                  <span className="live-dot" /> {isLive ? 'LIVE' : c.status}
-                </span>
-                <span>📅 {new Date(c.startAt).toLocaleDateString()} → {new Date(c.endAt).toLocaleDateString()}</span>
-                <span>· {c.schools.length} schools</span>
+          <Link key={c.id} to={`/competitions/${c.id}`} style={{ textDecoration: 'none' }}>
+            <Card className="card-row" style={{ marginBottom: 10 }}>
+              <span className="module-icon" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}><Icon name="competitions" size={20} /></span>
+              <div className="card-body">
+                <div className="card-title">{c.title}</div>
+                <div className="card-sub">{c.level} · {c.mode}</div>
+                <div className="meta" style={{ marginTop: 4 }}>
+                  <span className={`badge ${isLive ? 'badge-danger' : c.status === 'scheduled' ? 'badge-info' : 'badge-neutral'}`}>
+                    <span className="live-dot" /> {isLive ? 'LIVE' : c.status}
+                  </span>
+                  <span>📅 {new Date(c.startAt).toLocaleDateString()} → {new Date(c.endAt).toLocaleDateString()}</span>
+                  <span>· {c.schools.length} schools</span>
+                </div>
               </div>
-            </div>
-          </Card>
+            </Card>
+          </Link>
         )
       })}
     </div>

@@ -577,6 +577,11 @@ class SupabaseProvider implements DataProvider {
     return { ok: true, data: club }
   }
 
+  async deleteClub(userId: ID, clubId: ID) {
+    await sb().from('clubs').delete().eq('id', clubId).eq('creator_id', userId)
+    return { ok: true, data: { ok: true } }
+  }
+
   async joinClub(userId: ID, clubId: ID) {
     const membership = await insertOne<any>('club_memberships', { club_id: clubId, user_id: userId, role: 'member', joined_at: new Date().toISOString() })
     return { ok: true, data: membership }
@@ -787,6 +792,16 @@ class SupabaseProvider implements DataProvider {
     return { ok: true, data: cs }
   }
 
+  async deleteReelComment(userId: ID, commentId: ID) {
+    await sb().from('reel_comments').delete().eq('id', commentId).eq('user_id', userId)
+    return { ok: true, data: { ok: true } }
+  }
+
+  async deleteReel(userId: ID, reelId: ID) {
+    await sb().from('reels').delete().eq('id', reelId).eq('user_id', userId)
+    return { ok: true, data: { ok: true } }
+  }
+
   async logEngagement(event: Omit<any, 'id' | 'createdAt'>) {
     await insertOne('engagement_events', { ...toSnake(event), created_at: new Date().toISOString() })
     return { ok: true, data: { ok: true } }
@@ -871,6 +886,11 @@ class SupabaseProvider implements DataProvider {
     return { ok: true, data: qs }
   }
 
+  async deleteQuestion(userId: ID, questionId: ID) {
+    await sb().from('qa_questions').delete().eq('id', questionId).eq('user_id', userId)
+    return { ok: true, data: { ok: true } }
+  }
+
   // ============================ LONG-FORM POSTS ==============================
 
   async listPosts(filters?: { authorId?: ID; includeDrafts?: boolean }) {
@@ -894,6 +914,11 @@ class SupabaseProvider implements DataProvider {
   async updatePost(postId: ID, patch: Partial<LongFormPost>) {
     const p = await updateOne<LongFormPost>('long_form_posts', postId, { ...toSnake(patch as Record<string, unknown>), updated_at: new Date().toISOString() })
     return { ok: true, data: p }
+  }
+
+  async deletePost(userId: ID, postId: ID) {
+    await sb().from('long_form_posts').delete().eq('id', postId).eq('user_id', userId)
+    return { ok: true, data: { ok: true } }
   }
 
   async subscribeToAuthor(subscriberId: ID, authorId: ID) {
@@ -936,6 +961,11 @@ class SupabaseProvider implements DataProvider {
   async updateProject(id: ID, patch: Partial<ResearchProject>) {
     const p = await updateOne<ResearchProject>('research_projects', id, { ...toSnake(patch as Record<string, unknown>), updated_at: new Date().toISOString() })
     return { ok: true, data: p }
+  }
+
+  async deleteProject(userId: ID, projectId: ID) {
+    await sb().from('research_projects').delete().eq('id', projectId).eq('user_id', userId)
+    return { ok: true, data: { ok: true } }
   }
 
   async addSource(projectId: ID, input: Partial<any>) {
@@ -1101,6 +1131,11 @@ class SupabaseProvider implements DataProvider {
     return { ok: true, data: ns as never }
   }
 
+  async getNews(id: ID) {
+    const n = await byPk<any>('news_posts', id)
+    return n ? { ok: true, data: n } : { ok: false, error: 'Not found' }
+  }
+
   async createNews(creatorId: ID, input: Partial<any>) {
     const n = await insertOne('news_posts', { ...toSnake(input), created_by_user_id: creatorId, created_at: new Date().toISOString() })
     return { ok: true, data: n as never }
@@ -1112,6 +1147,11 @@ class SupabaseProvider implements DataProvider {
     if (filters?.schoolId) filtersObj.school_id = { _eq: filters.schoolId }
     const es = await all('events', Object.keys(filtersObj).length ? filtersObj : undefined, { col: 'starts_at', ascending: true })
     return { ok: true, data: es as never }
+  }
+
+  async getEvent(id: ID) {
+    const e = await byPk<any>('events', id)
+    return e ? { ok: true, data: e } : { ok: false, error: 'Not found' }
   }
 
   async createEvent(creatorId: ID, input: Partial<any>) {

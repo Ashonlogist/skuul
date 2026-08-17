@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useApiData } from '../../lib/useData'
 import { Card, EmptyState, Icon } from '../../components/ui'
@@ -62,20 +63,22 @@ export function EventsPage() {
       {filtered.map((e) => {
         const start = new Date(e.startsAt)
         return (
-          <Card key={e.id} className="card-row" style={{ marginBottom: 10 }}>
-            <div style={{ textAlign: 'center', minWidth: 46 }}>
-              <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--blue-800)' }}>{start.getDate()}</div>
-              <div className="small muted">{start.toLocaleString('en', { month: 'short' })}</div>
-            </div>
-            <div className="card-body">
-              <div className="card-title">{e.title}</div>
-              <div className="card-sub">{e.description}</div>
-              <div className="meta" style={{ marginTop: 4 }}>
-                <span className={`badge ${e.kind === 'exam_deadline' ? 'badge-danger' : e.kind === 'live_class' ? 'badge-info' : e.kind === 'competition' ? 'badge-gold' : 'badge-neutral'}`}>{e.kind}</span>
-                <span>{start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+          <Link key={e.id} to={`/events/${e.id}`} style={{ textDecoration: 'none' }}>
+            <Card className="card-row" style={{ marginBottom: 10 }}>
+              <div style={{ textAlign: 'center', minWidth: 46 }}>
+                <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--blue-800)' }}>{start.getDate()}</div>
+                <div className="small muted">{start.toLocaleString('en', { month: 'short' })}</div>
               </div>
-            </div>
-          </Card>
+              <div className="card-body">
+                <div className="card-title">{e.title}</div>
+                <div className="card-sub">{e.description}</div>
+                <div className="meta" style={{ marginTop: 4 }}>
+                  <span className={`badge ${e.kind === 'exam_deadline' ? 'badge-danger' : e.kind === 'live_class' ? 'badge-info' : e.kind === 'competition' ? 'badge-gold' : 'badge-neutral'}`}>{e.kind}</span>
+                  <span>{start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                </div>
+              </div>
+            </Card>
+          </Link>
         )
       })}
     </div>

@@ -33,9 +33,12 @@ import { SchoolDetailPage } from './features/schools/SchoolDetailPage'
 import { ClubsPage } from './features/clubs/ClubsPage'
 import { ClubDetailPage } from './features/clubs/ClubDetailPage'
 import { CompetitionsPage } from './features/competitions/CompetitionsPage'
+import { CompetitionDetailPage } from './features/competitions/CompetitionDetailPage'
 import { LeaderboardsPage } from './features/competitions/LeaderboardsPage'
 import { NewsPage } from './features/news/NewsPage'
+import { NewsDetailPage } from './features/news/NewsDetailPage'
 import { EventsPage } from './features/events/EventsPage'
+import { EventDetailPage } from './features/events/EventDetailPage'
 import { ProfilePage } from './features/profile/ProfilePage'
 import { GuardianPage } from './features/guardian/GuardianPage'
 import { PaymentsPage } from './features/payments/PaymentsPage'
@@ -170,9 +173,12 @@ function AppRoutes() {
         <Route path="/clubs" element={<ClubsPage />} />
         <Route path="/clubs/:id" element={<ClubDetailPage />} />
         <Route path="/competitions" element={<CompetitionsPage />} />
+        <Route path="/competitions/:id" element={<CompetitionDetailPage />} />
         <Route path="/leaderboards" element={<LeaderboardsPage />} />
         <Route path="/news" element={<NewsPage />} />
+        <Route path="/news/:id" element={<NewsDetailPage />} />
         <Route path="/events" element={<EventsPage />} />
+        <Route path="/events/:id" element={<EventDetailPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/guardian" element={<GuardianPage />} />
         <Route path="/payments" element={<PaymentsPage />} />
