@@ -395,7 +395,7 @@ class SupabaseProvider implements DataProvider {
 
   async updateProfile(userId: ID, patch: Partial<User>) {
     try {
-      const u = await updateOne<any>('users', userId, toSnake(patch as Record<string, unknown>))
+      const u = await updateOne<any>('users', userId, patch as Record<string, unknown>)
       return { ok: true, data: mapUser(u) }
     } catch (e) {
       return { ok: false, error: (e as Error).message }

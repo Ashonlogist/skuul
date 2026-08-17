@@ -133,7 +133,6 @@ function AppRoutes() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/home" element={<HomePage />} />
-        <Route path="/onboarding" element={<OnboardingPage />} />
         <Route path="/teach" element={<TeachApplyPage />} />
         <Route path="/courses" element={<CoursesPage />} />
         <Route path="/courses/transcript" element={<TranscriptPage />} />
