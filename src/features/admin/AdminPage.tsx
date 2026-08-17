@@ -47,7 +47,6 @@ export function AdminLoginPage() {
           <Input icon="lock" label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" />
         </Card>
         <Button type="submit" full size="lg" disabled={busy}>{busy ? t('common.loading') : 'Sign in'}</Button>
-        <p className="small" style={{ color: 'var(--text-3)', textAlign: 'center' }}>Demo: <code style={{ fontFamily: 'var(--font-mono)', background: 'var(--surface-2)', padding: '1px 5px', borderRadius: 4 }}>ashonlogist</code> / <code style={{ fontFamily: 'var(--font-mono)', background: 'var(--surface-2)', padding: '1px 5px', borderRadius: 4 }}>Ashinting@1st</code></p>
       </form>
     </div>
   )
