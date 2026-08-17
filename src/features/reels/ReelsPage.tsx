@@ -177,7 +177,7 @@ export function ReelsPage() {
   }
 
   return (
-    <>
+    <div className="reels-fullscreen">
       <div className="reels-scroll" ref={containerRef}>
         {ranked.map((reel) => {
           const creator = reel.userId ? userMap.get(reel.userId) : undefined
@@ -279,7 +279,7 @@ export function ReelsPage() {
           </div>
         </div>
       </Sheet>
-    </>
+    </div>
   )
 }
 
