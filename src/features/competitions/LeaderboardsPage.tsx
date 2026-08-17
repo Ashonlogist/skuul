@@ -18,10 +18,17 @@ export function LeaderboardsPage() {
   const { data: schools } = useApiData(() => api.listSchools(), [])
 
   return (
-    <div className="page">
-      <h2 className="page-title" style={{ fontSize: 18, marginBottom: 12 }}>{t('nav.leaderboards')}</h2>
+    <div className="page animate-fade-in">
+      <div style={{ background: 'linear-gradient(160deg, var(--primary), var(--primary-hover))', color: '#fff', borderRadius: 'var(--r-lg)', padding: '20px 18px', marginBottom: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
+          <span className="module-icon" style={{ background: 'var(--gold-soft)', color: 'var(--warn)' }}>
+            <Icon name="trophy" size={20} />
+          </span>
+          <h2 className="page-title" style={{ fontSize: '1.25rem', fontFamily: 'var(--font-display)', margin: 0 }}>{t('nav.leaderboards')}</h2>
+        </div>
+      </div>
 
-      <SegmentedControl options={[{ value: 'individual', label: 'Skuuldents' }, { value: 'school', label: 'Schools' }]} value={scope} onChange={setScope} />
+      <SegmentedControl options={[{ value: 'individual', label: t('leaderboards.skuuldents') }, { value: 'school', label: t('leaderboards.schools') }]} value={scope} onChange={setScope} />
       <div className="wrap row" style={{ margin: '12px 0', gap: 6 }}>
         {METRICS.map((m) => (
           <button key={m} className={`badge ${metric === m ? 'badge-info' : 'badge-neutral'}`} style={{ border: 'none' }} onClick={() => setMetric(m)}>{m}</button>
@@ -29,7 +36,7 @@ export function LeaderboardsPage() {
       </div>
 
       {loading && <div className="spinner-wrap"><span className="spinner" /></div>}
-      {rows && rows.length === 0 && <EmptyState icon="trophy" title="No scores yet" body="Scores update after tests, teaching and competitions." />}
+      {rows && rows.length === 0 && <EmptyState icon="trophy" title={t('leaderboards.emptyTitle')} body={t('leaderboards.emptyBody')} />}
       {rows?.map((r, i) => {
         const name = scope === 'school'
           ? schools?.find((s) => s.id === r.schoolId)?.name

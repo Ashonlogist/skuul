@@ -71,7 +71,7 @@ export function LivePage() {
   }
 
   if (loading) return <Spinner />
-  if (!session) return <div className="page">{t('live.notFound')}</div>
+  if (!session) return <div className="page animate-fade-in">{t('live.notFound')}</div>
 
   const isTeacher = user?.id === session.teacherId
   const isLive = session.status === 'live'
@@ -83,18 +83,21 @@ export function LivePage() {
   }
 
   return (
-    <div className="page">
-      <div className="row between" style={{ marginBottom: 12 }}>
-        <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-          <Link to={`/classrooms/${session.classroomId}`} className="icon-btn"><Icon name="back" size={20} /></Link>
-          <div>
-            <div className="row-title">{session.title}</div>
-            <div className="small faint">{classroom?.title}</div>
+    <div className="page animate-fade-in">
+      <div style={{ background: 'linear-gradient(160deg, var(--primary), var(--primary-hover))', color: '#fff', borderRadius: 'var(--r-lg)', padding: '20px 18px', marginBottom: 14 }}>
+        <div className="row between" style={{ alignItems: 'center' }}>
+          <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+            <Link to={`/classrooms/${session.classroomId}`} className="icon-btn" style={{ color: '#fff' }}><Icon name="back" size={20} /></Link>
+            <span className="module-icon" style={{ background: 'var(--red-soft)', color: 'var(--danger)' }}><Icon name="live" size={20} /></span>
+            <div>
+              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', fontWeight: 700 }}>{session.title}</div>
+              <div style={{ opacity: 0.8, fontSize: '0.85rem' }}>{classroom?.title}</div>
+            </div>
           </div>
-        </div>
-        <div className="row" style={{ gap: 6 }}>
-          {isLive && <span className="badge badge-danger"><span className="live-dot" /> {t('live.badgeLive')}</span>}
-          <span className="badge badge-neutral">👁 {session.viewerCount}</span>
+          <div className="row" style={{ gap: 6 }}>
+            {isLive && <span className="badge badge-danger"><span className="live-dot" /> {t('live.badgeLive')}</span>}
+            <span className="badge badge-neutral">👁 {session.viewerCount}</span>
+          </div>
         </div>
       </div>
 

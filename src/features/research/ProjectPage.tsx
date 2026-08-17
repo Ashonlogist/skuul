@@ -26,7 +26,7 @@ export function ProjectPage() {
   const [busy, setBusy] = useState(false)
 
   if (loading) return <Spinner />
-  if (!project) return <div className="page">Project not found</div>
+  if (!project) return <div className="page animate-fade-in">{t('research.projectNotFound')}</div>
 
   const isOwner = user?.id === project.userId || project.memberIds?.includes(user?.id ?? '')
 
@@ -37,17 +37,19 @@ export function ProjectPage() {
     const res = await api.addSource(id, { title, authors, url, citationStyle: style, notes })
     setBusy(false)
     if (!res.ok || !res.data) return toast(res.error ?? 'Failed', 'error')
-    toast('Source added', 'success')
+    toast(t('research.sourceAdded'), 'success')
     setTitle(''); setAuthors(''); setUrl(''); setNotes(''); setShowAdd(false); refresh()
   }
 
   return (
-    <div className="page">
-      <Link to="/research" className="icon-btn" style={{ marginBottom: 10 }}><Icon name="back" size={20} /></Link>
+    <div className="page animate-fade-in">
+      <div style={{ background: 'linear-gradient(135deg, var(--indigo-600), var(--indigo-500))', borderRadius: 14, padding: '16px 18px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12 }}>
+        <Link to="/research" className="icon-btn" style={{ color: '#fff' }}><Icon name="back" size={20} /></Link>
+        <h2 style={{ fontSize: '1.25rem', margin: 0, fontFamily: 'var(--font-display)', color: '#fff' }}>{project.title}</h2>
+      </div>
 
       <Card style={{ marginBottom: 12 }}>
-        <h2 style={{ fontSize: 19, margin: 0 }}>{project.title}</h2>
-        <div className="meta" style={{ marginTop: 8 }}>
+        <div className="meta">
           <span className={`badge ${project.status === 'draft' ? 'badge-neutral' : 'badge-info'}`}>{project.status}</span>
           <span>{project.kind.replace('_', ' ')}</span>
           {project.memberIds.length > 0 && <span>· {project.memberIds.length + 1} members</span>}
@@ -62,34 +64,35 @@ export function ProjectPage() {
       {showAdd && (
         <form onSubmit={addSource} className="stack" style={{ marginBottom: 12 }}>
           <Card>
-            <Input label="Title" value={title} onChange={(e) => setTitle(e.target.value)} required autoFocus />
-            <Input label="Author(s)" placeholder="Amoah, K.; Boateng, E." value={authors} onChange={(e) => setAuthors(e.target.value)} />
-            <Input label="URL" value={url} onChange={(e) => setUrl(e.target.value)} />
-            <Select label="Citation style" value={style} onChange={(e) => setStyle(e.target.value as Style)}>
+            <Input label={t('research.titleLabel')} value={title} onChange={(e) => setTitle(e.target.value)} required autoFocus />
+            <Input label={t('research.authorLabel')} placeholder={t('research.authorPlaceholder')} value={authors} onChange={(e) => setAuthors(e.target.value)} />
+            <Input label={t('research.urlLabel')} value={url} onChange={(e) => setUrl(e.target.value)} />
+            <Select label={t('research.citationStyleLabel')} value={style} onChange={(e) => setStyle(e.target.value as Style)}>
               {(['APA', 'MLA', 'Chicago'] as Style[]).map((s) => <option key={s}>{s}</option>)}
             </Select>
-            <Textarea label="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+            <Textarea label={t('research.notesLabel')} value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
           </Card>
           <Button type="submit" full size="md" disabled={busy}>{busy ? '…' : t('research.addSource')}</Button>
         </form>
       )}
 
       {sources?.map((s) => <SourceCard key={s.id} source={s} />)}
-      {sources && sources.length === 0 && !showAdd && <Card className="muted small" style={{ textAlign: 'center' }}>No sources yet. Add your first reference.</Card>}
+      {sources && sources.length === 0 && !showAdd && <Card className="muted small" style={{ textAlign: 'center' }}>{t('research.noSources')}</Card>}
     </div>
   )
 }
 
 function SourceCard({ source }: { source: ResearchSource }) {
+  const { t } = useTranslation()
   return (
     <Card className="card-row" style={{ marginBottom: 10, alignItems: 'flex-start' }}>
-      <span className="module-icon" style={{ background: 'var(--purple-soft)', color: 'var(--purple)' }}><Icon name="research" size={18} /></span>
+      <span className="module-icon" style={{ background: 'var(--indigo-soft)', color: 'var(--indigo)' }}><Icon name="research" size={18} /></span>
       <div className="card-body">
         <div className="card-title">{source.title}</div>
         {source.authors && <div className="card-sub">{source.authors}</div>}
         <div className="small muted" style={{ marginTop: 6 }}>
-          <strong>{source.citationStyle} citation:</strong><br />
-          {formatCitation(source)}
+          <strong>{source.citationStyle} {t('research.citation')}:</strong><br />
+          {formatCitation(source, t)}
         </div>
         {source.notes && <p className="small" style={{ marginTop: 6 }}>{source.notes}</p>}
         {source.url && <a href={source.url} target="_blank" rel="noreferrer" className="small" style={{ color: 'var(--blue-800)' }}>{source.url}</a>}
@@ -98,8 +101,8 @@ function SourceCard({ source }: { source: ResearchSource }) {
   )
 }
 
-function formatCitation(s: ResearchSource): string {
-  const authors = s.authors ? s.authors.trim() : 'No author'
+function formatCitation(s: ResearchSource, t: (key: string) => string): string {
+  const authors = s.authors ? s.authors.trim() : t('research.noAuthor')
   const title = s.title.trim()
   const year = s.createdAt.slice(0, 4)
   switch (s.citationStyle) {

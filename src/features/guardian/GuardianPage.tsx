@@ -30,16 +30,21 @@ export function GuardianPage() {
   }
 
   return (
-    <div className="page">
-      <div className="row" style={{ marginBottom: 12 }}>
-        <button className="icon-btn" onClick={() => navigate(-1)}><Icon name="back" size={20} /></button>
-        <h2 className="page-title" style={{ fontSize: 18 }}>{t('nav.guardian')}</h2>
+    <div className="page animate-fade-in">
+      <div style={{ background: 'linear-gradient(135deg, var(--teal-soft), var(--teal))', color: '#fff', borderRadius: 14, padding: '20px 16px', marginBottom: 16 }}>
+        <div className="row" style={{ gap: 8, marginBottom: 10 }}>
+          <button className="icon-btn" style={{ color: '#fff' }} onClick={() => navigate(-1)}><Icon name="back" size={20} /></button>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span className="module-icon" style={{ background: 'rgba(255,255,255,0.2)', color: '#fff' }}><Icon name="guardian" size={20} /></span>
+          <h2 className="page-title" style={{ margin: 0, fontSize: '1.25rem', fontFamily: 'var(--font-display)' }}>{t('nav.guardian')}</h2>
+        </div>
       </div>
 
       <Card style={{ marginBottom: 12 }}>
         <div className="row between">
           <div>
-            <div className="small faint">Consent status</div>
+            <div className="small faint">{t('guardian.consentStatus')}</div>
             <span className={`badge ${user.guardianConsentStatus === 'granted' ? 'badge-success' : user.guardianConsentStatus === 'pending' ? 'badge-warn' : 'badge-neutral'}`}>
               {user.guardianConsentStatus}
             </span>
@@ -72,8 +77,8 @@ export function GuardianPage() {
       <form onSubmit={submit} className="stack" style={{ marginTop: 16 }}>
         <Card>
           <div className="section-title" style={{ marginTop: 0 }}>{t('onboarding.guardianName')}</div>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Guardian's full name" required />
-          <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Guardian's phone (e.g. 024XXXXXXX)" required />
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('guardian.namePlaceholder')} required />
+          <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t('guardian.phonePlaceholder')} required />
         </Card>
         <Button type="submit" full size="md" disabled={busy}>{busy ? '…' : t('onboarding.consentSent')}</Button>
       </form>

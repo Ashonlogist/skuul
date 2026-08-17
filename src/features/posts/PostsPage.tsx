@@ -11,15 +11,20 @@ export function PostsPage() {
   const userMap = useUserMap()
 
   return (
-    <div className="page">
-      <div className="row between" style={{ marginBottom: 12 }}>
-        <h2 className="page-title" style={{ fontSize: 18 }}>{t('nav.posts')}</h2>
-        <Link to="/posts/new" className="btn btn-primary btn-sm"><Icon name="plus" size={16} /> {t('posts.write')}</Link>
+    <div className="page animate-fade-in">
+      <div style={{ background: 'linear-gradient(160deg, var(--teal-soft), var(--teal))', color: '#fff', borderRadius: 'var(--r-lg)', padding: '20px 18px', marginBottom: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span className="module-icon" style={{ background: 'rgba(255,255,255,0.2)', color: '#fff' }}><Icon name="posts" size={20} /></span>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', margin: 0 }}>{t('nav.posts')}</h2>
+          </div>
+          <Link to="/posts/new" className="btn btn-primary btn-sm" style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff' }}><Icon name="plus" size={16} /> {t('posts.write')}</Link>
+        </div>
       </div>
 
       {loading && <div className="spinner-wrap"><span className="spinner" /></div>}
       {data && data.length === 0 && (
-        <EmptyState icon="posts" title="No long-form posts yet" body="Deep dives, study guides and essays from skuuldents land here." action={<Link to="/posts/new" className="btn btn-primary btn-md">{t('posts.write')}</Link>} />
+        <EmptyState icon="posts" title={t('posts.emptyTitle')} body={t('posts.emptyBody')} action={<Link to="/posts/new" className="btn btn-primary btn-md">{t('posts.write')}</Link>} />
       )}
       {data?.filter((p) => p.status === 'published').map((p) => {
         const author = userMap.get(p.userId)

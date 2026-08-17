@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useApiData } from '../../lib/useData'
 import { useAppStore } from '../../context/store'
@@ -10,6 +10,7 @@ import { getPaymentsProvider, type MomoProvider } from '../../lib/payments'
 export function ItemDetailPage({ library = false }: { library?: boolean }) {
   const { t } = useTranslation()
   const { id = '' } = useParams()
+  const navigate = useNavigate()
   const user = useAppStore((s) => s.user)
 
   const { data: item, loading } = useApiData(() => (id ? api.getItem(id) : Promise.resolve({ ok: true, data: undefined })), [id])
@@ -22,9 +23,11 @@ export function ItemDetailPage({ library = false }: { library?: boolean }) {
   if (library) {
     return (
       <div className="page animate-fade-in">
-        <div className="row" style={{ marginBottom: 12 }}>
-          <Link to="/marketplace" className="icon-btn"><Icon name="back" size={20} /></Link>
-          <h2 className="page-title" style={{ fontSize: 18 }}>{t('marketplace.library')}</h2>
+        <div style={{ background: 'linear-gradient(135deg, var(--green-700), var(--green-500))', borderRadius: 14, padding: '20px 16px', marginBottom: 16, color: '#fff' }}>
+          <div className="row" style={{ gap: 8 }}>
+            <button className="icon-btn" style={{ color: '#fff' }} onClick={() => navigate(-1)}><Icon name="back" size={20} /></button>
+            <h2 className="page-title" style={{ margin: 0, fontSize: '1.25rem', fontFamily: 'var(--font-display)' }}>{t('marketplace.library')}</h2>
+          </div>
         </div>
         {ownedItems?.filter((i) => i.kind === 'textbook').map((i) => (
           <Card key={i.id} className="card-row" style={{ marginBottom: 10 }}>
@@ -61,7 +64,12 @@ export function ItemDetailPage({ library = false }: { library?: boolean }) {
 
   return (
     <div className="page animate-fade-in">
-      <Link to="/marketplace" className="icon-btn" style={{ marginBottom: 10 }}><Icon name="back" size={20} /></Link>
+      <div style={{ background: 'linear-gradient(135deg, var(--green-700), var(--green-500))', borderRadius: 14, padding: '20px 16px', marginBottom: 16, color: '#fff' }}>
+        <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+          <button className="icon-btn" style={{ color: '#fff' }} onClick={() => navigate(-1)}><Icon name="back" size={20} /></button>
+          <h2 className="page-title" style={{ margin: 0, fontSize: '1.25rem', fontFamily: 'var(--font-display)' }}>{item.title}</h2>
+        </div>
+      </div>
 
       {item.coverUrl ? (
         <img src={item.coverUrl} alt="" style={{ width: '100%', height: 200, objectFit: 'cover', borderRadius: 14, marginBottom: 12 }} />

@@ -22,10 +22,29 @@ export function HomeworkPage() {
   const subjects = SUBJECTS[user?.educationLevel ?? 'SHS'] ?? []
 
   return (
-    <div className="page">
-      <div className="row between" style={{ marginBottom: 12 }}>
-        <h2 className="page-title" style={{ fontSize: 18 }}>{t('nav.homework')}</h2>
-        <Link to="/homework/ask" className="btn btn-primary btn-sm"><Icon name="plus" size={16} /> {t('homework.ask')}</Link>
+    <div className="page animate-fade-in">
+      <div style={{
+        background: 'linear-gradient(160deg, var(--primary), var(--primary-hover))',
+        color: '#fff', borderRadius: 'var(--r-lg)', padding: '20px 18px', marginBottom: 14,
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span className="module-icon" style={{ background: 'var(--purple-soft)', color: 'var(--purple)' }}><Icon name="homework" size={20} /></span>
+          <div>
+            <h1 style={{ margin: 0, fontSize: '1.25rem', fontFamily: 'var(--font-display)', color: '#fff' }}>{t('nav.homework')}</h1>
+            <p style={{ margin: 0, fontSize: '0.8125rem', color: 'rgba(255,255,255,0.8)' }}>{user?.educationLevel ?? 'SHS'}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="stat-grid" style={{ marginBottom: 14 }}>
+        <div className="stat-tile">
+          <div className="num">{data?.length ?? 0}</div>
+          <div className="lbl">{t('homework.all')}</div>
+        </div>
+        <div className="stat-tile">
+          <div className="num">{mine?.length ?? 0}</div>
+          <div className="lbl">{t('homework.myQuestions')}</div>
+        </div>
       </div>
 
       <SegmentedControl options={FILTERS.map((f) => ({ value: f, label: t(`homework.${f}`) }))} value={filter} onChange={setFilter} />

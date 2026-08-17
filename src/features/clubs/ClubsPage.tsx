@@ -31,10 +31,15 @@ export function ClubsPage() {
   }
 
   return (
-    <div className="page">
-      <div className="row between" style={{ marginBottom: 12 }}>
-        <h2 className="page-title" style={{ fontSize: 18 }}>{t('nav.clubs')}</h2>
-        <button className="btn btn-primary btn-sm" onClick={() => setCreating(!creating)}><Icon name="plus" size={16} /> {t('clubs.new')}</button>
+    <div className="page animate-fade-in">
+      <div style={{ background: 'linear-gradient(160deg, var(--primary), var(--primary-hover))', color: '#fff', borderRadius: 'var(--r-lg)', padding: '20px 18px', marginBottom: 14 }}>
+        <div className="row between" style={{ alignItems: 'center' }}>
+          <div className="row" style={{ alignItems: 'center', gap: 10 }}>
+            <span className="module-icon" style={{ background: 'var(--pink-soft)', color: 'var(--pink)' }}><Icon name="clubs" size={20} /></span>
+            <h2 className="page-title" style={{ fontSize: '1.25rem', margin: 0, fontFamily: 'var(--font-display)' }}>{t('nav.clubs')}</h2>
+          </div>
+          <button className="btn btn-primary btn-sm" onClick={() => setCreating(!creating)}><Icon name="plus" size={16} /> {t('clubs.new')}</button>
+        </div>
       </div>
 
       {creating && (
@@ -48,12 +53,12 @@ export function ClubsPage() {
       )}
 
       {clubs && clubs.length === 0 && !creating && (
-        <EmptyState icon="clubs" title="No clubs yet" body="Start a debate society, coding club or study group for your school." action={<button className="btn btn-primary btn-md" onClick={() => setCreating(true)}>{t('clubs.new')}</button>} />
+        <EmptyState icon="clubs" title={t('clubs.emptyTitle')} body={t('clubs.emptyBody')} action={<button className="btn btn-primary btn-md" onClick={() => setCreating(true)}>{t('clubs.new')}</button>} />
       )}
       {clubs?.map((c) => (
         <Link key={c.id} to={`/clubs/${c.id}`} style={{ textDecoration: 'none' }}>
           <Card className="card-row" style={{ marginBottom: 10 }}>
-            <span className="module-icon" style={{ background: 'var(--gold-soft)', color: 'var(--warn)' }}><Icon name="clubs" size={20} /></span>
+            <span className="module-icon" style={{ background: 'var(--pink-soft)', color: 'var(--pink)' }}><Icon name="clubs" size={20} /></span>
             <div className="card-body">
               <div className="card-title">{c.name}</div>
               <div className="card-sub">{c.description.slice(0, 90)}…</div>

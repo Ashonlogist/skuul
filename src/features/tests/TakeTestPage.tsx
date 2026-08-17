@@ -55,8 +55,13 @@ export function TakeTestPage() {
   if (submitted) {
     const correct = qs.filter((q) => q.kind === 'objective' && answers[q.id]?.trim() === (q.correctAnswer ?? '').trim()).length
     return (
-      <div className="page">
-        <Link to={`/tests/${id}`} className="icon-btn" style={{ marginBottom: 10 }}><Icon name="back" size={20} /></Link>
+      <div className="page animate-fade-in">
+        <Card style={{ background: 'linear-gradient(150deg, var(--orange-600), var(--orange))', color: '#fff', border: 'none', marginBottom: 14 }}>
+          <div className="row" style={{ alignItems: 'center' }}>
+            <Link to={`/tests/${id}`} className="icon-btn" style={{ color: '#fff' }}><Icon name="back" size={20} /></Link>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', fontWeight: 700, marginLeft: 8 }}>{test?.title}</div>
+          </div>
+        </Card>
         <Card style={{ background: 'linear-gradient(150deg, var(--green-700), var(--green))', color: '#fff', border: 'none', textAlign: 'center', padding: 24 }}>
           <div className="small" style={{ opacity: 0.85 }}>{t('tests.yourScore')}</div>
           <div style={{ fontSize: 34, fontWeight: 800 }}>{attempt.score} / {attempt.maxScore}</div>
@@ -85,21 +90,21 @@ export function TakeTestPage() {
   }
 
   return (
-    <div className="page">
-      <div className="row between" style={{ marginBottom: 12 }}>
-        <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-          <Link to={`/tests/${id}`} className="icon-btn"><Icon name="back" size={20} /></Link>
-          <div>
-            <div className="row-title">{test?.title}</div>
-            <div className="small faint">{qs.length} {t('tests.questions')}</div>
+    <div className="page animate-fade-in">
+      <Card style={{ background: 'linear-gradient(150deg, var(--orange-600), var(--orange))', color: '#fff', border: 'none', marginBottom: 14 }}>
+        <div className="row" style={{ alignItems: 'center' }}>
+          <Link to={`/tests/${id}`} className="icon-btn" style={{ color: '#fff' }}><Icon name="back" size={20} /></Link>
+          <div style={{ marginLeft: 8, flex: 1 }}>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', fontWeight: 700 }}>{test?.title}</div>
+            <div className="small" style={{ opacity: 0.85 }}>{qs.length} {t('tests.questions')}</div>
           </div>
+          {secondsLeft !== null && (
+            <span className={`badge ${secondsLeft < 60 ? 'badge-danger' : 'badge-info'}`}>
+              ⏱ {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
+            </span>
+          )}
         </div>
-        {secondsLeft !== null && (
-          <span className={`badge ${secondsLeft < 60 ? 'badge-danger' : 'badge-info'}`}>
-            ⏱ {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
-          </span>
-        )}
-      </div>
+      </Card>
 
       {qs.map((q) => (
         <Card key={q.id} style={{ marginBottom: 10 }}>

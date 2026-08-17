@@ -47,15 +47,25 @@ export function ReelsPage() {
 
   if (!reel) {
     return (
-      <div className="page" style={{ paddingTop: 40 }}>
-        <div className="row between">
-          <h2 className="page-title" style={{ fontSize: 18 }}>{t('nav.reels')}</h2>
-          <Link to="/reels/upload" className="btn btn-primary btn-sm"><Icon name="plus" size={16} /> {t('reels.upload')}</Link>
+      <div className="page animate-fade-in" style={{ paddingTop: 40 }}>
+        <div style={{
+          background: 'linear-gradient(160deg, var(--primary), var(--primary-hover))',
+          color: '#fff', borderRadius: 'var(--r-lg)', padding: '20px 18px', marginBottom: 14,
+        }}>
+          <div className="row between" style={{ alignItems: 'center' }}>
+            <div>
+              <h1 style={{ margin: 0, fontSize: '1.25rem', fontFamily: 'var(--font-display)', color: '#fff' }}>{t('nav.reels')}</h1>
+              <p style={{ margin: '4px 0 0', fontSize: '0.8125rem', color: 'rgba(255,255,255,0.8)' }}>{t('reels.forYou')}</p>
+            </div>
+            <Link to="/reels/upload" className="btn btn-secondary btn-sm" style={{ background: 'rgba(255,255,255,0.2)', color: '#fff', border: 'none' }}>
+              <Icon name="plus" size={16} /> {t('reels.upload')}
+            </Link>
+          </div>
         </div>
         <div className="empty-state" style={{ marginTop: 40 }}>
           <span className="empty-icon"><Icon name="reels" size={34} /></span>
-          <h3>No reels yet</h3>
-          <p>Be the first skuuldent to teach something in 60 seconds!</p>
+          <h3>{t('reels.emptyTitle')}</h3>
+          <p>{t('reels.emptyBody')}</p>
           <Link to="/reels/upload" className="btn btn-primary btn-md">{t('reels.upload')}</Link>
         </div>
       </div>
@@ -67,21 +77,21 @@ export function ReelsPage() {
   const handleLike = useCallback(async (r: typeof reel) => {
     if (!user) return
     const res = await api.likeReel(user.id, r.id)
-    if (res.ok) { toast('Liked', 'success'); refresh() }
+    if (res.ok) { toast(t('reels.liked'), 'success'); refresh() }
   }, [user?.id, reel?.id])
 
   const handleFollow = useCallback(async (cid: string, e: React.MouseEvent) => {
     e.stopPropagation()
     if (!user) return
     const res = await api.follow(user.id, cid, 'creator')
-    if (res.ok) { toast('Followed', 'success'); refresh() }
+    if (res.ok) { toast(t('reels.followed'), 'success'); refresh() }
   }, [user?.id])
 
   const handleComment = useCallback(async (reelId: string) => {
     const body = comments[reelId] ?? ''
     if (!body.trim()) return
     const res = await api.commentOnReel(user?.id ?? '', reelId, body)
-    if (res.ok) { toast('Commented', 'success'); setComments((c) => ({ ...c, [reelId]: '' })); refresh() }
+    if (res.ok) { toast(t('reels.commented'), 'success'); setComments((c) => ({ ...c, [reelId]: '' })); refresh() }
   }, [user?.id, comments])
 
   return (
@@ -152,16 +162,16 @@ export function ReelsPage() {
           <div style={{ fontWeight: 700, fontSize: '1rem', marginBottom: 4, fontFamily: 'var(--font-display)' }}>{reel.title}</div>
           <div className="row" style={{ gap: 8, alignItems: 'center', marginBottom: 8 }}>
             <Avatar name={creator?.displayName ?? reel.userId} size={32} />
-            <span style={{ fontWeight: 600, fontSize: '0.875rem' }}>{creator?.displayName ?? 'Skuuldent'}</span>
+            <span style={{ fontWeight: 600, fontSize: '0.875rem' }}>{creator?.displayName ?? t('common.appName')}</span>
             <span className={`badge ${(creator?.teacherVerificationTier ?? 'none') !== 'none' ? 'badge-gold' : 'badge-neutral'}`} style={{ fontSize: '0.625rem' }}>
-              {(creator?.teacherVerificationTier ?? 'none') !== 'none' ? 'Teacher' : 'Creator'}
+              {(creator?.teacherVerificationTier ?? 'none') !== 'none' ? t('classrooms.teacher') : t('reels.creator')}
             </span>
             {creator && creator.id !== user?.id && (
               <button
                 className="badge badge-info"
                 style={{ border: 'none', cursor: 'pointer', fontWeight: 700 }}
                 onClick={(e) => handleFollow(creator.id, e)}
-              >+ Follow</button>
+              >+ {t('common.follow')}</button>
             )}
           </div>
           {reel.description && <p style={{ fontSize: '0.8125rem', color: 'rgba(255,255,255,0.85)', margin: 0, lineHeight: 1.4 }}>{reel.description}</p>}
@@ -173,15 +183,15 @@ export function ReelsPage() {
         }}>
           <button className="reel-action" onClick={(e) => { e.stopPropagation(); handleLike(reel) }}>
             <span><Icon name="like" size={22} /></span>
-            <span>Like</span>
+            <span>{t('common.like')}</span>
           </button>
           <button className="reel-action" onClick={(e) => { e.stopPropagation(); setSheetReel(reel.id) }}>
             <span><Icon name="comment" size={22} /></span>
-            <span>Comment</span>
+            <span>{t('common.comment')}</span>
           </button>
           <button className="reel-action" onClick={(e) => { e.stopPropagation(); setPaused((p) => !p) }}>
             <span><Icon name={paused ? 'play' : 'pause'} size={22} /></span>
-            <span>{paused ? 'Play' : 'Pause'}</span>
+            <span>{paused ? t('live.goLive') : t('live.ended')}</span>
           </button>
         </div>
 
@@ -192,10 +202,10 @@ export function ReelsPage() {
       </div>
 
       {/* Comments sheet */}
-      <Sheet open={!!sheetReel} onClose={() => setSheetReel(null)} title="Comments">
+      <Sheet open={!!sheetReel} onClose={() => setSheetReel(null)} title={t('reels.comments')}>
         <div className="stack">
           <Textarea placeholder={t('reels.commentPlaceholder')} value={comments[sheetReel ?? ''] ?? ''} onChange={(e) => setComments((c) => ({ ...c, [sheetReel ?? '']: e.target.value }))} rows={3} />
-          <Button full onClick={() => sheetReel && handleComment(sheetReel)}>Post comment</Button>
+          <Button full onClick={() => sheetReel && handleComment(sheetReel)}>{t('reels.postComment')}</Button>
         </div>
       </Sheet>
     </div>

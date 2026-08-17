@@ -36,17 +36,19 @@ export function LessonPlayerPage() {
   if (!lesson) return <Spinner label={t('common.loading')} />
 
   return (
-    <div className="page">
-      <div className="row" style={{ marginBottom: 12 }}>
-        <Link to={`/courses/${id}`} className="icon-btn"><Icon name="back" /></Link>
-        <div className="grow">
-          <div className="row-title">{lesson.title}</div>
-          <div className="small faint">{course?.title}</div>
+    <div className="page animate-fade-in">
+      <Card style={{ background: 'linear-gradient(150deg, var(--green-700), var(--green))', color: '#fff', border: 'none', marginBottom: 14 }}>
+        <div className="row" style={{ alignItems: 'center' }}>
+          <Link to={`/courses/${id}`} className="icon-btn" style={{ color: '#fff' }}><Icon name="back" size={20} /></Link>
+          <div style={{ marginLeft: 8, flex: 1 }}>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', fontWeight: 700 }}>{lesson.title}</div>
+            <div className="small" style={{ opacity: 0.85 }}>{course?.title}</div>
+          </div>
+          <button className={`badge ${lowData ? 'badge-info' : 'badge-neutral'}`} onClick={() => setLowData(!lowData)} style={{ border: 'none' }}>
+            {lowData ? `📶 ${t('courses.lowData')}` : t('courses.hd')}
+          </button>
         </div>
-        <button className={`badge ${lowData ? 'badge-info' : 'badge-neutral'}`} onClick={() => setLowData(!lowData)} style={{ border: 'none' }}>
-          {lowData ? '📶 Low data' : 'HD'}
-        </button>
-      </div>
+      </Card>
 
       {lesson.contentType === 'video' && videoUrl ? (
         <Card style={{ padding: 0, overflow: 'hidden', marginBottom: 14 }}>
@@ -54,7 +56,7 @@ export function LessonPlayerPage() {
         </Card>
       ) : (
         <Card style={{ marginBottom: 14 }}>
-          <Markdown source={lesson.contentMarkdown ?? 'Coming soon.'} />
+          <Markdown source={lesson.contentMarkdown ?? t('common.comingSoon')} />
         </Card>
       )}
 

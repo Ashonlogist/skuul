@@ -23,7 +23,7 @@ export function SchoolDetailPage() {
   const [proofNote, setProofNote] = useState('')
 
   if (loading) return <Spinner />
-  if (!school) return <div className="page">{t('schools.notFound')}</div>
+  if (!school) return <div className="page animate-fade-in">{t('schools.notFound')}</div>
 
   const isMember = user?.schoolId === school.id
   const applied = (myApps ?? []).some((a) => a.schoolId === school.id)
@@ -48,20 +48,24 @@ export function SchoolDetailPage() {
   }
 
   return (
-    <div className="page">
-      <Link to="/schools" className="icon-btn" style={{ marginBottom: 10 }}><Icon name="back" size={20} /></Link>
+    <div className="page animate-fade-in">
+      <div style={{ background: 'linear-gradient(135deg, var(--blue-700), var(--blue-500))', borderRadius: 14, padding: '20px 16px', marginBottom: 16, color: '#fff' }}>
+        <div className="row" style={{ gap: 8, marginBottom: 12 }}>
+          <Link to="/schools" className="icon-btn" style={{ color: '#fff' }}><Icon name="back" size={20} /></Link>
+          <h2 style={{ margin: 0, fontSize: '1.25rem', fontFamily: 'var(--font-display)' }}>{school.name}</h2>
+        </div>
+        <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, margin: 0 }}>
+          {school.city ?? ''}{school.region ? ` · ${school.region}` : ''} · {school.levels.join(', ')}
+        </p>
+      </div>
 
-      <Card style={{ background: 'linear-gradient(150deg, var(--blue-900), var(--blue-600))', color: '#fff', border: 'none', marginBottom: 12 }}>
+      <Card style={{ marginBottom: 12 }}>
         <div className="row between" style={{ alignItems: 'flex-start' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: 19 }}>{school.name}</h2>
-            <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, margin: '6px 0 0' }}>
-              {school.city ?? ''}{school.region ? ` · ${school.region}` : ''} · {school.levels.join(', ')}
-            </p>
+            {school.officialBadge && <span className="badge badge-gold">{t('schools.gesOfficial')}</span>}
           </div>
-          {school.officialBadge && <span className="badge badge-gold">{t('schools.gesOfficial')}</span>}
         </div>
-        {school.description && <p style={{ color: 'rgba(255,255,255,0.9)', fontSize: 14, marginTop: 10 }}>{school.description}</p>}
+        {school.description && <p style={{ fontSize: 14, marginTop: 10 }}>{school.description}</p>}
 
         {isMember && <div className="badge badge-success" style={{ marginTop: 10 }}>✓ {t('schools.belongBadge')}</div>}
         {!isMember && !applied && (
@@ -90,8 +94,6 @@ export function SchoolDetailPage() {
             <Select label={t('schools.evidenceType')} value={evidenceType} onChange={(e) => setEvidenceType(e.target.value as SchoolClaimEvidence)}>
               <option value="official_email">{t('schools.evidenceOfficialEmail')}</option>
               <option value="document">{t('schools.evidenceDocument')}</option>
-              
-              
             </Select>
             <Input label={t('schools.proofNote')} placeholder="e.g. headmaster@achimota.edu.gh" value={proofNote} onChange={(e) => setProofNote(e.target.value)} required />
             <Button type="submit" full size="md">{t('schools.submitClaim')}</Button>
@@ -103,6 +105,7 @@ export function SchoolDetailPage() {
       {classrooms?.filter((c) => c.title.toLowerCase().includes(school.shortName?.toLowerCase() ?? '')).map((c) => (
         <Link key={c.id} to={`/classrooms/${c.id}`} style={{ textDecoration: 'none' }}>
           <Card className="card-row" style={{ marginBottom: 10 }}>
+            <span className="module-icon" style={{ background: 'var(--blue-soft)', color: 'var(--blue-700)' }}><Icon name="classrooms" size={20} /></span>
             <div className="card-body">
               <div className="card-title">{c.title}</div>
               <div className="card-sub">{c.subject}</div>

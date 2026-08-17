@@ -15,7 +15,7 @@ export function TestDetailPage() {
   const { data: attempts } = useApiData(() => (user ? api.listAttempts(user.id, id) : Promise.resolve({ ok: true, data: [] })), [user?.id, id])
 
   if (loading) return <Spinner />
-  if (!test) return <div className="page">Test not found</div>
+  if (!test) return <div className="page">{t('tests.notFound')}</div>
 
   const last = (attempts ?? []).filter((a) => a.submittedAt)[0]
 
@@ -27,26 +27,27 @@ export function TestDetailPage() {
   }
 
   return (
-    <div className="page">
-      <Link to="/tests" className="icon-btn" style={{ marginBottom: 10 }}><Icon name="back" size={20} /></Link>
-
-      <Card style={{ background: 'linear-gradient(150deg, var(--orange-600), var(--warn))', color: '#fff', border: 'none', marginBottom: 12 }}>
+    <div className="page animate-fade-in">
+      <Card style={{ background: 'linear-gradient(150deg, var(--orange-600), var(--orange))', color: '#fff', border: 'none', marginBottom: 14 }}>
+        <div className="row" style={{ alignItems: 'center', marginBottom: 10 }}>
+          <Link to="/tests" className="icon-btn" style={{ color: '#fff' }}><Icon name="back" size={20} /></Link>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', fontWeight: 700, marginLeft: 8 }}>{test.title}</div>
+        </div>
         <span className="badge badge-gold">{test.examType}</span>
-        <h2 style={{ margin: '8px 0', fontSize: 19 }}>{test.title}</h2>
-        <p style={{ margin: 0, color: 'rgba(255,255,255,0.9)', fontSize: 14 }}>
+        <p style={{ margin: '8px 0 0', color: 'rgba(255,255,255,0.9)', fontSize: 14 }}>
           {test.subject} · {test.educationLevel} · {test.questionCount} questions · {test.durationMinutes} min
         </p>
       </Card>
 
       <Card style={{ marginBottom: 12 }}>
         <div className="row between">
-          <div className="small">Kind</div><strong>{test.kind}</strong>
+          <div className="small">{t('tests.kind')}</div><strong>{test.kind}</strong>
         </div>
         <div className="row between" style={{ marginTop: 8 }}>
-          <div className="small">Review</div><span className={`badge ${test.reviewStatus === 'approved' ? 'badge-success' : test.reviewStatus === 'pending_review' ? 'badge-warn' : 'badge-neutral'}`}>{test.reviewStatus}</span>
+          <div className="small">{t('tests.review')}</div><span className={`badge ${test.reviewStatus === 'approved' ? 'badge-success' : test.reviewStatus === 'pending_review' ? 'badge-warn' : 'badge-neutral'}`}>{test.reviewStatus}</span>
         </div>
         <div className="row between" style={{ marginTop: 8 }}>
-          <div className="small">Visibility</div><strong>{test.isPublic ? 'Public' : 'Classroom only'}</strong>
+          <div className="small">{t('tests.visibility')}</div><strong>{test.isPublic ? t('tests.public') : t('tests.classroomOnly')}</strong>
         </div>
       </Card>
 
@@ -54,11 +55,11 @@ export function TestDetailPage() {
         <Card style={{ marginBottom: 12 }}>
           <div className="row between">
             <div>
-              <div className="small faint">Last attempt</div>
+              <div className="small faint">{t('tests.lastAttempt')}</div>
               <div style={{ fontSize: 24, fontWeight: 800 }}>{last.score} / {last.maxScore}</div>
-              {!last.autoGraded && <span className="badge badge-warn">theory questions pending grading</span>}
+              {!last.autoGraded && <span className="badge badge-warn">{t('tests.theoryPending')}</span>}
             </div>
-            <Link to={`/tests/${id}/take/${last.id}`} className="btn btn-secondary btn-md">Review</Link>
+            <Link to={`/tests/${id}/take/${last.id}`} className="btn btn-secondary btn-md">{t('tests.review')}</Link>
           </div>
         </Card>
       )}

@@ -5,7 +5,7 @@ import { Card, Icon, Spinner, EmptyState, Button } from '../../components/ui'
 import { api } from '../../lib/useData'
 import { gpaToClass, formatGpa } from '../../lib/grades'
 import { gradeForScore } from '../../lib/grades'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 
 export function TranscriptPage() {
   const { t } = useTranslation()
@@ -13,31 +13,36 @@ export function TranscriptPage() {
   const navigate = useNavigate()
   const { data, loading, refresh } = useApiData(() => api.computeTranscript(user?.id ?? ''), [user?.id])
 
-  if (loading) return <Spinner label="Building transcript…" />
+  if (loading) return <Spinner label={t('courses.buildingTranscript')} />
   if (!data) return (
-    <div className="page">
-      <EmptyState icon="courses" title="No transcript yet" body="Grades recorded by your school admin or teacher will appear here." action={<Button onClick={() => refresh()}>{t('common.retry')}</Button>} />
+    <div className="page animate-fade-in">
+      <Card style={{ background: 'linear-gradient(150deg, var(--green-700), var(--green))', color: '#fff', border: 'none', marginBottom: 14 }}>
+        <div className="row" style={{ alignItems: 'center', marginBottom: 10 }}>
+          <Link to="/courses" className="icon-btn" style={{ color: '#fff' }}><Icon name="back" size={20} /></Link>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', fontWeight: 700, marginLeft: 8 }}>{t('courses.transcript')}</div>
+        </div>
+      </Card>
+      <EmptyState icon="courses" title={t('courses.noTranscriptTitle')} body={t('courses.noTranscriptBody')} action={<Button onClick={() => refresh()}>{t('common.retry')}</Button>} />
     </div>
   )
 
   const isUni = data.educationLevel === 'UNIVERSITY'
 
   return (
-    <div className="page">
-      <div className="row between" style={{ marginBottom: 14 }}>
-        <h2 className="page-title" style={{ fontSize: 18 }}>{t('courses.transcript')}</h2>
-        <button className="btn btn-secondary btn-sm" onClick={refresh}><Icon name="undo" size={16} /></button>
-      </div>
-
-      <Card style={{ background: 'linear-gradient(150deg, var(--blue-900), var(--blue-600))', color: '#fff', border: 'none', marginBottom: 14 }}>
+    <div className="page animate-fade-in">
+      <Card style={{ background: 'linear-gradient(150deg, var(--green-700), var(--green))', color: '#fff', border: 'none', marginBottom: 14 }}>
+        <div className="row" style={{ alignItems: 'center', marginBottom: 10 }}>
+          <Link to="/courses" className="icon-btn" style={{ color: '#fff' }}><Icon name="back" size={20} /></Link>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', fontWeight: 700, marginLeft: 8 }}>{t('courses.transcript')}</div>
+        </div>
         <div className="row between">
           <div>
-            <div className="small" style={{ opacity: 0.8 }}>{isUni ? 'CGPA' : 'Aggregate'}</div>
+            <div className="small" style={{ opacity: 0.8 }}>{isUni ? t('courses.cgpa') : t('courses.aggregate')}</div>
             <div style={{ fontSize: 30, fontWeight: 800 }}>
               {isUni ? formatGpa(data.cumulativeGpa ?? 0) : (data.cumulativeAggregate ?? '—')}
             </div>
             <div className="small" style={{ opacity: 0.85 }}>
-              {isUni ? gpaToClass(data.cumulativeGpa ?? 0) : 'Lower is better (6 best subjects)'}
+              {isUni ? gpaToClass(data.cumulativeGpa ?? 0) : t('courses.aggregateHint')}
             </div>
           </div>
           <span className="badge badge-gold">{data.educationLevel}</span>
@@ -54,8 +59,8 @@ export function TranscriptPage() {
             <div key={term.term.id} style={{ marginTop: 10 }}>
               <div className="meta" style={{ marginBottom: 6 }}>
                 <strong>{term.term.name}</strong>
-                {term.gpa !== undefined && <span>GPA {formatGpa(term.gpa)}</span>}
-                {term.aggregate !== undefined && <span>Aggregate {term.aggregate}</span>}
+                {term.gpa !== undefined && <span>{t('courses.gpa')} {formatGpa(term.gpa)}</span>}
+                {term.aggregate !== undefined && <span>{t('courses.aggregate')} {term.aggregate}</span>}
               </div>
               <table className="markdown" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                 <tbody>

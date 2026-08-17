@@ -21,32 +21,37 @@ export function CompetitionsPage() {
   })
 
   return (
-    <div className="page">
-      <h2 className="page-title" style={{ fontSize: 18, marginBottom: 12 }}>{t('nav.competitions')}</h2>
+    <div className="page animate-fade-in">
+      <div style={{ background: 'linear-gradient(160deg, var(--primary), var(--primary-hover))', color: '#fff', borderRadius: 'var(--r-lg)', padding: '20px 18px', marginBottom: 14 }}>
+        <div className="row" style={{ alignItems: 'center', gap: 10 }}>
+          <span className="module-icon" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}><Icon name="competitions" size={20} /></span>
+          <h2 className="page-title" style={{ fontSize: '1.25rem', margin: 0, fontFamily: 'var(--font-display)' }}>{t('competitions.title')}</h2>
+        </div>
+      </div>
+
       <SegmentedControl
-        options={[{ value: 'ALL', label: 'All' }, { value: 'open', label: 'Open' }, { value: 'upcoming', label: 'Upcoming' }, { value: 'closed', label: 'Closed' }]}
+        options={[{ value: 'ALL', label: t('common.all') }, { value: 'open', label: t('competitions.open') }, { value: 'upcoming', label: t('competitions.upcoming') }, { value: 'closed', label: t('competitions.closed') }]}
         value={filter}
         onChange={setFilter}
       />
 
       {loading && <div className="spinner-wrap"><span className="spinner" /></div>}
-      {filtered.length === 0 && !loading && <EmptyState icon="competitions" title="No competitions" body="Inter-school competitions are announced here." />}
+      {filtered.length === 0 && !loading && <EmptyState icon="competitions" title={t('competitions.emptyTitle')} body={t('competitions.emptyBody')} />}
       {filtered.map((c) => {
         const isLive = new Date(c.startAt).getTime() <= now && new Date(c.endAt).getTime() >= now
         return (
-          <Card key={c.id} className="card-tappable" style={{ marginBottom: 12 }}>
-            <div className="row between" style={{ alignItems: 'flex-start' }}>
-              <div>
-                <div className="card-title" style={{ fontSize: 16 }}>{c.title}</div>
-                <div className="card-sub">{c.level} · {c.mode}</div>
+          <Card key={c.id} className="card-row" style={{ marginBottom: 10 }}>
+            <span className="module-icon" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}><Icon name="competitions" size={20} /></span>
+            <div className="card-body">
+              <div className="card-title">{c.title}</div>
+              <div className="card-sub">{c.level} · {c.mode}</div>
+              <div className="meta" style={{ marginTop: 4 }}>
+                <span className={`badge ${isLive ? 'badge-danger' : c.status === 'scheduled' ? 'badge-info' : 'badge-neutral'}`}>
+                  <span className="live-dot" /> {isLive ? 'LIVE' : c.status}
+                </span>
+                <span>📅 {new Date(c.startAt).toLocaleDateString()} → {new Date(c.endAt).toLocaleDateString()}</span>
+                <span>· {c.schools.length} schools</span>
               </div>
-              <span className={`badge ${isLive ? 'badge-danger' : c.status === 'scheduled' ? 'badge-info' : 'badge-neutral'}`}>
-                <span className="live-dot" /> {isLive ? 'LIVE' : c.status}
-              </span>
-            </div>
-            <div className="meta" style={{ marginTop: 8 }}>
-              <span>📅 {new Date(c.startAt).toLocaleDateString()} → {new Date(c.endAt).toLocaleDateString()}</span>
-              <span>· {c.schools.length} schools</span>
             </div>
           </Card>
         )

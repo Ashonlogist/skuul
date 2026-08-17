@@ -69,7 +69,12 @@ export function OnboardingPage() {
 
   return (
     <AuthLayout title={t('onboarding.step') + ` ${step + 1}/5`} subtitle={t('onboarding.subtitle')}>
-      <div className="page" style={{ paddingTop: 18 }}>
+      <div className="page animate-fade-in" style={{ paddingTop: 18 }}>
+        <div style={{ background: 'linear-gradient(160deg, var(--primary), var(--primary-hover))', color: '#fff', borderRadius: 'var(--r-lg)', padding: '20px 18px', marginBottom: 14 }}>
+          <h2 style={{ fontSize: '1.25rem', fontFamily: 'var(--font-display)', margin: 0 }}>{t('onboarding.step')} {step + 1}/5</h2>
+          <p style={{ margin: '4px 0 0', opacity: 0.85, fontSize: '0.875rem' }}>{t('onboarding.subtitle')}</p>
+        </div>
+
         <div className="progress-track" style={{ marginBottom: 18 }}>
           <div className="progress-fill progress-primary" style={{ width: `${((step + 1) / 5) * 100}%` }} />
         </div>

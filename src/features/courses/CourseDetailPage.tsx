@@ -15,19 +15,22 @@ export function CourseDetailPage() {
   const { data: progress } = useApiData(() => api.getCourseProgress(user?.id ?? '', id), [user?.id, id])
 
   if (loading) return <Spinner label={t('common.loading')} />
-  if (!course) return <Card className="page">Not found</Card>
+  if (!course) return <Card className="page">{t('common.notFound')}</Card>
 
   return (
-    <div className="page">
-      <Card className="card-tappable" style={{ marginBottom: 14, background: 'linear-gradient(150deg, var(--blue-900), var(--blue-600))', color: '#fff', border: 'none' }}>
+    <div className="page animate-fade-in">
+      <Card style={{ background: 'linear-gradient(150deg, var(--green-700), var(--green))', color: '#fff', border: 'none', marginBottom: 14 }}>
+        <div className="row" style={{ alignItems: 'center', marginBottom: 10 }}>
+          <Link to="/courses" className="icon-btn" style={{ color: '#fff' }}><Icon name="back" size={20} /></Link>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', fontWeight: 700, marginLeft: 8 }}>{course.title}</div>
+        </div>
         <div className="row between" style={{ alignItems: 'flex-start' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: 19 }}>{course.title}</h2>
-            <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, margin: '6px 0 0' }}>
-              {course.subject} · {course.educationLevel}{course.isOfficial && ' · GES-aligned'}
+            <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, margin: 0 }}>
+              {course.subject} · {course.educationLevel}{course.isOfficial && ` · ${t('courses.gesAligned')}`}
             </p>
           </div>
-          <span className="badge badge-gold">{(course.creditHours ?? 0) > 0 ? `${course.creditHours} ${t('courses.creditHours')}` : 'Free'}</span>
+          <span className="badge badge-gold">{(course.creditHours ?? 0) > 0 ? `${course.creditHours} ${t('courses.creditHours')}` : t('common.free')}</span>
         </div>
         <p style={{ color: 'rgba(255,255,255,0.9)', fontSize: 14, marginTop: 10 }}>{course.description}</p>
       </Card>
@@ -45,7 +48,7 @@ export function CourseDetailPage() {
             </span>
             <div className="card-body">
               <div className="card-title">{l.title}</div>
-              <div className="card-sub">{l.contentType === 'video' ? `${l.durationSec ?? 0}s video` : l.contentMarkdown ? 'Notes' : ''}</div>
+              <div className="card-sub">{l.contentType === 'video' ? `${l.durationSec ?? 0}s video` : l.contentMarkdown ? t('courses.notes') : ''}</div>
             </div>
             <Icon name="play" size={18} className="faint" />
           </Card>

@@ -35,19 +35,21 @@ export function HomeworkDetailPage({ create = false }: { create?: boolean }) {
       const res = await api.askQuestion(user.id, { title, bodyMarkdown: body, subject, educationLevel: level })
       setBusy(false)
       if (!res.ok || !res.data) return toast(res.error ?? 'Failed', 'error')
-      toast('Question posted', 'success')
+      toast(t('homework.questionPosted'), 'success')
       navigate(`/homework/${res.data.id}`)
     }
     return (
-      <div className="page">
-        <div className="row" style={{ marginBottom: 12 }}>
-          <button className="icon-btn" onClick={() => navigate(-1)}><Icon name="back" size={20} /></button>
-          <h2 className="page-title" style={{ fontSize: 18 }}>{t('homework.ask')}</h2>
+      <div className="page animate-fade-in">
+        <div style={{ background: 'linear-gradient(135deg, var(--purple-700), var(--purple-500))', borderRadius: 14, padding: '20px 16px', marginBottom: 16, color: '#fff' }}>
+          <div className="row" style={{ gap: 8 }}>
+            <button className="icon-btn" style={{ color: '#fff' }} onClick={() => navigate(-1)}><Icon name="back" size={20} /></button>
+            <h2 className="page-title" style={{ margin: 0, fontSize: '1.25rem', fontFamily: 'var(--font-display)' }}>{t('homework.ask')}</h2>
+          </div>
         </div>
         <form onSubmit={submit} className="stack">
           <Card>
             <Input label={t('homework.title')} value={title} onChange={(e) => setTitle(e.target.value)} required />
-            <Textarea label={t('homework.question')} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Use $...$ for maths, e.g. Solve $x^2 - 5x + 6 = 0$" rows={6} required />
+            <Textarea label={t('homework.questionPlaceholder')} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Use $...$ for maths, e.g. Solve $x^2 - 5x + 6 = 0$" rows={6} required />
             <Select label={t('homework.subject')} value={subject} onChange={(e) => setSubject(e.target.value)} required>
               <option value="">{t('common.select')}…</option>
               {subjects.map((s) => <option key={s}>{s}</option>)}
@@ -57,8 +59,8 @@ export function HomeworkDetailPage({ create = false }: { create?: boolean }) {
             </Select>
           </Card>
           <Card className="small muted">
-            <p>Preview:</p>
-            <Markdown source={body || '_Your question will render here with maths._'} />
+            <p>{t('homework.preview')}</p>
+            <Markdown source={body || t('homework.previewHint')} />
           </Card>
           <Button type="submit" full size="lg" disabled={busy}>{busy ? t('common.loading') : t('homework.ask')}</Button>
         </form>
@@ -67,7 +69,7 @@ export function HomeworkDetailPage({ create = false }: { create?: boolean }) {
   }
 
   if (loading) return <Spinner />
-  if (!q) return <div className="page"><EmptyState icon="homework" title="Not found" /></div>
+  if (!q) return <div className="page animate-fade-in"><EmptyState icon="homework" title={t('common.notFound')} /></div>
 
   async function submitAnswer(e: React.FormEvent) {
     e.preventDefault()
@@ -77,7 +79,7 @@ export function HomeworkDetailPage({ create = false }: { create?: boolean }) {
     setBusy(false)
     if (!res.ok || !res.data) return toast(res.error ?? 'Failed', 'error')
     setAnswer('')
-    toast('Answer posted', 'success')
+    toast(t('homework.answerPosted'), 'success')
     refresh()
   }
 
@@ -88,17 +90,19 @@ export function HomeworkDetailPage({ create = false }: { create?: boolean }) {
   }
 
   return (
-    <div className="page">
-      <div className="row" style={{ marginBottom: 12 }}>
-        <Link to="/homework" className="icon-btn"><Icon name="back" /></Link>
-        <span className={`badge ${q.status === 'open' ? 'badge-warn' : 'badge-success'}`}>{q.status}</span>
+    <div className="page animate-fade-in">
+      <div style={{ background: 'linear-gradient(135deg, var(--purple-700), var(--purple-500))', borderRadius: 14, padding: '20px 16px', marginBottom: 16, color: '#fff' }}>
+        <div className="row" style={{ gap: 8, marginBottom: 8 }}>
+          <Link to="/homework" className="icon-btn" style={{ color: '#fff' }}><Icon name="back" size={20} /></Link>
+          <span className={`badge ${q.status === 'open' ? 'badge-warn' : 'badge-success'}`}>{q.status}</span>
+        </div>
+        <h2 style={{ margin: 0, fontSize: '1.25rem', fontFamily: 'var(--font-display)' }}>{q.title}</h2>
+        <div className="meta" style={{ margin: '8px 0 0', color: 'rgba(255,255,255,0.85)' }}>
+          <strong>{q.subject}</strong> · {q.educationLevel} · {new Date(q.createdAt).toLocaleDateString()}
+        </div>
       </div>
 
       <Card style={{ marginBottom: 12 }}>
-        <h2 style={{ fontSize: 18, margin: 0 }}>{q.title}</h2>
-        <div className="meta" style={{ margin: '8px 0' }}>
-          <strong>{q.subject}</strong> · {q.educationLevel} · {new Date(q.createdAt).toLocaleDateString()}
-        </div>
         <Markdown source={q.bodyMarkdown} />
       </Card>
 
@@ -110,7 +114,7 @@ export function HomeworkDetailPage({ create = false }: { create?: boolean }) {
             <div className="row between" style={{ marginBottom: 4 }}>
               <div className="row" style={{ gap: 6 }}>
                 <span className="small">{a.userId}</span>
-                {a.isTeacherAnswer && <span className="badge badge-gold">Teacher</span>}
+                {a.isTeacherAnswer && <span className="badge badge-gold">{t('homework.teacherAnswerLabel')}</span>}
                 {a.verified && <span className="badge badge-success">{t('common.verified')}</span>}
               </div>
               <button className="badge badge-neutral" style={{ border: 'none' }} onClick={() => upvote(a.id)}>
@@ -124,7 +128,7 @@ export function HomeworkDetailPage({ create = false }: { create?: boolean }) {
 
       <form onSubmit={submitAnswer} className="stack" style={{ marginTop: 14 }}>
         <Card>
-          <Textarea label={isTeacher ? 'Your answer (as teacher)' : t('homework.answer')} value={answer} onChange={(e) => setAnswer(e.target.value)} rows={4} placeholder="Type your answer — maths in $...$" required />
+          <Textarea label={isTeacher ? t('homework.teacherAnswerLabel') : t('homework.answer')} value={answer} onChange={(e) => setAnswer(e.target.value)} rows={4} placeholder={t('homework.answerPlaceholder')} required />
         </Card>
         <Button type="submit" full size="md" disabled={busy}>{busy ? t('common.loading') : t('homework.answer')}</Button>
       </form>

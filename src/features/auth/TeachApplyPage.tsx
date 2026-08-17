@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Button, Card, Input, Textarea, Select, toast } from '../../components/ui'
+import { Button, Card, Input, Textarea, Select, toast, Icon } from '../../components/ui'
 import { AuthLayout } from '../../components/layouts/AuthLayout'
 import { useApi, useAppStore } from '../../context/store'
 import { GHANA_SCHOOLS } from '../../lib/ghana'
@@ -30,7 +30,7 @@ export function TeachApplyPage() {
       schoolId: schoolName || undefined,
     })
     setBusy(false)
-    if (!res.ok || !res.data) return toast(res.error ?? 'Submission failed', 'error')
+    if (!res.ok || !res.data) return toast(res.error ?? t('teacher.submissionFailed'), 'error')
     setUser(res.data)
     toast(t('teach.applied'), 'success')
     navigate('/profile')
@@ -38,7 +38,7 @@ export function TeachApplyPage() {
 
   return (
     <AuthLayout title={t('teach.title')} subtitle={t('teach.subtitle')}>
-      <div className="page" style={{ paddingTop: 18 }}>
+      <div className="page animate-fade-in" style={{ paddingTop: 18 }}>
         {isTeacher ? (
           <div className="empty-state">
             <span className="empty-icon"><span style={{ fontSize: 34 }}>🪔</span></span>
@@ -61,7 +61,7 @@ export function TeachApplyPage() {
             </Card>
             <Card className="small muted">
               <p>{t('teach.payoutLimit')}: GH₵200 during probation</p>
-              <p className="small faint">Your classroom goes live immediately; a verified teacher vouches for you within 60 days to lift limits.</p>
+              <p className="small faint">{t('teacher.probationDetails')}</p>
             </Card>
             <Button type="submit" full size="lg" disabled={busy}>{busy ? t('common.loading') : t('teach.apply')}</Button>
           </form>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApiData } from '../../lib/useData'
-import { Card, EmptyState } from '../../components/ui'
+import { Card, EmptyState, Icon } from '../../components/ui'
 import { api } from '../../lib/useData'
 
 export function EventsPage() {
@@ -23,16 +23,42 @@ export function EventsPage() {
   })
 
   return (
-    <div className="page">
-      <h2 className="page-title" style={{ fontSize: 18, marginBottom: 12 }}>{t('nav.events')}</h2>
+    <div className="page animate-fade-in">
+      <div style={{
+        background: 'linear-gradient(160deg, var(--gold-soft), var(--warn))',
+        color: '#fff', borderRadius: 'var(--r-lg)', padding: '20px 18px', marginBottom: 14,
+      }}>
+        <div className="row between" style={{ alignItems: 'flex-start' }}>
+          <div>
+            <h1 style={{ marginTop: 0, fontSize: '1.25rem', fontFamily: 'var(--font-display)', color: '#fff' }}>
+              {t('nav.events')}
+            </h1>
+            <p style={{ marginBottom: 0, fontSize: '0.8125rem', color: 'rgba(255,255,255,0.8)' }}>
+              {t('events.emptyBody')}
+            </p>
+          </div>
+          <span className="module-icon" style={{ background: 'var(--gold-soft)', color: 'var(--warn)' }}>
+            <Icon name="calendar" size={20} />
+          </span>
+        </div>
+      </div>
+
       <div className="wrap row" style={{ margin: '0 0 12px', gap: 6 }}>
         {(['ALL', 'upcoming', 'today'] as const).map((f) => (
           <button key={f} className={`badge ${filter === f ? 'badge-info' : 'badge-neutral'}`} style={{ border: 'none' }} onClick={() => setFilter(f)}>{f}</button>
         ))}
       </div>
 
+      <div className="section-title">{t('nav.events')}</div>
+
       {loading && <div className="spinner-wrap"><span className="spinner" /></div>}
-      {filtered.length === 0 && !loading && <EmptyState icon="events" title="No events" body="Live classes, exam deadlines and competitions land here." />}
+      {filtered.length === 0 && !loading && (
+        <EmptyState
+          icon="events"
+          title={t('events.emptyTitle')}
+          body={t('events.emptyBody')}
+        />
+      )}
       {filtered.map((e) => {
         const start = new Date(e.startsAt)
         return (

@@ -50,17 +50,31 @@ export function PaymentsPage() {
   }
 
   return (
-    <div className="page">
-      <h2 className="page-title" style={{ fontSize: 18, marginBottom: 12 }}>{t('nav.payments')}</h2>
+    <div className="page animate-fade-in">
+      <div style={{ background: 'linear-gradient(160deg, var(--primary), var(--primary-hover))', color: '#fff', borderRadius: 'var(--r-lg)', padding: '20px 18px', marginBottom: 14 }}>
+        <div className="section-title" style={{ color: '#fff', marginBottom: 6 }}>
+          <span className="module-icon" style={{ background: 'var(--green-soft)', color: 'var(--green)' }}>
+            <Icon name="money" size={20} />
+          </span>
+          {t('nav.payments')}
+        </div>
+        <p style={{ fontFamily: 'var(--font-display)', fontSize: '0.8125rem', opacity: 0.85, margin: 0 }}>
+          {t('payments.balance')} · {t('payments.payoutsSection')}
+        </p>
+        <div className="stat-grid" style={{ marginTop: 14 }}>
+          <div className="stat-tile" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff' }}>
+            <div className="num">GH₵{(balance ?? 0).toFixed(2)}</div>
+            <div className="lbl">{t('payments.balance')}</div>
+          </div>
+          <div className="stat-tile" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff' }}>
+            <div className="num">GH₵{user.payoutBalanceLimitCedis}</div>
+            <div className="lbl">{t('payments.payoutLimit')}</div>
+          </div>
+        </div>
+      </div>
 
-      <Card style={{ background: 'linear-gradient(150deg, var(--green-700), var(--green))', color: '#fff', border: 'none', marginBottom: 12 }}>
-        <div className="small" style={{ opacity: 0.85 }}>{t('payments.balance')}</div>
-        <div style={{ fontSize: 32, fontWeight: 800 }}>GH₵{(balance ?? 0).toFixed(2)}</div>
-        <div className="small" style={{ opacity: 0.85 }}>{t('payments.payoutLimit')} GH₵{user.payoutBalanceLimitCedis} · tier {user.teacherVerificationTier}</div>
-      </Card>
-
-      <Card style={{ marginBottom: 12 }}>
-        <div className="section-title" style={{ marginTop: 0 }}>{t('payments.requestPayout')}</div>
+      <div className="section-title">{t('payments.requestPayout')}</div>
+      <Card style={{ marginBottom: 14 }}>
         <div className="row" style={{ gap: 8 }}>
           <Input label={t('payments.amountLabel')} type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={t('payments.amountPlaceholder')} />
         </div>
@@ -73,7 +87,8 @@ export function PaymentsPage() {
         <Button variant="primary" full size="md" onClick={requestPayout} disabled={busy}>{t('payments.requestPayoutBtn')}</Button>
       </Card>
 
-      <Card style={{ marginBottom: 12 }}>
+      <div className="section-title">{t('payments.skuulPlus')}</div>
+      <Card style={{ marginBottom: 14 }}>
         <div className="row between">
           <div>
             <div className="section-title" style={{ margin: 0 }}>{t('payments.skuulPlus')}</div>

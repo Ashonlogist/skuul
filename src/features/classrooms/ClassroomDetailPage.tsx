@@ -20,7 +20,7 @@ export function ClassroomDetailPage() {
   const { data: myEnrollments, refresh: refEnroll } = useApiData(() => api.listMyEnrollments(user?.id ?? ''), [user?.id, id])
 
   if (loading) return <Spinner />
-  if (!c) return <div className="page"><Button onClick={() => navigate(-1)}>Back</Button><p>Not found</p></div>
+  if (!c) return <div className="page animate-fade-in"><button className="icon-btn" onClick={() => navigate(-1)}><Icon name="back" size={20} /></button><p>{t('common.notFound')}</p></div>
 
   const joined = (myEnrollments ?? []).some((e) => e.classroomId === id)
 
@@ -30,37 +30,40 @@ export function ClassroomDetailPage() {
     const res = await api.enroll(user.id, id, c.isPaid ? 'mtn_momo' : undefined)
     setBusy(false)
     if (!res.ok) return toast(res.error ?? 'Failed', 'error')
-    toast('Joined', 'success')
+    toast(t('classrooms.joined'), 'success')
     refEnroll(); refresh()
   }
 
   const isOwner = user?.id === c.teacherId
 
   return (
-    <div className="page">
-      <Card style={{ background: 'linear-gradient(150deg, var(--blue-900), var(--blue-600))', color: '#fff', border: 'none', marginBottom: 14 }}>
+    <div className="page animate-fade-in">
+      <div style={{ background: 'linear-gradient(135deg, var(--gold-soft), var(--warn))', color: '#fff', borderRadius: 14, padding: '20px 16px', marginBottom: 16 }}>
+        <div className="row" style={{ gap: 8, marginBottom: 10 }}>
+          <button className="icon-btn" style={{ color: '#fff', background: 'rgba(255,255,255,0.15)', border: 'none', borderRadius: 'var(--r-sm)' }} onClick={() => navigate(-1)}><Icon name="back" size={20} /></button>
+        </div>
         <div className="row between" style={{ alignItems: 'flex-start' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: 19 }}>{c.title}</h2>
+            <h2 style={{ margin: 0, fontSize: '1.25rem', fontFamily: 'var(--font-display)' }}>{c.title}</h2>
             <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13, margin: '6px 0 0' }}>{c.subject} · {c.educationLevel}</p>
           </div>
           <span className={`badge ${c.isPaid ? 'badge-gold' : 'badge-success'}`}>{c.isPaid ? `GH₵${c.priceCedis}` : t('common.free')}</span>
         </div>
         {c.description && <p style={{ color: 'rgba(255,255,255,0.9)', fontSize: 14, marginTop: 10 }}>{c.description}</p>}
+      </div>
 
-        {!joined && !isOwner && (
-          <div className="stack" style={{ marginTop: 12 }}>
-            <Input placeholder="Invite code (optional)" value={code} onChange={(e) => setCode(e.target.value)} />
-            <Button variant="success" full size="md" onClick={join} disabled={busy}>{busy ? '…' : t('classrooms.join')}</Button>
-          </div>
-        )}
-        {joined && <div className="badge badge-gold" style={{ marginTop: 10 }}>✓ {t('classrooms.joined')}</div>}
-      </Card>
+      {!joined && !isOwner && (
+        <Card style={{ marginBottom: 14 }}>
+          <Input placeholder={t('classrooms.inviteCodePlaceholder')} value={code} onChange={(e) => setCode(e.target.value)} />
+          <Button variant="success" full size="md" onClick={join} disabled={busy} style={{ marginTop: 8 }}>{busy ? '…' : t('classrooms.join')}</Button>
+        </Card>
+      )}
+      {joined && <div className="badge badge-gold" style={{ marginBottom: 14 }}>✓ {t('classrooms.joined')}</div>}
 
       {isOwner && (
         <div className="row" style={{ gap: 8, marginBottom: 14 }}>
-          <Button variant="secondary" size="sm" onClick={() => navigate(`/live/${c.id}`)}><Icon name="live" size={16} /> Start live</Button>
-          <Button variant="secondary" size="sm" onClick={() => toast('Lesson editor coming soon', 'info')}><Icon name="plus" size={16} /> Add lesson</Button>
+          <Button variant="secondary" size="sm" onClick={() => navigate(`/live/${c.id}`)}><Icon name="live" size={16} /> {t('classrooms.startLive')}</Button>
+          <Button variant="secondary" size="sm" onClick={() => toast(t('classrooms.lessonEditorSoon'), 'info')}><Icon name="plus" size={16} /> {t('classrooms.addLesson')}</Button>
         </div>
       )}
 

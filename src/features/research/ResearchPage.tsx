@@ -33,10 +33,15 @@ export function ResearchPage() {
   }
 
   return (
-    <div className="page">
-      <div className="row between" style={{ marginBottom: 12 }}>
-        <h2 className="page-title" style={{ fontSize: 18 }}>{t('nav.research')}</h2>
-        <button className="btn btn-primary btn-sm" onClick={() => setCreating(!creating)}><Icon name="plus" size={16} /> {t('research.new')}</button>
+    <div className="page animate-fade-in">
+      <div style={{ background: 'linear-gradient(160deg, var(--indigo-soft), var(--indigo))', color: '#fff', borderRadius: 'var(--r-lg)', padding: '20px 18px', marginBottom: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span className="module-icon" style={{ background: 'rgba(255,255,255,0.2)', color: '#fff' }}><Icon name="research" size={20} /></span>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', margin: 0 }}>{t('nav.research')}</h2>
+          </div>
+          <button className="btn btn-primary btn-sm" style={{ background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff' }} onClick={() => setCreating(!creating)}><Icon name="plus" size={16} /> {t('research.new')}</button>
+        </div>
       </div>
 
       {creating && (
@@ -55,7 +60,7 @@ export function ResearchPage() {
       )}
 
       {projects && projects.length === 0 && !creating && (
-        <EmptyState icon="research" title="No projects yet" body="SBA, project work, research papers and theses — start one and build it with sources + citations." action={<button className="btn btn-primary btn-md" onClick={() => setCreating(true)}>{t('research.new')}</button>} />
+        <EmptyState icon="research" title={t('research.emptyTitle')} body={t('research.emptyBody')} action={<button className="btn btn-primary btn-md" onClick={() => setCreating(true)}>{t('research.new')}</button>} />
       )}
       {projects?.map((p) => (
         <Link key={p.id} to={`/research/${p.id}`} style={{ textDecoration: 'none' }}>
