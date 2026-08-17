@@ -68,6 +68,8 @@ export interface User extends AuthUser {
   phoneNumberVerified: boolean
   activeMfaType: string | null
   disabled: boolean
+  lastSeen?: string | null
+  isProfileComplete?: boolean
 }
 
 // ------------------------------- Schools ----------------------------------

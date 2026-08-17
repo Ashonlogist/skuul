@@ -2,6 +2,16 @@ table:
   name: users
   schema: public
 configuration:
+  custom_root_fields:
+    select: user_profiles
+    select_by_pk: user_profile
+    select_aggregate: user_profiles_aggregate
+    insert: insert_user_profiles
+    insert_one: insert_user_profile
+    update: update_user_profiles
+    update_by_pk: update_user_profile
+    delete: delete_user_profiles
+    delete_by_pk: delete_user_profile
   custom_column_names:
     id: id
     email: email
@@ -17,3 +27,10 @@ configuration:
     active_mfa_type: activeMfaType
     disabled: disabled
     last_seen: lastSeen
+    default_role: defaultRole
+    roles: roles
+    metadata: metadata
+    education_level: educationLevel
+    school_id: schoolId
+    school_name: schoolName
+    is_profile_complete: isProfileComplete

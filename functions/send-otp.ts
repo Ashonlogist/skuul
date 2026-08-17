@@ -15,8 +15,8 @@ export default async (req: any, res: any) => {
     if (!email || typeof email !== 'string') return bad(res, 'email required')
 
     // Look up the user by email
-    const { users } = await gql<{ users: { id: string; display_name?: string }[] }>(
-      `query ($email: String!) { users(where: { email: { _eq: $email } }, limit: 1) { id display_name } }`,
+    const { user_profiles: users } = await gql<{ user_profiles: { id: string; displayName?: string }[] }>(
+      `query ($email: String!) { user_profiles(where: { email: { _eq: $email } }, limit: 1) { id displayName } }`,
       { email },
     )
     if (!users.length) return bad(res, 'No account found for this email', 404)
