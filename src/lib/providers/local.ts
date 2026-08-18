@@ -36,17 +36,7 @@ import { createSupabaseProvider } from './supabase'
 
 const DB_KEY = 'skuul.db.v1'
 
-// Widely available sample videos used only for the local/demo provider.
-// Real uploads replace these in production.
-const SAMPLE_VIDEOS = {
-  blaze: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-  escapes: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-  fun: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
-  joyrides: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
-  meltdown: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',
-  bbb: 'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-  elephant: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-}
+// Local provider does not ship demo video URLs in production.
 
 interface LocalDB {
   users: User[]
@@ -175,424 +165,8 @@ function daysAheadIso(days: number): string {
 // ------------------------------- SEED --------------------------------------
 
 async function seed(db: LocalDB) {
-  const t0 = nowIso()
-
   // Admin (platform god / founder). Local-mode credentials only.
   db.adminCredentials.passwordHash = await hash('skuul-admin-1')
-
-  // --- Users ------------------------------------------------------------
-  const auntie: User = {
-    id: 'user_auntie', email: 'auntie@skuul.app', phone: '', displayName: 'Auntie Skuul',
-    role: 'platform_admin', createdAt: daysAgoIso(400), updatedAt: t0,
-    educationLevel: 'OTHER', schoolId: undefined, schoolName: undefined, program: undefined,
-    dob: '1960-01-01', requiresGuardian: false, guardian: undefined, guardianConsentStatus: 'not_required',
-    teacherVerificationTier: 'manual', teacherVerificationReason: 'Founder', payoutBalanceLimitCedis: 0,
-    payoutBalance: 0, contentReviewPriority: 'high', onboarded: true, emailVerified: true, subscribed: true,
-    locale: 'en', isAnonymous: false, defaultRole: 'user', roles: ['user', 'platform_admin'], metadata: {},
-    phoneNumber: null, phoneNumberVerified: false, activeMfaType: null, disabled: false,
-  }
-
-  const maameAkos: User = {
-    id: 'user_akos', email: 'maame.akos@skuul.app', phone: '0244000001', displayName: 'Maame Akos',
-    role: 'teacher', createdAt: daysAgoIso(200), updatedAt: t0,
-    educationLevel: 'SHS', schoolId: 'sch_achimota', schoolName: 'Achimota School', program: 'General Science',
-    dob: '1998-05-14', requiresGuardian: false, guardian: undefined, guardianConsentStatus: 'not_required',
-    teacherVerificationTier: 'school_vouched', teacherVerificationReason: 'Teaching Core Maths & Integrated Science to WASSCE candidates',
-    payoutBalanceLimitCedis: 5000, payoutBalance: 124.5, contentReviewPriority: 'high', onboarded: true, emailVerified: true, subscribed: true,
-    locale: 'en', isAnonymous: false, defaultRole: 'user', roles: ['user', 'teacher'], metadata: {},
-    phoneNumber: '0244000001', phoneNumberVerified: false, activeMfaType: null, disabled: false,
-  }
-
-  const teacherKwame: User = {
-    id: 'user_kwame', email: 'kwame.teaches@skuul.app', phone: '0277000002', displayName: 'Kwame Teaches',
-    role: 'teacher', createdAt: daysAgoIso(120), updatedAt: t0,
-    educationLevel: 'UNIVERSITY', schoolId: 'sch_ug', schoolName: 'University of Ghana', program: 'BSc Computer Science',
-    dob: '2001-03-02', requiresGuardian: false, guardian: undefined, guardianConsentStatus: 'not_required',
-    teacherVerificationTier: 'university_id', teacherVerificationReason: 'Teaching programming fundamentals and Elective ICT',
-    payoutBalanceLimitCedis: 3000, payoutBalance: 0, contentReviewPriority: 'normal', onboarded: true, emailVerified: true, subscribed: false,
-    locale: 'en', isAnonymous: false, defaultRole: 'user', roles: ['user', 'teacher'], metadata: {},
-    phoneNumber: '0277000002', phoneNumberVerified: false, activeMfaType: null, disabled: false,
-  }
-
-  const jhsStudent: User = {
-    id: 'user_ama', email: 'ama.student@skuul.app', phone: '', displayName: 'Ama Owusu',
-    role: 'skuuldent', createdAt: daysAgoIso(30), updatedAt: t0,
-    educationLevel: 'JHS', schoolId: 'sch_dechi', schoolName: 'L.I. Dechi Junior High School', program: undefined,
-    dob: '2012-08-20', requiresGuardian: true,
-    guardian: { name: 'Mama Comfort Owusu', phone: '0244000003', email: 'comfort@example.com' },
-    guardianConsentStatus: 'granted',
-    teacherVerificationTier: 'none', payoutBalanceLimitCedis: 0, payoutBalance: 0,
-    contentReviewPriority: 'normal', onboarded: true, emailVerified: true, subscribed: false,
-    locale: 'en', isAnonymous: false, defaultRole: 'user', roles: ['user'], metadata: {},
-    phoneNumber: null, phoneNumberVerified: false, activeMfaType: null, disabled: false,
-  }
-
-  const uniStudent: User = {
-    id: 'user_kojo', email: 'kojo@student.univ.edu', phone: '0550000004', displayName: 'Kojo Mensah',
-    role: 'skuuldent', createdAt: daysAgoIso(90), updatedAt: t0,
-    educationLevel: 'UNIVERSITY', schoolId: 'sch_knust', schoolName: 'KNUST', program: 'BSc Computer Science',
-    dob: '2003-11-11', requiresGuardian: false, guardian: undefined, guardianConsentStatus: 'not_required',
-    teacherVerificationTier: 'none', payoutBalanceLimitCedis: 0, payoutBalance: 0,
-    contentReviewPriority: 'normal', onboarded: true, emailVerified: true, subscribed: true,
-    locale: 'en', isAnonymous: false, defaultRole: 'user', roles: ['user'], metadata: {},
-    phoneNumber: '0550000004', phoneNumberVerified: false, activeMfaType: null, disabled: false,
-  }
-
-  const shsStudent: User = {
-    id: 'user_efua', email: 'efua@stu.mail.com', phone: '0200000005', displayName: 'Efua Boateng',
-    role: 'skuuldent', createdAt: daysAgoIso(15), updatedAt: t0,
-    educationLevel: 'SHS', schoolId: 'sch_prempeh', schoolName: 'Prempeh College', program: 'General Arts',
-    dob: '2009-01-30', requiresGuardian: true,
-    guardian: { name: 'Papa Boateng', phone: '0266000006' },
-    guardianConsentStatus: 'pending',
-    teacherVerificationTier: 'none', payoutBalanceLimitCedis: 0, payoutBalance: 0,
-    contentReviewPriority: 'normal', onboarded: true, emailVerified: true, subscribed: false,
-    locale: 'en', isAnonymous: false, defaultRole: 'user', roles: ['user'], metadata: {},
-    phoneNumber: '0200000005', phoneNumberVerified: false, activeMfaType: null, disabled: false,
-  }
-
-  const schoolAdmin: User = {
-    id: 'user_head', email: 'head@achimota.edu.gh', phone: '', displayName: 'Mr. Appiah (Achimota Admin)',
-    role: 'school_admin', createdAt: daysAgoIso(180), updatedAt: t0,
-    educationLevel: 'OTHER', schoolId: 'sch_achimota', schoolName: 'Achimota School', program: undefined,
-    dob: '1978-04-04', requiresGuardian: false, guardian: undefined, guardianConsentStatus: 'not_required',
-    teacherVerificationTier: 'manual', payoutBalanceLimitCedis: 0, payoutBalance: 0,
-    contentReviewPriority: 'high', onboarded: true, emailVerified: true, subscribed: false,
-    locale: 'en', isAnonymous: false, defaultRole: 'user', roles: ['user', 'school_admin'], metadata: {},
-    phoneNumber: null, phoneNumberVerified: false, activeMfaType: null, disabled: false,
-  }
-
-  db.users.push(auntie, maameAkos, teacherKwame, jhsStudent, uniStudent, shsStudent, schoolAdmin)
-  for (const u of db.users) {
-    const demoPw = u.id === 'user_auntie' ? 'skuul-admin-1' : 'Password123!'
-    db.pwHashes[u.id] = await hash(demoPw)
-    db.verificationStatus[u.id] = { emailVerified: true, fullyOnboarded: u.onboarded }
-  }
-
-  // --- Schools -----------------------------------------------------------
-  db.schools.push(
-    { id: 'sch_achimota', name: 'Achimota School', shortName: 'Achimota', levels: ['SHS'], city: 'Accra', region: 'Greater Accra', verificationTier: 'official', officialBadge: true, adminUserId: 'user_head', merchEnabled: true, createdAt: daysAgoIso(180) },
-    { id: 'sch_ug', name: 'University of Ghana', shortName: 'UG / Legon', levels: ['UNIVERSITY'], city: 'Accra', region: 'Greater Accra', verificationTier: 'official', officialBadge: true, merchEnabled: true, createdAt: daysAgoIso(300) },
-    { id: 'sch_knust', name: 'Kwame Nkrumah University of Science and Technology', shortName: 'KNUST', levels: ['UNIVERSITY'], city: 'Kumasi', region: 'Ashanti', verificationTier: 'official', officialBadge: true, merchEnabled: false, createdAt: daysAgoIso(300) },
-    { id: 'sch_prempeh', name: 'Prempeh College', shortName: 'Prempeh', levels: ['SHS'], city: 'Kumasi', region: 'Ashanti', verificationTier: 'official', officialBadge: true, merchEnabled: false, createdAt: daysAgoIso(200) },
-    { id: 'sch_dechi', name: 'L.I. Dechi Junior High School', shortName: 'Dechi JHS', levels: ['JHS'], city: 'Nkawkaw', region: 'Eastern', verificationTier: 'community', officialBadge: false, merchEnabled: false, createdAt: daysAgoIso(40) },
-    { id: 'sch_community', name: 'Kumasi Coding Club (Community)', shortName: 'KCC', levels: ['SHS', 'UNIVERSITY'], city: 'Kumasi', region: 'Ashanti', verificationTier: 'community', officialBadge: false, merchEnabled: false, createdAt: daysAgoIso(10) },
-  )
-
-  db.schoolClaims.push({
-    id: uid('claim'), schoolId: 'sch_achimota', claimantUserId: 'user_head',
-    proofNote: 'Official @achimota.edu.gh email domain confirmed', evidenceType: 'official_email',
-    status: 'approved', createdAt: daysAgoIso(170), reviewedAt: daysAgoIso(169),
-  })
-
-  // --- Academic calendar (school-owned; Achimota 2025/2026 + 2026/2027) --
-  const year1: AcademicYear = { id: 'year_2526', schoolId: 'sch_achimota', name: '2025/2026', startDate: '2025-09-15', endDate: '2026-07-31', createdAt: daysAgoIso(200) }
-  const year2: AcademicYear = { id: 'year_2627', schoolId: 'sch_achimota', name: '2026/2027', startDate: '2026-09-14', endDate: '2027-07-30', createdAt: daysAgoIso(5) }
-  db.academicYears.push(year1, year2)
-  db.terms.push(
-    { id: 'term_2526_1', academicYearId: year1.id, schoolId: year1.schoolId, name: 'Term 1', kind: 'term', startDate: '2025-09-15', endDate: '2025-12-05', createdAt: daysAgoIso(200) },
-    { id: 'term_2526_2', academicYearId: year1.id, schoolId: year1.schoolId, name: 'Term 2', kind: 'term', startDate: '2026-01-05', endDate: '2026-04-03', createdAt: daysAgoIso(200) },
-    { id: 'term_2526_3', academicYearId: year1.id, schoolId: year1.schoolId, name: 'Term 3', kind: 'term', startDate: '2026-04-20', endDate: '2026-07-31', createdAt: daysAgoIso(200) },
-  )
-  const knustYear: AcademicYear = { id: 'year_knust_2627', schoolId: 'sch_knust', name: '2026/2027', startDate: '2026-08-17', endDate: '2027-05-30', createdAt: daysAgoIso(30) }
-  db.academicYears.push(knustYear)
-  db.terms.push(
-    { id: 'sem_knust_1', academicYearId: knustYear.id, schoolId: knustYear.schoolId, name: 'Semester 1', kind: 'semester', startDate: '2026-08-17', endDate: '2026-12-18', createdAt: daysAgoIso(30) },
-    { id: 'sem_knust_2', academicYearId: knustYear.id, schoolId: knustYear.schoolId, name: 'Semester 2', kind: 'semester', startDate: '2027-01-11', endDate: '2027-05-30', createdAt: daysAgoIso(30) },
-  )
-
-  // --- Grades: Ama (JHS/SHS) + Kojo (university) -------------------------
-  db.grades.push(
-    { id: uid('g'), userId: 'user_ama', schoolId: 'sch_dechi', termOrSemesterId: 'term_2526_1', academicYearId: 'year_2526', courseName: 'Mathematics', score: 84, gradeLetter: 'B2', gradePoint: 2, kind: 'jhs_shs', createdAt: daysAgoIso(50) },
-    { id: uid('g'), userId: 'user_ama', schoolId: 'sch_dechi', termOrSemesterId: 'term_2526_1', academicYearId: 'year_2526', courseName: 'English Language', score: 71, gradeLetter: 'B3', gradePoint: 3, kind: 'jhs_shs', createdAt: daysAgoIso(50) },
-    { id: uid('g'), userId: 'user_ama', schoolId: 'sch_dechi', termOrSemesterId: 'term_2526_1', academicYearId: 'year_2526', courseName: 'Integrated Science', score: 92, gradeLetter: 'A1', gradePoint: 1, kind: 'jhs_shs', createdAt: daysAgoIso(50) },
-    { id: uid('g'), userId: 'user_ama', schoolId: 'sch_dechi', termOrSemesterId: 'term_2526_1', academicYearId: 'year_2526', courseName: 'Social Studies', score: 66, gradeLetter: 'C5', gradePoint: 5, kind: 'jhs_shs', createdAt: daysAgoIso(50) },
-    { id: uid('g'), userId: 'user_ama', schoolId: 'sch_dechi', termOrSemesterId: 'term_2526_1', academicYearId: 'year_2526', courseName: 'B.Tech / ICT', score: 88, gradeLetter: 'B2', gradePoint: 2, kind: 'jhs_shs', createdAt: daysAgoIso(50) },
-    { id: uid('g'), userId: 'user_ama', schoolId: 'sch_dechi', termOrSemesterId: 'term_2526_1', academicYearId: 'year_2526', courseName: 'Ghanaian Language', score: 78, gradeLetter: 'B3', gradePoint: 3, kind: 'jhs_shs', createdAt: daysAgoIso(50) },
-
-    { id: uid('g'), userId: 'user_kojo', schoolId: 'sch_knust', termOrSemesterId: 'sem_knust_1', academicYearId: 'year_knust_2627', courseName: 'DCIT 201 Programming I', creditHours: 3, score: 86, kind: 'university', createdAt: daysAgoIso(40) },
-    { id: uid('g'), userId: 'user_kojo', schoolId: 'sch_knust', termOrSemesterId: 'sem_knust_1', academicYearId: 'year_knust_2627', courseName: 'MATH 181 Calculus', creditHours: 3, score: 74, kind: 'university', createdAt: daysAgoIso(40) },
-    { id: uid('g'), userId: 'user_kojo', schoolId: 'sch_knust', termOrSemesterId: 'sem_knust_1', academicYearId: 'year_knust_2627', courseName: 'DCIT 101 Intro to Computing', creditHours: 2, score: 91, kind: 'university', createdAt: daysAgoIso(40) },
-    { id: uid('g'), userId: 'user_kojo', schoolId: 'sch_knust', termOrSemesterId: 'sem_knust_1', academicYearId: 'year_knust_2627', courseName: 'STAT 101 Statistics I', creditHours: 2, score: 68, kind: 'university', createdAt: daysAgoIso(40) },
-    { id: uid('g'), userId: 'user_kojo', schoolId: 'sch_knust', termOrSemesterId: 'sem_knust_1', academicYearId: 'year_knust_2627', courseName: 'ENGL 101 Academic Writing', creditHours: 2, score: 82, kind: 'university', createdAt: daysAgoIso(40) },
-  )
-
-  // --- Courses -------------------------------------------------------------
-  db.courses.push(
-    {
-      id: 'course_core_maths', title: 'Core Mathematics for WASSCE', educationLevel: 'SHS', subject: 'Mathematics (Core)',
-      topic: 'Algebra & Geometry', description: 'The complete Core Maths syllabus: quadratic equations, indices, logarithms, sets, statistics and mensuration — built around past WASSCE questions.',
-      isOfficial: true, lessons: [], coverUrl: undefined, priceCedis: 0, createdAt: daysAgoIso(150),
-    },
-    {
-      id: 'course_science', title: 'Integrated Science (BECE) — Made Simple', educationLevel: 'JHS', subject: 'Integrated Science',
-      topic: 'Core Science', description: 'BECE Integrated Science with practice questions and worked answers for every topic.',
-      isOfficial: true, lessons: [], coverUrl: undefined, priceCedis: 0, createdAt: daysAgoIso(150),
-    },
-    {
-      id: 'course_programming', title: 'Introduction to Programming (Python)', educationLevel: 'UNIVERSITY', subject: 'Computer Science',
-      topic: 'Programming', description: 'Variables, conditionals, loops and functions in Python with hands-on exercises.',
-      isOfficial: true, creditHours: 3, lessons: [], coverUrl: undefined, priceCedis: 0, createdAt: daysAgoIso(120),
-    },
-    {
-      id: 'course_teacher_econ', title: 'Economics: Demand & Supply', educationLevel: 'SHS', subject: 'Economics',
-      topic: 'Microeconomics', description: 'A practical walkthrough of demand, supply and market equilibrium for General Arts students.',
-      isOfficial: false, teacherId: 'user_akos', lessons: [], coverUrl: undefined, priceCedis: 15, createdAt: daysAgoIso(60),
-    },
-  )
-
-  db.lessons.push(
-    { id: 'les_cm1', courseId: 'course_core_maths', title: 'Quadratic Equations by Factorisation', contentType: 'video', videoUrl: SAMPLE_VIDEOS.blaze, videoLowUrl: SAMPLE_VIDEOS.blaze, transcriptId: 'transcript_cm1', durationSec: 180, order: 1, contentMarkdown: 'Solving $ax^2 + bx + c = 0$ by factorisation.\n\nGiven $x^2 - 5x + 6 = 0$, we factor to $(x - 2)(x - 3) = 0$, so $x = 2$ or $x = 3$.', createdAt: daysAgoIso(140) },
-    { id: 'les_cm2', courseId: 'course_core_maths', title: 'The Quadratic Formula', contentType: 'mixed', videoUrl: SAMPLE_VIDEOS.escapes, transcriptId: 'transcript_cm2', durationSec: 240, order: 2, contentMarkdown: 'For $ax^2 + bx + c = 0$:  $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$\n\nPractice with $x^2 + 4x - 21 = 0$.', createdAt: daysAgoIso(140) },
-    { id: 'les_cm3', courseId: 'course_core_maths', title: 'Simultaneous Equations', contentType: 'text', order: 3, contentMarkdown: 'Solve the pair $2x + y = 7$ and $x - y = 2$ by elimination.', createdAt: daysAgoIso(138) },
-    { id: 'les_is1', courseId: 'course_science', title: 'Measurements and Units', contentType: 'video', videoUrl: SAMPLE_VIDEOS.fun, durationSec: 200, order: 1, contentMarkdown: 'SI units: metre, kilogram, second. Derived quantities like density $\\rho = \\frac{m}{V}$.', createdAt: daysAgoIso(140) },
-    { id: 'les_is2', courseId: 'course_science', title: 'Force and Pressure', contentType: 'text', order: 2, contentMarkdown: 'Pressure $P = \\frac{F}{A}$. A force of 40 N on an area of $0.5\\,m^2$ gives $P = 80\\,Pa$.', createdAt: daysAgoIso(138) },
-    { id: 'les_py1', courseId: 'course_programming', title: 'Variables and Types', contentType: 'video', videoUrl: SAMPLE_VIDEOS.joyrides, durationSec: 300, order: 1, contentMarkdown: '```python\nage = 17\nname = "Ama"\n```', createdAt: daysAgoIso(110) },
-    { id: 'les_py2', courseId: 'course_programming', title: 'Loops and Functions', contentType: 'text', order: 2, contentMarkdown: '```python\ndef greet(name):\n    return f"Akwaaba, {name}!"\n```', createdAt: daysAgoIso(108) },
-    { id: 'les_eco1', courseId: 'course_teacher_econ', title: 'What Is Demand?', contentType: 'video', videoUrl: SAMPLE_VIDEOS.meltdown, durationSec: 220, order: 1, contentMarkdown: 'Demand is the quantity consumers are willing and able to buy at each price.', createdAt: daysAgoIso(55) },
-    { id: 'les_eco2', courseId: 'course_teacher_econ', title: 'Market Equilibrium', contentType: 'text', order: 2, contentMarkdown: 'Equilibrium where demand $D$ equals supply $S$: $D = S$.', createdAt: daysAgoIso(52) },
-  )
-
-  db.progress.push({ id: uid('p'), courseId: 'course_core_maths', userId: 'user_kojo', lessonProgress: { les_cm1: { completed: true, lastVisitedAt: daysAgoIso(3) }, les_cm2: { completed: false, lastVisitedAt: daysAgoIso(1) } }, streakDays: 4, lastVisitedAt: daysAgoIso(1), percentComplete: 33 })
-
-  // --- Classrooms -----------------------------------------------------------
-  db.classrooms.push(
-    { id: 'class_maths', teacherId: 'user_akos', title: 'WASSCE Core Maths Booster', subject: 'Mathematics (Core)', educationLevel: 'SHS', description: 'Weekly live classes and recorded lessons to push your Core Maths to A1.', isPaid: true, priceCedis: 20, isPublic: true, createdAt: daysAgoIso(60) },
-    { id: 'class_prog', teacherId: 'user_kwame', title: 'Intro to Programming Bootcamp', subject: 'Elective ICT', educationLevel: 'SHS', description: 'From zero to building your first web app.', isPaid: false, priceCedis: 0, isPublic: true, createdAt: daysAgoIso(50) },
-  )
-  db.enrollments.push(
-    { id: uid('e'), classroomId: 'class_maths', userId: 'user_kojo', status: 'active', createdAt: daysAgoIso(40) },
-    { id: uid('e'), classroomId: 'class_prog', userId: 'user_efua', status: 'active', createdAt: daysAgoIso(30) },
-  )
-
-  // --- Reels ----------------------------------------------------------------
-  db.reels.push(
-    { id: 'reel_1', userId: 'user_akos', title: 'Factorising Quadratics in 60 seconds', description: 'Quick trick: find two numbers that multiply to c and add to b.', subject: 'Mathematics (Core)', educationLevel: 'SHS', videoUrl: SAMPLE_VIDEOS.fun, videoLowUrl: SAMPLE_VIDEOS.fun, durationSec: 45, sourceKind: 'upload', moderationStatus: 'approved', reported: false, createdAt: daysAgoIso(10) },
-    { id: 'reel_2', userId: 'user_akos', title: 'Pressure is not a force', description: 'The classic mistake: $P = \\frac{F}{A}$, not $P = F$.', subject: 'Integrated Science', educationLevel: 'SHS', videoUrl: SAMPLE_VIDEOS.blaze, durationSec: 52, sourceKind: 'upload', moderationStatus: 'approved', reported: false, createdAt: daysAgoIso(7) },
-    { id: 'reel_3', userId: 'user_kwame', title: 'Variables in Python', description: 'What really happens when you type `age = 17`.', subject: 'Elective ICT', educationLevel: 'SHS', videoUrl: SAMPLE_VIDEOS.escapes, durationSec: 58, sourceKind: 'upload', moderationStatus: 'approved', reported: false, createdAt: daysAgoIso(5) },
-    { id: 'reel_4', userId: 'user_kwame', title: 'For loops explained', description: 'Iteration made simple with a real example.', subject: 'Elective ICT', educationLevel: 'UNIVERSITY', videoUrl: SAMPLE_VIDEOS.joyrides, durationSec: 63, sourceKind: 'classroom_clip', sourceLessonId: 'les_py2', moderationStatus: 'approved', reported: false, createdAt: daysAgoIso(3) },
-    { id: 'reel_5', userId: 'user_akos', title: 'Remembering SI units', description: 'The metre, kilogram and second — and why they matter for WASSCE.', subject: 'Integrated Science', educationLevel: 'JHS', videoUrl: SAMPLE_VIDEOS.meltdown, durationSec: 40, sourceKind: 'classroom_clip', sourceLessonId: 'les_is1', moderationStatus: 'approved', reported: false, createdAt: daysAgoIso(2) },
-    { id: 'reel_6', userId: 'user_kwame', title: 'Equilibrium vs. balance', description: 'Where supply meets demand in one minute.', subject: 'Economics', educationLevel: 'SHS', videoUrl: SAMPLE_VIDEOS.bbb, durationSec: 55, sourceKind: 'upload', moderationStatus: 'pending', reported: true, createdAt: daysAgoIso(1) },
-  )
-  db.reelComments.push(
-    { id: uid('c'), reelId: 'reel_1', userId: 'user_kojo', body: 'This finally made it click for me. Thank you Auntie Akos!', createdAt: daysAgoIso(8), reported: false },
-    { id: uid('c'), reelId: 'reel_3', userId: 'user_efua', body: 'Please do one on strings next 🙏', createdAt: daysAgoIso(4), reported: false },
-  )
-
-  // --- Engagement events (feed signals) ------------------------------------
-  const viewerPool = ['user_kojo', 'user_ama', 'user_efua']
-  const reelSubjects: Record<ID, string> = { reel_1: 'Mathematics (Core)', reel_2: 'Integrated Science', reel_3: 'Elective ICT', reel_4: 'Elective ICT', reel_5: 'Integrated Science', reel_6: 'Economics' }
-  let en = 0
-  for (const viewer of viewerPool) {
-    for (const r of db.reels) {
-      const count = Math.floor(Math.random() * 6) + 2
-      for (let i = 0; i < count; i++) {
-        const kind = Math.random()
-        db.engagementEvents.push({
-          id: uid('ev'), userId: viewer, targetType: 'reel', targetId: r.id,
-          eventType: kind < 0.55 ? 'watch' : kind < 0.75 ? 'completion' : kind < 0.88 ? 'like' : 'share',
-          weight: kind < 0.75 ? 15 + Math.random() * 60 : 1,
-          createdAt: daysAgoIso(Math.floor(Math.random() * 10)),
-        })
-        en++
-      }
-    }
-  }
-  void en
-
-  // --- Follows ----------------------------------------------------------------
-  db.follows.push(
-    { id: uid('f'), followerId: 'user_kojo', followingId: 'user_akos', followingKind: 'creator', createdAt: daysAgoIso(20) },
-    { id: uid('f'), followerId: 'user_ama', followingId: 'user_akos', followingKind: 'creator', createdAt: daysAgoIso(15) },
-    { id: uid('f'), followerId: 'user_efua', followingId: 'user_kwame', followingKind: 'creator', createdAt: daysAgoIso(9) },
-    { id: uid('f'), followerId: 'user_kojo', followingId: 'user_akos', followingKind: 'long_form', createdAt: daysAgoIso(12) },
-  )
-
-  // --- Homework Q&A ------------------------------------------------------------
-  db.qaQuestions.push(
-    { id: 'qa_1', userId: 'user_kojo', title: 'Why is $\\sqrt{2}$ irrational?', bodyMarkdown: 'Our textbook says $\\sqrt{2}$ cannot be written as a fraction. Please explain why.', subject: 'Mathematics', educationLevel: 'SHS', status: 'answered', createdAt: daysAgoIso(6), reported: false },
-    { id: 'qa_2', userId: 'user_ama', title: 'Balancing chemical equations', bodyMarkdown: 'How do I balance $H_2 + O_2 \\rightarrow H_2O$?', subject: 'Chemistry', educationLevel: 'JHS', status: 'open', createdAt: daysAgoIso(2), reported: false },
-    { id: 'qa_3', userId: 'user_efua', title: 'Opportunity cost example', bodyMarkdown: 'Can someone give a simple everyday example of opportunity cost?', subject: 'Economics', educationLevel: 'SHS', status: 'answered', createdAt: daysAgoIso(4), reported: false },
-  )
-  db.qaAnswers.push(
-    { id: 'qa_a1', questionId: 'qa_1', userId: 'user_akos', bodyMarkdown: 'Assume $\\sqrt{2} = \\frac{p}{q}$ in lowest terms. Then $p^2 = 2q^2$, so $p$ is even. Writing $p = 2k$ gives $q^2 = 2k^2$, so $q$ is even too — a contradiction, since $\\frac{p}{q}$ was in lowest terms.', isTeacherAnswer: true, verified: true, upvotes: ['user_kojo', 'user_ama'], createdAt: daysAgoIso(5) },
-    { id: 'qa_a2', questionId: 'qa_3', userId: 'user_kwame', bodyMarkdown: 'If you spend GH₵20 on data, the opportunity cost is the 20 pieces of koko you could not buy. Whatever you gave up is the cost.', isTeacherAnswer: false, verified: false, upvotes: [], createdAt: daysAgoIso(3) },
-  )
-
-  // --- Long-form posts ---------------------------------------------------------
-  db.posts.push(
-    { id: 'post_1', userId: 'user_akos', title: 'How I help my students turn a C6 in Maths into an A1', bodyMarkdown: 'Every year I see the same story: hardworking students stuck at C6. Here is the system I use...\n\n## 1. Past questions first\n> Do not read the textbook cover to cover. Start with the WASSCE paper.\n\n## 2. Error journal\nKeep a list of every mistake. The topics on that list are your real syllabus.\n\n## 3. Speed drills\nCore Maths rewards speed. Time every practice paper.\n\nGood luck, skuuldents. Akwaaba.', coverImageUrl: undefined, visibility: 'public', tags: ['WASSCE', 'Maths', 'study tips'], status: 'published', createdAt: daysAgoIso(9), updatedAt: daysAgoIso(9), reported: false },
-    { id: 'post_2', userId: 'user_kwame', title: 'Learning to code in Ghana without an internet connection', bodyMarkdown: 'You can learn programming with paper, a pen and the Python docs saved once. Here is my toolkit...\n\n- Download the official Python tutorial as PDF\n- Use a text editor that works offline\n- Practice on a phone with a Bluetooth keyboard', coverImageUrl: undefined, visibility: 'public', tags: ['programming', 'ICT'], status: 'published', createdAt: daysAgoIso(4), updatedAt: daysAgoIso(4), reported: false },
-  )
-  db.postSubscriptions.push({ id: uid('ps'), subscriberId: 'user_kojo', authorId: 'user_akos', createdAt: daysAgoIso(8) })
-
-  // --- Research -----------------------------------------------------------------
-  db.projects.push(
-    { id: 'proj_1', userId: 'user_kojo', title: 'Impact of Mobile Money on Small Traders in Kumasi', level: 'UNIVERSITY', kind: 'research_paper', status: 'in_progress', memberIds: ['user_kojo'], createdAt: daysAgoIso(20), updatedAt: daysAgoIso(1) },
-    { id: 'proj_2', userId: 'user_ama', title: 'SBA: Water Conservation at Dechi', level: 'JHS', kind: 'sba', status: 'draft', memberIds: ['user_ama'], createdAt: daysAgoIso(8), updatedAt: daysAgoIso(8) },
-  )
-  db.sources.push(
-    { id: 'src_1', projectId: 'proj_1', title: 'Mobile money, inclusive digital finance in Ghana', authors: 'Coffie, R. & Boateng, R.', url: undefined, citationStyle: 'APA', notes: 'Covers adoption rates in Ashanti region.', createdAt: daysAgoIso(18) },
-    { id: 'src_2', projectId: 'proj_1', title: 'Bank of Ghana Payments Systems Report', authors: 'Bank of Ghana', url: undefined, citationStyle: 'APA', notes: 'Official transaction volumes.', createdAt: daysAgoIso(15) },
-  )
-  db.outlineItems.push(
-    { id: 'ol_1', projectId: 'proj_1', title: 'Introduction', order: 1, notes: 'Background on mobile money growth since 2018.' },
-    { id: 'ol_2', projectId: 'proj_1', title: 'Literature Review', order: 2, notes: 'Coffie & Boateng; BoG reports.' },
-    { id: 'ol_3', projectId: 'proj_1', title: 'Methodology', order: 3, notes: 'Survey of 100 traders in Kumasi Central Market.' },
-  )
-  db.archive.push(
-    { id: 'arch_1', title: 'Small-Scale Tomato Farming in the Greater Accra Region', level: 'SHS', kind: 'project_work', subject: 'Agricultural Science', schoolName: 'Achimota School', year: '2024', authorName: 'A. Boateng', abstractMarkdown: 'A field study of tomato farming economics, yields and market access in the Greater Accra Region.', moderationStatus: 'published', createdAt: daysAgoIso(300) },
-    { id: 'arch_2', title: 'Determinants of WASSCE Performance in Rural Upper West', level: 'UNIVERSITY', kind: 'thesis', subject: 'Education', schoolName: 'University of Ghana', year: '2023', authorName: 'P. Ndebugre', abstractMarkdown: 'A mixed-methods thesis examining teacher quality, infrastructure and parental involvement.', moderationStatus: 'published', createdAt: daysAgoIso(500) },
-  )
-
-  // --- Tests ---------------------------------------------------------------------
-  db.tests.push(
-    { id: 'test_bece_math', title: 'BECE Mathematics (Objective)', examType: 'BECE', subject: 'Mathematics', educationLevel: 'JHS', kind: 'objective', durationMinutes: 60, questionCount: 4, creatorId: 'user_auntie', isPublic: true, reviewStatus: 'approved', createdAt: daysAgoIso(100) },
-    { id: 'test_wasce_core', title: 'WASSCE Core Maths — Algebra Section', examType: 'WASSCE', subject: 'Mathematics (Core)', educationLevel: 'SHS', kind: 'mixed', durationMinutes: 90, questionCount: 4, creatorId: 'user_auntie', isPublic: true, reviewStatus: 'approved', createdAt: daysAgoIso(100) },
-    { id: 'test_classroom_econ', title: 'Demand & Supply Quiz', examType: 'CLASSROOM', subject: 'Economics', educationLevel: 'SHS', kind: 'objective', durationMinutes: 30, questionCount: 3, creatorId: 'user_akos', classroomId: 'class_maths', isPublic: true, reviewStatus: 'approved', createdAt: daysAgoIso(45) },
-  )
-  db.testQuestions.push(
-    { id: 'tq1', testId: 'test_bece_math', order: 1, questionMarkdown: 'Simplify $3x + 2y - x + 4y$', options: ['$2x + 6y$', '$4x + 6y$', '$2x - 6y$', '$3x + 2y$'], correctAnswer: '$2x + 6y$', solutionMarkdown: 'Group like terms: $(3x - x) + (2y + 4y) = 2x + 6y$.', marks: 1, kind: 'objective' },
-    { id: 'tq2', testId: 'test_bece_math', order: 2, questionMarkdown: 'What is $\\frac{2}{5} \\times \\frac{15}{4}$?', options: ['$\\frac{3}{2}$', '$\\frac{5}{3}$', '$\\frac{30}{20}$', '$\\frac{1}{2}$'], correctAnswer: '$\\frac{3}{2}$', solutionMarkdown: 'Cancel 5 and 15: $\\frac{2}{5} \\times \\frac{15}{4} = \\frac{2 \\times 3}{4} = \\frac{3}{2}$.', marks: 1, kind: 'objective' },
-    { id: 'tq3', testId: 'test_bece_math', order: 3, questionMarkdown: 'The mean of 4, 6, 10 and $x$ is 8. Find $x$.', options: ['10', '12', '14', '8'], correctAnswer: '12', solutionMarkdown: '$\\frac{4+6+10+x}{4} = 8 \\Rightarrow 20 + x = 32 \\Rightarrow x = 12$.', marks: 1, kind: 'objective' },
-    { id: 'tq4', testId: 'test_bece_math', order: 4, questionMarkdown: 'Solve $2x + 3 = 11$', options: ['3', '4', '5', '7'], correctAnswer: '4', solutionMarkdown: '$2x = 8 \\Rightarrow x = 4$.', marks: 1, kind: 'objective' },
-    { id: 'tq5', testId: 'test_wasce_core', order: 1, questionMarkdown: 'Express $\\frac{2 - \\sqrt{3}}{2 + \\sqrt{3}}$ in the form $a + b\\sqrt{3}$.', options: undefined, correctAnswer: '$7 - 4\\sqrt{3}$', solutionMarkdown: 'Rationalise the denominator: $\\frac{(2 - \\sqrt{3})^2}{4 - 3} = 4 - 4\\sqrt{3} + 3 = 7 - 4\\sqrt{3}$.', marks: 4, kind: 'theory' },
-    { id: 'tq6', testId: 'test_wasce_core', order: 2, questionMarkdown: 'If $f(x) = 2x^2 - 3x + 1$, find $f(2)$.', options: undefined, correctAnswer: '3', solutionMarkdown: '$f(2) = 2(4) - 6 + 1 = 3$.', marks: 3, kind: 'theory' },
-    { id: 'tq7', testId: 'test_wasce_core', order: 3, questionMarkdown: 'A die is tossed once. Find the probability of scoring a prime number.', options: undefined, correctAnswer: '$\\frac{1}{2}$', solutionMarkdown: 'Prime outcomes {2,3,5} out of 6: $\\frac{3}{6} = \\frac{1}{2}$.', marks: 2, kind: 'theory' },
-    { id: 'tq8', testId: 'test_wasce_core', order: 4, questionMarkdown: 'Simplify $\\log_2 8 + \\log_2 16$.', options: undefined, correctAnswer: '7', solutionMarkdown: '$3 + 4 = 7$.', marks: 2, kind: 'theory' },
-    { id: 'tq9', testId: 'test_classroom_econ', order: 1, questionMarkdown: 'An increase in the price of yam leads to a fall in quantity demanded. This illustrates:', options: ['The law of demand', 'The law of supply', 'Elasticity', 'Consumer surplus'], correctAnswer: 'The law of demand', solutionMarkdown: 'The law of demand states price and quantity demanded move in opposite directions.', marks: 1, kind: 'objective' },
-    { id: 'tq10', testId: 'test_classroom_econ', order: 2, questionMarkdown: 'Equilibrium price occurs where:', options: ['Demand = Supply', 'Demand > Supply', 'Supply > Demand', 'Price is lowest'], correctAnswer: 'Demand = Supply', marks: 1, kind: 'objective' },
-    { id: 'tq11', testId: 'test_classroom_econ', order: 3, questionMarkdown: 'Which factor shifts the demand curve?', options: ['Income', 'Cost of production', 'Technology', 'Taxes'], correctAnswer: 'Income', marks: 1, kind: 'objective' },
-  )
-
-  // --- Competitions ---------------------------------------------------------------
-  db.competitions.push(
-    { id: 'comp_1', title: 'NSMQ-Style Prep: Ashanti Region Schools', mode: 'async', status: 'open', level: 'SHS', startAt: daysAgoIso(2), endAt: daysAheadIso(9), roundDurationMinutes: 90, questionBankTestIds: ['test_wasce_core'], schools: ['sch_achimota', 'sch_prempeh'], createdAt: daysAgoIso(5), creatorId: 'user_auntie' },
-    { id: 'comp_2', title: 'National Junior Science & Maths League', mode: 'live', status: 'scheduled', level: 'JHS', startAt: daysAheadIso(14), endAt: daysAheadIso(14), roundDurationMinutes: 45, questionBankTestIds: ['test_bece_math'], schools: ['sch_dechi'], createdAt: daysAgoIso(3), creatorId: 'user_auntie' },
-  )
-  db.competitionEntries.push({ id: uid('ce'), competitionId: 'comp_1', schoolId: 'sch_achimota', score: 72, answeredQuestions: ['tq5', 'tq6', 'tq7'], submittedAt: daysAgoIso(1), createdAt: daysAgoIso(1) })
-  db.leaderboards.push(
-    { id: uid('lb'), scope: 'school', schoolId: 'sch_achimota', metric: 'overall', score: 1840, period: 'all-time', updatedAt: daysAgoIso(1) },
-    { id: uid('lb'), scope: 'school', schoolId: 'sch_prempeh', metric: 'overall', score: 1710, period: 'all-time', updatedAt: daysAgoIso(1) },
-    { id: uid('lb'), scope: 'school', schoolId: 'sch_dechi', metric: 'overall', score: 640, period: 'all-time', updatedAt: daysAgoIso(1) },
-    { id: uid('lb'), scope: 'individual', userId: 'user_akos', metric: 'overall', score: 4120, period: 'all-time', updatedAt: daysAgoIso(1) },
-    { id: uid('lb'), scope: 'individual', userId: 'user_kwame', metric: 'overall', score: 2980, period: 'all-time', updatedAt: daysAgoIso(1) },
-    { id: uid('lb'), scope: 'individual', userId: 'user_kojo', metric: 'overall', score: 1140, period: 'all-time', updatedAt: daysAgoIso(1) },
-  )
-
-  // --- News & events ---------------------------------------------------------------
-  db.news.push(
-    { id: 'news_1', title: 'WAEC releases 2026 WASSCE registration timeline', bodyMarkdown: 'School candidates register via their schools between **October and December**. Private candidates use the online portal.', category: 'exam_board', isPinned: true, createdAt: daysAgoIso(3), createdByUserId: 'user_auntie' },
-    { id: 'news_2', title: 'GES announces revised academic calendar for SHS', bodyMarkdown: 'Term 1 of the 2026/2027 year begins **September 14, 2026** for all public senior high schools.', category: 'exam_board', isPinned: false, createdAt: daysAgoIso(1), createdByUserId: 'user_auntie' },
-    { id: 'news_3', title: 'NSMQ 2026 qualifiers: dates announced', bodyMarkdown: 'Regional qualifiers begin in November. Schools that qualify will be contacted by the organisers.', category: 'competition', isPinned: false, createdAt: daysAgoIso(4), createdByUserId: 'user_auntie' },
-  )
-  db.events.push(
-    { id: 'ev_1', title: 'WASSCE Mock Revision — Core Maths Live', description: 'Auntie Akos walks through 2019-2024 Core Maths papers live with whiteboard.', startsAt: daysAheadIso(3), endsAt: daysAheadIso(3), kind: 'live_class', createdAt: daysAgoIso(6), reminderSent: false },
-    { id: 'ev_2', title: 'NSMQ-Style Prep: Ashanti Region — closes', description: 'Deadline for schools to submit their team answers.', startsAt: daysAheadIso(9), endsAt: daysAheadIso(9), kind: 'competition', createdAt: daysAgoIso(5), reminderSent: false },
-    { id: 'ev_3', title: 'Scholarship deadline: Masters (MSc) Finance — UCC', description: 'University of Cape Coast scholarship applications close.', startsAt: daysAheadIso(20), endsAt: daysAheadIso(20), kind: 'exam_deadline', createdAt: daysAgoIso(4), reminderSent: false },
-  )
-
-  // --- Marketplace -------------------------------------------------------------------
-  db.marketplace.push(
-    { id: 'item_textbook_1', kind: 'textbook', title: 'Core Mathematics for WASSCE (Full Notes)', description: 'Complete Core Maths notes with 500+ practice questions and solutions.', priceCedis: 0, sellerKind: 'platform', moderationStatus: 'approved', createdAt: daysAgoIso(90) },
-    { id: 'item_textbook_2', kind: 'textbook', title: 'Elective Mathematics — Past Questions with Worked Solutions', description: 'Every WASSCE Elective Maths paper from 2010 with step-by-step solutions.', priceCedis: 25, sellerKind: 'platform', moderationStatus: 'approved', createdAt: daysAgoIso(80) },
-    { id: 'item_textbook_3', kind: 'textbook', title: 'Introduction to Programming (Python) — Textbook', description: 'The full companion textbook to the Intro to Programming course.', priceCedis: 15, sellerKind: 'teacher', sellerId: 'user_kwame', moderationStatus: 'approved', createdAt: daysAgoIso(60) },
-    { id: 'item_merch_1', kind: 'merch', title: 'Achimota School Hoodie', description: 'Official navy blue hoodie with the Achimota crest.', priceCedis: 120, schoolId: 'sch_achimota', sellerKind: 'school', moderationStatus: 'approved', createdAt: daysAgoIso(30) },
-    { id: 'item_merch_2', kind: 'merch', title: 'Achimota School Cap', description: 'Embroidered cap, one size fits all.', priceCedis: 45, schoolId: 'sch_achimota', sellerKind: 'school', moderationStatus: 'approved', createdAt: daysAgoIso(25) },
-  )
-  db.library.push({ id: uid('lib'), userId: 'user_kojo', itemId: 'item_textbook_1', purchasedAt: daysAgoIso(20) })
-
-  // --- Subscriptions / ledger / payouts / creator scores -------------------------
-  db.subscriptions.push(
-    { id: uid('sub'), userId: 'user_kojo', status: 'active', period: 'monthly', priceCedis: 15, startedAt: daysAgoIso(20), nextBillingAt: daysAheadIso(10), providerRef: 'mock_sub_1', createdAt: daysAgoIso(20) },
-    { id: uid('sub'), userId: 'user_akos', status: 'active', period: 'monthly', priceCedis: 15, startedAt: daysAgoIso(60), nextBillingAt: daysAheadIso(20), providerRef: 'mock_sub_2', createdAt: daysAgoIso(60) },
-    { id: uid('sub'), userId: 'user_auntie', status: 'active', period: 'yearly', priceCedis: 150, startedAt: daysAgoIso(200), nextBillingAt: daysAheadIso(160), providerRef: 'mock_sub_0', createdAt: daysAgoIso(200) },
-  )
-  db.ledger.push(
-    { id: uid('le'), type: 'purchase', userId: 'user_kojo', amountCedis: -15, referenceId: 'item_textbook_3', note: 'Intro to Programming (Python) — Textbook', createdAt: daysAgoIso(20) },
-    { id: uid('le'), type: 'subscription', userId: 'user_kojo', amountCedis: -15, referenceId: undefined, note: 'Skuul monthly subscription', createdAt: daysAgoIso(20) },
-    { id: uid('le'), type: 'creator_fund_allocation', userId: 'user_akos', amountCedis: 84.5, referenceId: 'score_0826', note: 'Creator fund allocation (Aug 2026)', createdAt: daysAgoIso(2) },
-    { id: uid('le'), type: 'creator_fund_allocation', userId: 'user_kwame', amountCedis: 40, referenceId: 'score_0826', note: 'Creator fund allocation (Aug 2026)', createdAt: daysAgoIso(2) },
-  )
-  db.creatorScores.push(
-    { id: 'score_0826', userId: 'user_akos', period: '2026-08', views: 4820, watchMinutes: 1820, likes: 640, shares: 210, enrollments: 18, score: 9840, allocatedCedis: 84.5, createdAt: daysAgoIso(2) },
-    { id: 'score_0826b', userId: 'user_kwame', period: '2026-08', views: 2100, watchMinutes: 900, likes: 300, shares: 95, enrollments: 9, score: 4680, allocatedCedis: 40, createdAt: daysAgoIso(2) },
-  )
-  db.payouts.push(
-    { id: 'payout_1', userId: 'user_akos', amountCedis: 120, momoNumber: '0244000001', momoProvider: 'mtn', status: 'pending', createdAt: daysAgoIso(1) },
-  )
-
-  // --- Teacher verifications / guardian consents --------------------------------
-  db.teacherVerifications.push(
-    { id: uid('tv'), userId: 'user_akos', tier: 'school_vouched', statement: 'Teaching Core Maths & Integrated Science to WASSCE candidates', schoolId: 'sch_achimota', status: 'approved', createdAt: daysAgoIso(190), reviewedAt: daysAgoIso(185) },
-  )
-  db.guardianConsents.push(
-    { id: uid('gc'), userId: 'user_ama', guardianName: 'Mama Comfort Owusu', guardianPhone: '0244000003', status: 'granted', consentedAt: daysAgoIso(25), createdAt: daysAgoIso(30) },
-  )
-
-  // --- Reports ----------------------------------------------------------------------
-  db.reports.push(
-    { id: 'report_1', reporterId: 'user_kojo', targetType: 'reel', targetId: 'reel_6', reason: 'Possible misinformation in the equilibrium explanation', status: 'open', createdAt: daysAgoIso(1) },
-  )
-
-  // --- Notifications ----------------------------------------------------------------
-  db.notifications.push(
-    { id: uid('n'), userId: 'user_kojo', kind: 'new_answer', title: 'Your question got an answer', body: 'Auntie Akos answered "Why is √2 irrational?"', read: false, createdAt: daysAgoIso(5) },
-    { id: uid('n'), userId: 'user_kojo', kind: 'new_post', title: 'New post from Auntie Akos', body: 'How I help my students turn a C6 in Maths into an A1', read: false, createdAt: daysAgoIso(9) },
-    { id: uid('n'), userId: 'user_efua', kind: 'guardian_consent', title: 'Guardian consent needed', body: 'Papa Boateng, please confirm consent for Efua', read: false, createdAt: daysAgoIso(15) },
-    { id: uid('n'), userId: 'user_ama', kind: 'event_reminder', title: 'Upcoming event', body: 'WASSCE Mock Revision — Core Maths Live starts in 3 days', read: true, createdAt: daysAgoIso(2) },
-  )
-
-  // --- Transcripts --------------------------------------------------------------------
-  db.transcripts.push(
-    { id: 'transcript_cm1', videoId: 'les_cm1', videoKind: 'lesson', language: 'en', status: 'ready', createdAt: daysAgoIso(140), segments: [
-      { startSec: 0, endSec: 14, text: 'Hello skuuldents, welcome back to Core Maths booster.' },
-      { startSec: 14, endSec: 40, text: 'Today we are factorising quadratic equations like x squared minus five x plus six equals zero.' },
-      { startSec: 40, endSec: 80, text: 'We look for two numbers that multiply to give six and add to give negative five.' },
-      { startSec: 80, endSec: 130, text: 'Those numbers are negative two and negative three. So we write x minus two times x minus three.' },
-      { startSec: 130, endSec: 165, text: 'Setting each bracket to zero gives x equals two or x equals three.' },
-      { startSec: 165, endSec: 180, text: 'Practice this with the questions in the test section. See you next lesson.' },
-    ] },
-    { id: 'transcript_cm2', videoId: 'les_cm2', videoKind: 'lesson', language: 'en', status: 'ready', createdAt: daysAgoIso(140), segments: [
-      { startSec: 0, endSec: 12, text: 'When factorisation is hard, we use the quadratic formula.' },
-      { startSec: 12, endSec: 60, text: 'The formula is x equals negative b plus or minus the square root of b squared minus four a c, all over two a.' },
-      { startSec: 60, endSec: 120, text: 'For x squared plus four x minus twenty one equals zero, a is one, b is four, c is negative twenty one.' },
-    ] },
-  )
-
-  // --- Live sessions (one seeded ended, recorded to a lesson) -------------------------
-  db.liveSessions.push({
-    id: 'live_1', classroomId: 'class_maths', teacherId: 'user_akos', title: 'Algebra Marathon — live revision',
-    isPublic: true, status: 'ended', startedAt: daysAgoIso(1), endedAt: daysAgoIso(1, 3),
-    viewerCount: 42, videoUrl: SAMPLE_VIDEOS.bbb, recordingLessonId: undefined, whiteboardSnapshots: [],
-  })
-
-  // --- Audit log -----------------------------------------------------------------------
-  db.auditLog.push(
-    { id: uid('al'), actorUserId: 'user_auntie', action: 'school.claim.approve', targetType: 'school', targetId: 'sch_achimota', detail: 'Approved Achimota claim (official email domain)', createdAt: daysAgoIso(169) },
-  )
-
-  // --- School join application (one pending, one accepted) ------------------------------
-  db.joinApplications.push(
-    { id: uid('ja'), schoolId: 'sch_achimota', userId: 'user_kojo', status: 'accepted', createdAt: daysAgoIso(35), reviewedAt: daysAgoIso(34) },
-    { id: uid('ja'), schoolId: 'sch_prempeh', userId: 'user_efua', status: 'pending', createdAt: daysAgoIso(2) },
-  )
-
-  // --- Clubs ----------------------------------------------------------------------------
-  db.clubs.push(
-    { id: 'club_debate', name: 'Ghana Debate Network', description: 'For skuuldents who love debating — practice motions, share tips, prep for school debates.', creatorId: 'user_kojo', schoolId: 'sch_ug', affiliationStatus: 'school_approved', createdAt: daysAgoIso(50) },
-    { id: 'club_coding', name: 'Young Coders Ghana', description: 'Learn to code together — Python, web dev, and fun build projects.', creatorId: 'user_kwame', schoolId: 'sch_community', affiliationStatus: 'pending_school_approval', createdAt: daysAgoIso(20) },
-  )
-  db.clubMemberships.push(
-    { id: uid('cm'), clubId: 'club_debate', userId: 'user_kojo', role: 'admin', joinedAt: daysAgoIso(50) },
-    { id: uid('cm'), clubId: 'club_debate', userId: 'user_ama', role: 'member', joinedAt: daysAgoIso(20) },
-    { id: uid('cm'), clubId: 'club_coding', userId: 'user_kwame', role: 'admin', joinedAt: daysAgoIso(20) },
-    { id: uid('cm'), clubId: 'club_coding', userId: 'user_kojo', role: 'member', joinedAt: daysAgoIso(15) },
-  )
-  db.clubPosts.push(
-    { id: uid('cp'), clubId: 'club_debate', userId: 'user_kojo', body: 'Motion for our Friday session: "Social media does more harm than good to students." Come prepared!', createdAt: daysAgoIso(3) },
-    { id: uid('cp'), clubId: 'club_coding', userId: 'user_kwame', body: 'This week we are building a simple calculator in Python. Join the call on Saturday.', createdAt: daysAgoIso(1) },
-  )
 }
 
 // ------------------------------- PROVIDER -------------------------------------
@@ -1244,7 +818,7 @@ export class LocalProvider implements DataProvider {
     if (options.clipToReel) {
       const teacher = this.getUser(s.teacherId)
       const cls = this.db.classrooms.find((c) => c.id === s.classroomId)
-      const reel: Reel = { id: uid('reel'), userId: s.teacherId, title: s.title + ' — clip', description: 'Recorded from a live session', subject: cls?.subject ?? 'General', educationLevel: cls?.educationLevel ?? 'OTHER', videoUrl: s.videoUrl ?? SAMPLE_VIDEOS.bbb, durationSec: 60, sourceKind: 'live_clip', moderationStatus: 'approved', reported: false, createdAt: nowIso() }
+      const reel: Reel = { id: uid('reel'), userId: s.teacherId, title: s.title + ' — clip', description: 'Recorded from a live session', subject: cls?.subject ?? 'General', educationLevel: cls?.educationLevel ?? 'OTHER', videoUrl: s.videoUrl ?? '', durationSec: 60, sourceKind: 'live_clip', moderationStatus: 'approved', reported: false, createdAt: nowIso() }
       this.db.reels.push(reel)
       void teacher
     }
@@ -2116,6 +1690,121 @@ export class LocalProvider implements DataProvider {
 
   async listAuditLog() {
     return ok([...this.db.auditLog].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
+  }
+
+  // ==================== ADMIN CRUD (local stubs) ===========================
+
+  async deleteUser(userId: ID, actorId: ID) {
+    this.db.users = this.db.users.filter((u) => u.id !== userId)
+    this.audit(actorId, 'user.delete', 'user', userId)
+    this.save()
+    return ok({ ok: true })
+  }
+
+  async setUserRole(userId: ID, role: string, actorId: ID) {
+    const user = this.getUser(userId)
+    if (!user) return err('Account not found')
+    user.role = role as any
+    this.audit(actorId, 'user.role.set', 'user', userId, role)
+    this.save()
+    return ok({ ...user })
+  }
+
+  async updateSchool(id: ID, patch: Partial<School>, actorId: ID) {
+    const s = this.db.schools.find((x) => x.id === id)
+    if (!s) return err('School not found')
+    Object.assign(s, patch)
+    this.audit(actorId, 'school.update', 'school', id)
+    this.save()
+    return ok({ ...s })
+  }
+
+  async deleteSchool(id: ID, actorId: ID) {
+    this.db.schools = this.db.schools.filter((s) => s.id !== id)
+    this.audit(actorId, 'school.delete', 'school', id)
+    this.save()
+    return ok({ ok: true })
+  }
+
+  async updateNews(id: ID, patch: Partial<NewsPost>, actorId: ID) {
+    const n = this.db.news.find((x) => x.id === id)
+    if (!n) return err('News not found')
+    Object.assign(n, patch)
+    this.audit(actorId, 'news.update', 'news_post', id)
+    this.save()
+    return ok({ ...n })
+  }
+
+  async deleteNews(id: ID, actorId: ID) {
+    this.db.news = this.db.news.filter((n) => n.id !== id)
+    this.audit(actorId, 'news.delete', 'news_post', id)
+    this.save()
+    return ok({ ok: true })
+  }
+
+  async updateEvent(id: ID, patch: Partial<EventItem>, actorId: ID) {
+    const e = this.db.events.find((x) => x.id === id)
+    if (!e) return err('Event not found')
+    Object.assign(e, patch)
+    this.audit(actorId, 'event.update', 'event', id)
+    this.save()
+    return ok({ ...e })
+  }
+
+  async deleteEvent(id: ID, actorId: ID) {
+    this.db.events = this.db.events.filter((e) => e.id !== id)
+    this.audit(actorId, 'event.delete', 'event', id)
+    this.save()
+    return ok({ ok: true })
+  }
+
+  async updateCompetition(id: ID, patch: Partial<Competition>, actorId: ID) {
+    const c = this.db.competitions.find((x) => x.id === id)
+    if (!c) return err('Competition not found')
+    Object.assign(c, patch)
+    this.audit(actorId, 'competition.update', 'competition', id)
+    this.save()
+    return ok({ ...c })
+  }
+
+  async deleteCompetition(id: ID, actorId: ID) {
+    this.db.competitions = this.db.competitions.filter((c) => c.id !== id)
+    this.audit(actorId, 'competition.delete', 'competition', id)
+    this.save()
+    return ok({ ok: true })
+  }
+
+  async listAllTests() {
+    return ok([...this.db.tests].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
+  }
+
+  async listAllClubs() {
+    return ok([...this.db.clubs].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
+  }
+
+  async deleteClubAdmin(clubId: ID, actorId: ID) {
+    this.db.clubs = this.db.clubs.filter((c) => c.id !== clubId)
+    this.audit(actorId, 'club.delete', 'club', clubId)
+    this.save()
+    return ok({ ok: true })
+  }
+
+  async deleteQuestionAdmin(questionId: ID, actorId: ID) {
+    this.db.qaQuestions = this.db.qaQuestions.filter((q) => q.id !== questionId)
+    this.audit(actorId, 'question.delete', 'qa_question', questionId)
+    this.save()
+    return ok({ ok: true })
+  }
+
+  async deletePostAdmin(postId: ID, actorId: ID) {
+    this.db.posts = this.db.posts.filter((p) => p.id !== postId)
+    this.audit(actorId, 'post.delete', 'long_form_post', postId)
+    this.save()
+    return ok({ ok: true })
+  }
+
+  async moderateContentAdmin(targetType: string, targetId: ID, remove: boolean, actorId: ID) {
+    return this.moderateContent(targetType, targetId, remove, actorId)
   }
 
   // ============================ TRANSCRIPTS ==================================

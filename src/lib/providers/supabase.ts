@@ -1417,6 +1417,132 @@ class SupabaseProvider implements DataProvider {
     return { ok: true, data: ls }
   }
 
+  // ==================== ADMIN CRUD ==========================================
+
+  async deleteUser(userId: ID, actorId: ID) {
+    try {
+      await this.audit(actorId, 'user.delete', 'user', userId)
+      await sb().from('users').delete().eq('id', userId)
+      return { ok: true, data: { ok: true } }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
+  }
+
+  async setUserRole(userId: ID, role: string, actorId: ID) {
+    try {
+      await this.audit(actorId, 'user.role.set', 'user', userId, role)
+      const u = await updateOne<User>('users', userId, { role } as never)
+      return { ok: true, data: u }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
+  }
+
+  async updateSchool(id: ID, patch: Partial<School>, actorId: ID) {
+    try {
+      await this.audit(actorId, 'school.update', 'school', id)
+      const s = await updateOne<School>('schools', id, toSnake(patch as Record<string, unknown>))
+      return { ok: true, data: s }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
+  }
+
+  async deleteSchool(id: ID, actorId: ID) {
+    try {
+      await this.audit(actorId, 'school.delete', 'school', id)
+      await sb().from('schools').delete().eq('id', id)
+      return { ok: true, data: { ok: true } }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
+  }
+
+  async updateNews(id: ID, patch: Partial<NewsPost>, actorId: ID) {
+    try {
+      await this.audit(actorId, 'news.update', 'news_post', id)
+      const n = await updateOne('news_posts', id, toSnake(patch as Record<string, unknown>))
+      return { ok: true, data: n as never }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
+  }
+
+  async deleteNews(id: ID, actorId: ID) {
+    try {
+      await this.audit(actorId, 'news.delete', 'news_post', id)
+      await sb().from('news_posts').delete().eq('id', id)
+      return { ok: true, data: { ok: true } }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
+  }
+
+  async updateEvent(id: ID, patch: Partial<EventItem>, actorId: ID) {
+    try {
+      await this.audit(actorId, 'event.update', 'event', id)
+      const e = await updateOne('events', id, toSnake(patch as Record<string, unknown>))
+      return { ok: true, data: e as never }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
+  }
+
+  async deleteEvent(id: ID, actorId: ID) {
+    try {
+      await this.audit(actorId, 'event.delete', 'event', id)
+      await sb().from('events').delete().eq('id', id)
+      return { ok: true, data: { ok: true } }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
+  }
+
+  async updateCompetition(id: ID, patch: Partial<Competition>, actorId: ID) {
+    try {
+      await this.audit(actorId, 'competition.update', 'competition', id)
+      const c = await updateOne('competitions', id, toSnake(patch as Record<string, unknown>))
+      return { ok: true, data: c as never }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
+  }
+
+  async deleteCompetition(id: ID, actorId: ID) {
+    try {
+      await this.audit(actorId, 'competition.delete', 'competition', id)
+      await sb().from('competitions').delete().eq('id', id)
+      return { ok: true, data: { ok: true } }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
+  }
+
+  async listAllTests() {
+    const ts = await all('tests', {}, { col: 'created_at', ascending: false })
+    return { ok: true, data: ts as never }
+  }
+
+  async listAllClubs() {
+    const cs = await all<Club>('clubs', {}, { col: 'created_at', ascending: false })
+    return { ok: true, data: cs }
+  }
+
+  async deleteClubAdmin(clubId: ID, actorId: ID) {
+    try {
+      await this.audit(actorId, 'club.delete', 'club', clubId)
+      await sb().from('clubs').delete().eq('id', clubId)
+      return { ok: true, data: { ok: true } }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
+  }
+
+  async deleteQuestionAdmin(questionId: ID, actorId: ID) {
+    try {
+      await this.audit(actorId, 'question.delete', 'qa_question', questionId)
+      await sb().from('qa_questions').delete().eq('id', questionId)
+      return { ok: true, data: { ok: true } }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
+  }
+
+  async deletePostAdmin(postId: ID, actorId: ID) {
+    try {
+      await this.audit(actorId, 'post.delete', 'long_form_post', postId)
+      await sb().from('long_form_posts').delete().eq('id', postId)
+      return { ok: true, data: { ok: true } }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
+  }
+
+  async moderateContentAdmin(targetType: string, targetId: ID, remove: boolean, actorId: ID) {
+    await this.audit(actorId, 'content.moderate', targetType, targetId, remove ? 'removed' : 'restored')
+    const table: Record<string, TableName> = { reel: 'reels', post: 'long_form_posts', marketplace: 'marketplace_items', qa_question: 'qa_questions' }
+    const t = table[targetType]
+    if (t) {
+      await updateOne(t, targetId, remove ? { moderation_status: 'removed' } : { moderation_status: 'approved' })
+    }
+    return { ok: true, data: { ok: true } }
+  }
+
   // ============================ TRANSCRIPTS ==================================
 
   async listTranscripts(videoId?: ID) {

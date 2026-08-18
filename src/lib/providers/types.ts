@@ -360,11 +360,28 @@ export interface DataProvider {
   listAllUsers(): Promise<ApiResult<User[]>>
   suspendUser(userId: ID, suspend: boolean, actorId: ID): Promise<ApiResult<User>>
   setUserVerification(userId: ID, patch: Partial<User>, actorId: ID): Promise<ApiResult<User>>
+  deleteUser(userId: ID, actorId: ID): Promise<ApiResult<{ ok: boolean }>>
+  setUserRole(userId: ID, role: string, actorId: ID): Promise<ApiResult<User>>
   listReports(status?: string): Promise<ApiResult<ReportItem[]>>
   reviewReport(reportId: ID, action: 'resolve' | 'dismiss' | 'remove_content', actorId: ID): Promise<ApiResult<ReportItem>>
   moderateContent(targetType: string, targetId: ID, remove: boolean, actorId: ID): Promise<ApiResult<{ ok: boolean }>>
   reviewTest(testId: ID, approve: boolean, actorId: ID): Promise<ApiResult<Test>>
   listAuditLog(): Promise<ApiResult<AdminAuditLog[]>>
+  // Admin CRUD
+  updateSchool(id: ID, patch: Partial<School>, actorId: ID): Promise<ApiResult<School>>
+  deleteSchool(id: ID, actorId: ID): Promise<ApiResult<{ ok: boolean }>>
+  updateNews(id: ID, patch: Partial<NewsPost>, actorId: ID): Promise<ApiResult<NewsPost>>
+  deleteNews(id: ID, actorId: ID): Promise<ApiResult<{ ok: boolean }>>
+  updateEvent(id: ID, patch: Partial<EventItem>, actorId: ID): Promise<ApiResult<EventItem>>
+  deleteEvent(id: ID, actorId: ID): Promise<ApiResult<{ ok: boolean }>>
+  updateCompetition(id: ID, patch: Partial<Competition>, actorId: ID): Promise<ApiResult<Competition>>
+  deleteCompetition(id: ID, actorId: ID): Promise<ApiResult<{ ok: boolean }>>
+  listAllTests(): Promise<ApiResult<Test[]>>
+  listAllClubs(): Promise<ApiResult<Club[]>>
+  deleteClubAdmin(clubId: ID, actorId: ID): Promise<ApiResult<{ ok: boolean }>>
+  deleteQuestionAdmin(questionId: ID, actorId: ID): Promise<ApiResult<{ ok: boolean }>>
+  deletePostAdmin(postId: ID, actorId: ID): Promise<ApiResult<{ ok: boolean }>>
+  moderateContentAdmin(targetType: string, targetId: ID, remove: boolean, actorId: ID): Promise<ApiResult<{ ok: boolean }>>
 
   // ---- Transcripts (speech-to-text) ----
   listTranscripts(videoId?: ID): Promise<ApiResult<Transcript[]>>

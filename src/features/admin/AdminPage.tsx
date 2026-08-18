@@ -6,7 +6,7 @@ import { useAppStore, isAdminAuthed } from '../../context/store'
 import { Avatar, Button, Card, Icon, Input, SegmentedControl, toast, Spinner, EmptyState, type IconName } from '../../components/ui'
 import { api } from '../../lib/useData'
 import type { AdminTab } from './types'
-import { Dashboard, Users, Schools, Moderation, Payments, Content, Competitions, NewsAdmin, Analytics, Audit, Settings } from './tabs'
+import { Dashboard, Users, Schools, Moderation, Payments, Content, Competitions, NewsAdmin, Events, Tests, Clubs, Analytics, Audit, Settings } from './tabs'
 
 export function AdminGate() {
   if (!isAdminAuthed()) return <Navigate to="/admin/login" replace />
@@ -61,6 +61,9 @@ const TABS: { id: AdminTab; label: string; icon: IconName }[] = [
   { id: 'content', label: 'Content', icon: 'book' },
   { id: 'competitions', label: 'Competitions', icon: 'trophy' },
   { id: 'news', label: 'News', icon: 'news' },
+  { id: 'events', label: 'Events', icon: 'news' },
+  { id: 'tests', label: 'Tests', icon: 'book' },
+  { id: 'clubs', label: 'Clubs', icon: 'users' },
   { id: 'analytics', label: 'Analytics', icon: 'spark' },
   { id: 'audit', label: 'Audit', icon: 'shield' },
   { id: 'settings', label: 'Settings', icon: 'settings' },
@@ -72,13 +75,13 @@ export function AdminPanelPage({ tab }: { tab: AdminTab }) {
   const setAdmin = useAppStore((s) => s.setAdmin)
   const { data: analytics, loading: analyticsLoading } = useApiData(() => api.getAnalytics(), [])
   const { data: users, refresh: refUsers } = useApiData(() => api.listAllUsers(), [])
-  const { data: schools } = useApiData(() => api.listSchools(), [])
+  const { data: schools, refresh: refSchools } = useApiData(() => api.listSchools(), [])
   const { data: reports, refresh: refReports } = useApiData(() => api.listReports(), [])
   const { data: audits, refresh: refAudits } = useApiData(() => api.listAuditLog(), [])
   const { data: pool } = useApiData(() => api.getPayoutPoolHealth(), [])
   const { data: weights, refresh: refWeights } = useApiData(() => api.getCreatorScoreWeights(), [])
   const { data: news, refresh: refNews } = useApiData(() => api.listNews(), [])
-  const { data: comps } = useApiData(() => api.listCompetitions(), [])
+  const { data: comps, refresh: refComps } = useApiData(() => api.listCompetitions(), [])
 
   async function logout() {
     await api.adminLogout()
@@ -110,12 +113,15 @@ export function AdminPanelPage({ tab }: { tab: AdminTab }) {
       <main key={tab} className="admin-body" style={{ flex: 1, padding: 'var(--sp-md)', maxWidth: 1100, margin: '0 auto', width: '100%' }}>
         {tab === 'dashboard' && <Dashboard analytics={analytics} pool={pool} counts={{ users: users?.length ?? 0, schools: schools?.length ?? 0, reports: reports?.filter((r) => r.status === 'open').length ?? 0, audits: audits?.length ?? 0 }} />}
         {tab === 'users' && <Users users={users ?? []} refresh={refUsers} />}
-        {tab === 'schools' && <Schools schools={schools ?? []} />}
+        {tab === 'schools' && <Schools schools={schools ?? []} refresh={refSchools} />}
         {tab === 'moderation' && <Moderation reports={reports ?? []} refresh={refReports} />}
         {tab === 'payments' && <Payments pool={pool} users={users ?? []} />}
         {tab === 'content' && <Content />}
-        {tab === 'competitions' && <Competitions comps={comps ?? []} />}
+        {tab === 'competitions' && <Competitions comps={comps ?? []} refresh={refComps} />}
         {tab === 'news' && <NewsAdmin news={news ?? []} refresh={refNews} />}
+        {tab === 'events' && <Events refresh={() => {}} />}
+        {tab === 'tests' && <Tests refresh={() => {}} />}
+        {tab === 'clubs' && <Clubs refresh={() => {}} />}
         {tab === 'analytics' && <Analytics analytics={analytics} loading={analyticsLoading} />}
         {tab === 'audit' && <Audit audits={audits ?? []} refresh={refAudits} />}
         {tab === 'settings' && <Settings weights={weights} refresh={refWeights} />}
