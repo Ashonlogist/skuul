@@ -46,7 +46,7 @@ function Stat({ label, value, icon }: { label: string; value: string; icon: Icon
 // ========================= USERS ============================================
 
 const ROLES = ['skuuldent', 'teacher', 'platform_admin']
-const TIERS = ['none', 'self_attested', 'school_vouched']
+const TIERS = ['none', 'self_attested', 'verified']
 
 export function Users({ users, refresh }: { users: User[]; refresh: () => void }) {
   const [q, setQ] = useState('')

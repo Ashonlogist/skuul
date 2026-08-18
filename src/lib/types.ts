@@ -11,7 +11,7 @@ export type Role = 'skuuldent' | 'teacher' | 'school_admin' | 'platform_admin'
 
 export type EducationLevel = 'JHS' | 'SHS' | 'UNIVERSITY' | 'OTHER'
 
-export type TeacherVerificationTier = 'none' | 'self_attested' | 'school_vouched' | 'university_id' | 'manual'
+export type TeacherVerificationTier = 'none' | 'self_attested' | 'verified'
 
 export type GuardianConsentStatus = 'not_required' | 'pending' | 'granted' | 'denied'
 
