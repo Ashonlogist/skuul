@@ -454,9 +454,11 @@ class SupabaseProvider implements DataProvider {
   }
 
   async reviewSchoolClaim(claimId: ID, approve: boolean, reviewerId: ID) {
-    await this.audit(reviewerId, 'school.claim.review', 'school_claim', claimId, approve ? 'approved' : 'rejected')
-    const c = await updateOne('school_claims', claimId, { status: approve ? 'approved' : 'rejected', reviewed_at: new Date().toISOString() })
-    return { ok: true, data: c as never }
+    try {
+      await this.audit(reviewerId, 'school.claim.review', 'school_claim', claimId, approve ? 'approved' : 'rejected')
+      const c = await updateOne('school_claims', claimId, { status: approve ? 'approved' : 'rejected', reviewed_at: new Date().toISOString() })
+      return { ok: true, data: c as never }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
   }
 
   async applyToJoinSchool(userId: ID, schoolId: ID) {
@@ -473,12 +475,14 @@ class SupabaseProvider implements DataProvider {
   }
 
   async reviewJoinApplication(applicationId: ID, accept: boolean, reviewerId: ID) {
-    await this.audit(reviewerId, 'school.join.review', 'school_join_application', applicationId)
-    const app = await updateOne<any>('school_join_applications', applicationId, { status: accept ? 'accepted' : 'rejected', reviewed_at: new Date().toISOString() })
-    if (accept) {
-      await updateOne('users', app.user_id, { school_id: app.school_id })
-    }
-    return { ok: true, data: app as never }
+    try {
+      await this.audit(reviewerId, 'school.join.review', 'school_join_application', applicationId)
+      const app = await updateOne<any>('school_join_applications', applicationId, { status: accept ? 'accepted' : 'rejected', reviewed_at: new Date().toISOString() })
+      if (accept) {
+        await updateOne('users', app.user_id, { school_id: app.school_id })
+      }
+      return { ok: true, data: app as never }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
   }
 
   async listMySchoolApplications(userId: ID) {
@@ -493,10 +497,12 @@ class SupabaseProvider implements DataProvider {
   }
 
   async promoteSchoolTier(schoolId: ID, tier: 'none' | 'community' | 'official', actorId: ID) {
-    await this.audit(actorId, 'school.tier.set', 'school', schoolId, tier)
-    const safeTier = tier === 'official' ? 'official' : 'unverified'
-    const s = await updateOne<School>('schools', schoolId, { verification_tier: safeTier, official_badge: tier === 'official' })
-    return { ok: true, data: s }
+    try {
+      await this.audit(actorId, 'school.tier.set', 'school', schoolId, tier)
+      const safeTier = tier === 'official' ? 'official' : 'unverified'
+      const s = await updateOne<School>('schools', schoolId, { verification_tier: safeTier, official_badge: tier === 'official' })
+      return { ok: true, data: s }
+    } catch (e: any) { return { ok: false, error: e.message ?? String(e) } }
   }
 
   // ==================== ACADEMIC CALENDAR ==================================
