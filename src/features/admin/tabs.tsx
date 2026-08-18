@@ -37,12 +37,13 @@ function Stat({ label, value, icon }: { label: string; value: string; icon: Icon
 export function Users({ users, refresh }: { users: User[]; refresh: () => void }) {
   const [q, setQ] = useState('')
   const [suspended, setSuspended] = useState<Set<string>>(new Set())
+  const adminId = useAppStore((s) => s.adminSession)?.adminUserId ?? ''
   const filtered = users.filter((u) => (u.displayName + u.email).toLowerCase().includes(q.toLowerCase()))
 
   const isSuspended = (u: User) => suspended.has(u.id)
 
   async function toggleSuspend(u: User) {
-    const res = await api.suspendUser(u.id, !isSuspended(u), useAppStoreGetAdmin())
+    const res = await api.suspendUser(u.id, !isSuspended(u), adminId)
     if (res.ok) {
       setSuspended((s) => {
         const next = new Set(s)
@@ -55,7 +56,7 @@ export function Users({ users, refresh }: { users: User[]; refresh: () => void }
     else toast(res.error ?? 'Failed', 'error')
   }
   async function setTier(u: User, tier: string) {
-    const res = await api.setUserVerification(u.id, { teacherVerificationTier: tier as User['teacherVerificationTier'] }, useAppStoreGetAdmin())
+    const res = await api.setUserVerification(u.id, { teacherVerificationTier: tier as User['teacherVerificationTier'] }, adminId)
     if (res.ok) { toast('Verification updated', 'success'); refresh() }
     else toast(res.error ?? 'Failed', 'error')
   }
@@ -86,28 +87,27 @@ export function Users({ users, refresh }: { users: User[]; refresh: () => void }
   )
 }
 
-function useAppStoreGetAdmin() {
-  return useAppStore((s) => s.adminSession)?.adminUserId ?? ''
-}
+function getAdminId(s: any) { return s?.adminUserId ?? '' }
 
 export function Schools({ schools }: { schools: School[] }) {
   const { data: joinApps, refresh: refreshApps } = useApiData(() => api.listJoinApplications(), [])
   const { data: claims, refresh: refreshClaims } = useApiData(() => api.listSchoolClaims(), [])
+  const adminId = useAppStore((s) => s.adminSession)?.adminUserId ?? ''
 
   async function promote(s: School, tier: string) {
-    const res = await api.promoteSchoolTier(s.id, tier as School['verificationTier'], useAppStoreGetAdmin())
+    const res = await api.promoteSchoolTier(s.id, tier as School['verificationTier'], adminId)
     if (res.ok) toast('School tier updated', 'success')
     else toast(res.error ?? 'Failed', 'error')
   }
 
   async function reviewApp(appId: string, accept: boolean) {
-    const res = await api.reviewJoinApplication(appId, accept, useAppStoreGetAdmin())
+    const res = await api.reviewJoinApplication(appId, accept, adminId)
     if (res.ok) { toast(accept ? 'Application accepted' : 'Application rejected', 'success'); refreshApps() }
     else toast(res.error ?? 'Failed', 'error')
   }
 
   async function reviewClaim(claimId: string, accept: boolean) {
-    const res = await api.reviewSchoolClaim(claimId, accept, useAppStoreGetAdmin())
+    const res = await api.reviewSchoolClaim(claimId, accept, adminId)
     if (res.ok) { toast(accept ? 'Claim approved' : 'Claim rejected', 'success'); refreshClaims() }
     else toast(res.error ?? 'Failed', 'error')
   }
@@ -180,8 +180,9 @@ export function Schools({ schools }: { schools: School[] }) {
 }
 
 export function Moderation({ reports, refresh }: { reports: ReportItem[]; refresh: () => void }) {
+  const adminId = useAppStore((s) => s.adminSession)?.adminUserId ?? ''
   async function act(id: string, action: 'resolve' | 'dismiss' | 'remove_content') {
-    const res = await api.reviewReport(id, action, useAppStoreGetAdmin())
+    const res = await api.reviewReport(id, action, adminId)
     if (res.ok) { toast(`Report ${action}`, 'success'); refresh() }
     else toast(res.error ?? 'Failed', 'error')
   }
@@ -206,8 +207,9 @@ export function Moderation({ reports, refresh }: { reports: ReportItem[]; refres
 
 export function Payments({ pool, users }: { pool?: PayoutPoolHealth; users: User[] }) {
   const { data: payouts, refresh } = useApiData(() => api.listPayoutRequests(), [])
+  const adminId = useAppStore((s) => s.adminSession)?.adminUserId ?? ''
   async function approve(id: string, approve: boolean) {
-    const res = await api.reviewPayoutRequest(id, approve, useAppStoreGetAdmin())
+    const res = await api.reviewPayoutRequest(id, approve, adminId)
     if (res.ok) { toast(approve ? 'Payout approved' : 'Payout rejected', 'success'); refresh() }
     else toast(res.error ?? 'Failed', 'error')
   }
@@ -247,6 +249,7 @@ export function Content() {
   const { data: qas } = useApiData(() => api.listQuestions({}), [])
   const { data: posts } = useApiData(() => api.listPosts({}), [])
   const { data: marketplace, refresh: refreshMarketplace } = useApiData(() => api.listMarketplace({ includeAll: true }), [])
+  const adminId = useAppStore((s) => s.adminSession)?.adminUserId ?? ''
 
   const [reelFilter, setReelFilter] = useState<'all' | 'pending' | 'approved' | 'removed'>('all')
   const filteredReels = (reels ?? []).filter((r) => reelFilter === 'all' || r.moderationStatus === reelFilter)
@@ -254,7 +257,7 @@ export function Content() {
   const pendingMarketplace = (marketplace ?? []).filter((m) => m.moderationStatus === 'pending')
 
   async function moderate(targetType: string, targetId: string, remove: boolean) {
-    const res = await api.moderateContent(targetType, targetId, remove, useAppStoreGetAdmin())
+    const res = await api.moderateContent(targetType, targetId, remove, adminId)
     if (res.ok) {
       toast(remove ? 'Content removed' : 'Content restored', 'success')
       if (targetType === 'reel') refreshReels()
@@ -358,11 +361,12 @@ export function NewsAdmin({ news, refresh }: { news: NewsPost[]; refresh: () => 
   const [body, setBody] = useState('')
   const [category, setCategory] = useState<NewsPost['category']>('general')
   const [busy, setBusy] = useState(false)
+  const adminId = useAppStore((s) => s.adminSession)?.adminUserId ?? ''
 
   async function create(e: React.FormEvent) {
     e.preventDefault()
     setBusy(true)
-    const res = await api.createNews(useAppStoreGetAdmin(), { title, bodyMarkdown: body, category, isPinned: false })
+    const res = await api.createNews(adminId, { title, bodyMarkdown: body, category, isPinned: false })
     setBusy(false)
     if (!res.ok || !res.data) return toast(res.error ?? 'Failed', 'error')
     toast('News published', 'success')
@@ -454,12 +458,13 @@ export function Audit({ audits, refresh }: { audits: AdminAuditLog[]; refresh: (
 export function Settings({ weights, refresh }: { weights?: CreatorScoreWeights; refresh: () => void }) {
   const [local, setLocal] = useState<CreatorScoreWeights | undefined>(weights)
   const [busy, setBusy] = useState(false)
+  const adminId = useAppStore((s) => s.adminSession)?.adminUserId ?? ''
   useEffect(() => { if (weights) setLocal(weights) }, [weights])
 
   async function save() {
     if (!local) return
     setBusy(true)
-    const res = await api.setCreatorScoreWeights(local, useAppStoreGetAdmin())
+    const res = await api.setCreatorScoreWeights(local, adminId)
     setBusy(false)
     if (res.ok) { toast('Weights saved', 'success'); refresh() }
     else toast(res.error ?? 'Failed', 'error')
