@@ -107,7 +107,7 @@ export function AdminPanelPage({ tab }: { tab: AdminTab }) {
         ))}
       </nav>
 
-      <main className="admin-body" style={{ flex: 1, padding: 'var(--sp-md)', maxWidth: 1100, margin: '0 auto', width: '100%' }}>
+      <main key={tab} className="admin-body" style={{ flex: 1, padding: 'var(--sp-md)', maxWidth: 1100, margin: '0 auto', width: '100%' }}>
         {tab === 'dashboard' && <Dashboard analytics={analytics} pool={pool} counts={{ users: users?.length ?? 0, schools: schools?.length ?? 0, reports: reports?.filter((r) => r.status === 'open').length ?? 0, audits: audits?.length ?? 0 }} />}
         {tab === 'users' && <Users users={users ?? []} refresh={refUsers} />}
         {tab === 'schools' && <Schools schools={schools ?? []} />}
