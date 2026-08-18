@@ -184,8 +184,9 @@ async function insertOne<T>(table: TableName, obj: Record<string, unknown>): Pro
 
 async function updateOne<T>(table: TableName, id: ID, patch: Record<string, unknown>): Promise<T> {
   const snake = toSnake(patch)
-  const { data, error } = await sb().from(table).update(snake).eq('id', id).select(FIELDS[table] ?? '*').single()
+  const { data, error } = await sb().from(table).update(snake).eq('id', id).select(FIELDS[table] ?? '*').maybeSingle()
   if (error) throw new Error(errMsg(error))
+  if (!data) throw new Error('Record not found')
   return toCamel(data) as T
 }
 
