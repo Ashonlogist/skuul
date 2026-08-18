@@ -22,7 +22,7 @@ export function ClubsPage() {
     e.preventDefault()
     if (!user) return
     setBusy(true)
-    const res = await api.createClub(user.id, { name, description, schoolId: user.schoolId })
+    const res = await api.createClub(user.id, { name, description, schoolId: null })
     setBusy(false)
     if (!res.ok || !res.data) return toast(res.error ?? 'Failed', 'error')
     toast('Club created', 'success')

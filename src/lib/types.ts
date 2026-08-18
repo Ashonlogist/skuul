@@ -116,7 +116,7 @@ export interface Club {
   name: string
   description: string
   creatorId: ID
-  schoolId?: ID
+  schoolId?: ID | null
   affiliationStatus: 'independent' | 'pending_school_approval' | 'school_approved'
   createdAt: string
 }

@@ -874,7 +874,7 @@ class SupabaseProvider implements DataProvider {
   async answerQuestion(userId: ID, questionId: ID, bodyMarkdown: string) {
     const profile = (await this.getProfile(userId)).data
     const isTeacher = (profile?.teacherVerificationTier ?? 'none') !== 'none'
-    const a = await insertOne<QaAnswer>('qa_answers', { question_id: questionId, user_id: userId, body_markdown: bodyMarkdown, is_teacher_answer: isTeacher, verified: false, upvotes: [], created_at: new Date().toISOString() })
+    const a = await insertOne<QaAnswer>('qa_answers', { question_id: questionId, user_id: userId, body_markdown: bodyMarkdown, is_teacher_answer: isTeacher, verified: false, created_at: new Date().toISOString() })
     await updateOne('qa_questions', questionId, { status: 'answered' })
     return { ok: true, data: a }
   }
@@ -882,9 +882,8 @@ class SupabaseProvider implements DataProvider {
   async upvoteAnswer(userId: ID, answerId: ID) {
     const a = await byPk<QaAnswer>('qa_answers', answerId)
     if (!a) return { ok: false, error: 'Not found' }
-    const up = (a as any).upvotes ?? []
-    if (!up.includes(userId)) up.push(userId)
-    const updated = await updateOne<QaAnswer>('qa_answers', answerId, { upvotes: up })
+    const up = (a as any).upvotes ?? 0
+    const updated = await updateOne<QaAnswer>('qa_answers', answerId, { upvotes: up + 1 })
     return { ok: true, data: updated }
   }
 

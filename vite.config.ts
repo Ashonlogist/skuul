@@ -54,9 +54,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          react: ['react', 'react-dom'],
+          vendor: ['react', 'react-dom', 'react-router-dom', 'react-i18next'],
           katex: ['katex'],
-          i18n: ['i18next', 'react-i18next']
         }
       }
     }
