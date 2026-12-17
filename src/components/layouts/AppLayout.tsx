@@ -1,240 +1,73 @@
-import { useState } from 'react'
-import { Link, NavLink, useLocation, useNavigate, Outlet } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
-import { Icon, type IconName, Avatar } from '../ui'
-import { ThemeToggle } from '../ui/ThemeToggle'
-import { Dwennimmen } from '../brand/Adinkra'
-import { useAppStore, api } from '../../context/store'
+import { Link, useLocation } from 'react-router-dom'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Home, Play, BookOpen, GraduationCap, Users, Gamepad2, Sparkles } from 'lucide-react'
+import { ThemeToggle } from '../ui/theme-toggle'
+import { SearchExpand } from '../ui/search-expand'
 
-interface NavItem {
-  to: string
-  icon: IconName
-  labelKey: string
-  end?: boolean
-  section?: string
-}
-
-const NAV_ITEMS: NavItem[] = [
-  { to: '/', icon: 'home', labelKey: 'nav.home', end: true, section: 'main' },
-  { to: '/reels', icon: 'reels', labelKey: 'nav.reels', section: 'main' },
-  { to: '/courses', icon: 'courses', labelKey: 'nav.courses', section: 'main' },
-  { to: '/marketplace', icon: 'marketplace', labelKey: 'nav.marketplace', section: 'main' },
-  { to: '/tests', icon: 'tests', labelKey: 'nav.tests', section: 'learn' },
-  { to: '/homework', icon: 'homework', labelKey: 'nav.homework', section: 'learn' },
-  { to: '/classrooms', icon: 'classrooms', labelKey: 'nav.classrooms', section: 'learn' },
-  { to: '/posts', icon: 'posts', labelKey: 'nav.posts', section: 'social' },
-  { to: '/clubs', icon: 'clubs', labelKey: 'nav.clubs', section: 'social' },
-  { to: '/competitions', icon: 'competitions', labelKey: 'nav.competitions', section: 'social' },
-  { to: '/leaderboards', icon: 'leaderboards', labelKey: 'nav.leaderboards', section: 'social' },
-  { to: '/research', icon: 'research', labelKey: 'nav.research', section: 'explore' },
-  { to: '/news', icon: 'news', labelKey: 'nav.news', section: 'explore' },
-  { to: '/events', icon: 'events', labelKey: 'nav.events', section: 'explore' },
-  { to: '/schools', icon: 'schools', labelKey: 'nav.schools', section: 'explore' },
-  { to: '/payments', icon: 'payments', labelKey: 'nav.payments', section: 'account' },
-  { to: '/profile', icon: 'profile', labelKey: 'nav.profile', section: 'account' },
-  { to: '/guardian', icon: 'guardian', labelKey: 'nav.guardian', section: 'account' },
+const NAV = [
+  { path: '/', label: 'Home', icon: Home },
+  { path: '/courses', label: 'Courses', icon: BookOpen },
+  { path: '/classrooms', label: 'Classrooms', icon: Play },
+  { path: '/reels', label: 'Reels', icon: Gamepad2 },
+  { path: '/schools', label: 'Schools', icon: GraduationCap },
+  { path: '/clubs', label: 'Clubs', icon: Users },
 ]
 
-const MOBILE_NAV_ITEMS: NavItem[] = [
-  { to: '/', icon: 'home', labelKey: 'nav.home', end: true },
-  { to: '/reels', icon: 'reels', labelKey: 'nav.reels' },
-  { to: '/courses', icon: 'courses', labelKey: 'nav.courses' },
-  { to: '/marketplace', icon: 'marketplace', labelKey: 'nav.marketplace' },
-  { to: '/profile', icon: 'profile', labelKey: 'nav.profile' },
-]
-
-const SECTIONS: { key: string; labelKey: string }[] = [
-  { key: 'main', labelKey: 'sidebar.main' },
-  { key: 'learn', labelKey: 'sidebar.learn' },
-  { key: 'social', labelKey: 'sidebar.social' },
-  { key: 'explore', labelKey: 'sidebar.explore' },
-  { key: 'account', labelKey: 'sidebar.account' },
-]
-
-export function Brand({ compact = false }: { compact?: boolean }) {
-  return (
-    <span className="brand">
-      <span className="brand-logo">
-        <Dwennimmen size={22} />
-      </span>
-      {!compact && (
-        <span className="brand-name">
-          Skuul
-          <small>students teach · students learn</small>
-        </span>
-      )}
-    </span>
-  )
-}
-
-function Sidebar() {
-  const user = useAppStore((s) => s.user)
-  const setUser = useAppStore((s) => s.setUser)
-  const { t } = useTranslation()
-  const navigate = useNavigate()
+export function AppLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation()
 
-  const handleLogout = async () => {
-    try { await api.logout() } catch { /* ok */ }
-    setUser(null as any)
-    navigate('/auth')
-  }
-
-  const grouped = SECTIONS.map((sec) => ({
-    ...sec,
-    items: NAV_ITEMS.filter((n) => n.section === sec.key),
-  }))
-
   return (
-    <aside className="sidebar">
-      <div className="sidebar-header">
-        <Link to="/" className="sidebar-brand">
-          <span className="brand-logo"><Dwennimmen size={20} /></span>
-          <span className="brand-name">
-            Skuul
-            <small>students teach · students learn</small>
-          </span>
-        </Link>
-      </div>
-
-      <nav className="sidebar-nav">
-        {grouped.map((sec) => (
-          <div key={sec.key}>
-            <div className="sidebar-section">{t(sec.labelKey)}</div>
-            {sec.items.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
-              >
-                <Icon name={item.icon} size={20} />
-                <span>{t(item.labelKey)}</span>
-              </NavLink>
-            ))}
+    <div className="min-h-screen flex flex-col relative overflow-x-hidden">
+      {/* Top nav */}
+      <header className="fixed top-0 left-0 right-0 z-50 bg-skuul-surface/80 backdrop-blur border-b border-white/10">
+        <div className="container flex items-center justify-between h-16 px-4">
+          <div className="flex items-center gap-8">
+            <Link to="/" className="flex items-center gap-2 font-bold text-xl tracking-tight">
+              <div className="w-7 h-7 rounded-lg bg-skuul-primary flex items-center justify-center shadow-glow">
+                <Sparkles className="w-4 h-4 text-white" />
+              </div>
+              <span className="font-display">Skuul</span>
+            </Link>
+            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-white/70">
+              {NAV.map((item) => (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-full transition-colors ${
+                    location.pathname === item.path ? 'bg-white/10 text-white' : 'hover:bg-white/5 hover:text-white'
+                  }`}
+                >
+                  <item.icon className="w-4 h-4" />
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
           </div>
-        ))}
-      </nav>
 
-      <div className="sidebar-footer">
-        <NavLink to="/notifications" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`} style={{ marginBottom: 4 }}>
-          <Icon name="notifications" size={20} />
-          <span>{t('nav.notifications')}</span>
-        </NavLink>
-        <div className="sidebar-user" onClick={handleLogout} role="button" tabIndex={0}>
-          <Avatar name={user?.displayName ?? '?'} url={user?.avatarUrl} size={32} />
-          <div className="sidebar-user-info">
-            <div className="sidebar-user-name">{user?.displayName}</div>
-            <div className="sidebar-user-role">{user?.teacherVerificationTier !== 'none' ? 'Teacher' : 'Skuuldent'}</div>
-          </div>
-          <Icon name="logout" size={18} />
-        </div>
-      </div>
-    </aside>
-  )
-}
-
-export function AppLayout() {
-  const user = useAppStore((s) => s.user)
-  const setUser = useAppStore((s) => s.setUser)
-  const { t } = useTranslation()
-  const location = useLocation()
-  const navigate = useNavigate()
-  const guardianGate = user?.requiresGuardian && user.guardianConsentStatus !== 'granted'
-
-  const handleLogout = async () => {
-    try { await api.logout() } catch { /* ok */ }
-    setUser(null as any)
-    navigate('/auth')
-  }
-
-  const topTitle: Record<string, string> = {
-    '/home': 'nav.home',
-    '/courses': 'nav.courses',
-    '/homework': 'nav.homework',
-    '/classrooms': 'nav.classrooms',
-    '/reels': 'nav.reels',
-    '/posts': 'nav.posts',
-    '/research': 'nav.research',
-    '/tests': 'nav.tests',
-    '/marketplace': 'nav.marketplace',
-    '/schools': 'nav.schools',
-    '/clubs': 'nav.clubs',
-    '/competitions': 'nav.competitions',
-    '/leaderboards': 'nav.leaderboards',
-    '/news': 'nav.news',
-    '/events': 'nav.events',
-    '/profile': 'nav.profile',
-    '/guardian': 'nav.guardian',
-    '/payments': 'payments.balance',
-    '/notifications': 'nav.notifications',
-  }
-  const showTopbar = Object.keys(topTitle).some((p) => location.pathname === p)
-
-  return (
-    <div className="app">
-      <Sidebar />
-
-      {showTopbar && (
-        <header className="topbar">
-          <span className="topbar-title">{t(topTitle[location.pathname] ?? '')}</span>
-          <div className="topbar-actions">
-            <NavLink to="/search" className="icon-btn" aria-label={t('common.search')}>
-              <Icon name="search" size={20} />
-            </NavLink>
+          <div className="flex items-center gap-4">
+            <SearchExpand />
+            <button className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10">
+              <img src="/placeholder-avatar.svg" alt="" className="w-full h-full rounded-full object-cover" />
+            </button>
             <ThemeToggle />
           </div>
-        </header>
-      )}
-
-      <main className="app-main">
-        {guardianGate && (
-          <Link to="/profile" className="page" style={{ textDecoration: 'none' }}>
-            <div className="badge badge-warn" style={{ width: '100%', justifyContent: 'center', padding: 8 }}>
-              ⚠ {t('onboarding.pendingConsent')} — tap here
-            </div>
-          </Link>
-        )}
-        <div className="page-enter" key={location.pathname}>
-          <Outlet />
         </div>
-      </main>
+      </header>
 
-      <nav className="nav" aria-label="Primary">
-        {MOBILE_NAV_ITEMS.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+      <main className="pt-16 pb-12 relative z-10">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.3 }}
+            className="min-h-[calc(100vh-4rem)]"
           >
-            <Icon name={item.icon} size={22} />
-            <span>{t(item.labelKey)}</span>
-          </NavLink>
-        ))}
-      </nav>
-    </div>
-  )
-}
-
-export function LogoMark({ size = 40 }: { size?: number }) {
-  return (
-    <span className="brand-logo" style={{ width: size, height: size, borderRadius: 12 }}>
-      <Dwennimmen size={size * 0.5} />
-    </span>
-  )
-}
-
-export function UserChip() {
-  const user = useAppStore((s) => s.user)
-  if (!user) return null
-  return (
-    <div className="row" style={{ gap: 10 }}>
-      <Avatar name={user.displayName} url={user.avatarUrl} />
-      <div>
-        <div className="card-title">{user.displayName}</div>
-        <div className="small" style={{ color: 'var(--text-3)' }}>{user.teacherVerificationTier !== 'none' ? 'Teacher' : 'Skuuldent'}</div>
-      </div>
+            {children}
+          </motion.div>
+        </AnimatePresence>
+      </main>
     </div>
   )
 }

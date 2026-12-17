@@ -1,70 +1,68 @@
 import { create } from 'zustand'
-import type { DataProvider, Session, AdminSession } from '../lib/providers/types'
-import type { User, ID } from '../lib/types'
-import { createD1Provider } from '../lib/providers/d1'
+import type { User, Session } from '../lib/types'
 
-export const api: DataProvider = createD1Provider()
+const API_BASE = (import.meta as any).env.VITE_API_URL || 'https://skuul-api.aaronashong111.workers.dev'
 
-type Theme = 'light' | 'dark' | 'neon'
+export interface DataProvider {
+  login: (email: string, password: string) => Promise<{ ok: boolean; data?: any; error?: string }>
+  registerBasic: (input: { email: string; password: string; displayName: string; phone?: string }) => Promise<{ ok: boolean; data?: any; error?: string }>
+  verifyEmail: (userId: string, code: string) => Promise<{ ok: boolean; error?: string }>
+  resendVerification: (userId: string) => Promise<{ ok: boolean; error?: string }>
+  logout: () => Promise<Response>
+  getSession: () => Promise<{ ok: boolean; data?: Session }>
+  listAllUsers: () => Promise<{ ok: boolean; data?: any[] }>
+  resetPassword: (email: string, token: string, newPassword: string) => Promise<{ ok: boolean; data?: any; error?: string }>
+}
+
+async function apiRequest(method: string, path: string, body?: unknown): Promise<Response> {
+  const headers: Record<string, string> = {}
+  if (body) headers['Content-Type'] = 'application/json'
+  return fetch(`${API_BASE}/api${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+    credentials: 'include',
+  })
+}
+
+async function apiJson<T>(method: string, path: string, body?: unknown): Promise<{ ok: boolean; data?: T; error?: string }> {
+  const res = await apiRequest(method, path, body)
+  let data: any
+  try { data = await res.json() } catch { data = { error: `HTTP ${res.status}` } }
+  if (!res.ok) return { ok: false, error: data?.error ?? `Request failed (${res.status})` }
+  return { ok: true, data }
+}
+
+export const api: DataProvider = {
+  login: (email, password) => apiJson('POST', '/auth/login', { email, password }),
+  registerBasic: (input) => apiJson('POST', '/auth/register', input),
+  verifyEmail: (userId, code) => apiJson('POST', '/auth/verify-email', { userId, code }),
+  resendVerification: (userId) => apiJson('POST', '/auth/verify-email/resend', { userId }),
+  logout: () => apiRequest('POST', '/auth/logout'),
+  getSession: () => apiJson('GET', '/auth/session'),
+  listAllUsers: () => apiJson('GET', '/admin/users'),
+  resetPassword: (email: string, token: string, newPassword: string) =>
+    apiJson('POST', '/auth/password-reset/confirm', { email, token, newPassword }),
+}
 
 interface AppStore {
   session: Session | null
   user: User | null
-  adminSession: AdminSession | null
-  initializing: boolean
-  theme: Theme
   setSession: (s: Session | null) => void
   setUser: (u: User | null) => void
-  setAdmin: (a: AdminSession | null) => void
-  setInitializing: (b: boolean) => void
-  setTheme: (t: Theme) => void
-}
-
-const savedTheme = (localStorage.getItem('skuul.theme') ?? 'light') as Theme
-
-function safeJsonParse<T>(key: string, fallback: T): T {
-  try {
-    const raw = sessionStorage.getItem(key)
-    return raw ? JSON.parse(raw) : fallback
-  } catch {
-    sessionStorage.removeItem(key)
-    return fallback
-  }
 }
 
 export const useAppStore = create<AppStore>((set) => ({
   session: null,
   user: null,
-  adminSession: safeJsonParse<AdminSession | null>('skuul.admin.session', null),
-  initializing: true,
-  theme: savedTheme,
-  setSession: (session) => set({ session }),
-  setUser: (user) => set({ user }),
-  setAdmin: (admin) => {
-    if (admin) sessionStorage.setItem('skuul.admin.session', JSON.stringify(admin))
-    else sessionStorage.removeItem('skuul.admin.session')
-    set({ adminSession: admin })
-  },
-  setInitializing: (initializing) => set({ initializing }),
-  setTheme: (theme) => {
-    localStorage.setItem('skuul.theme', theme)
-    document.documentElement.setAttribute('data-theme', theme)
-    set({ theme })
-  },
+  setSession: (s: Session | null) => set({ session: s }),
+  setUser: (u: User | null) => set({ user: u }),
 }))
 
-export function useApi(): DataProvider {
-  return api
-}
-
-export function useUser(): User | null {
+export function useUser() {
   return useAppStore((s) => s.user)
 }
 
-export function useUserId(): ID | null {
-  return useAppStore((s) => s.user?.id ?? null)
-}
-
-export function isAdminAuthed(): boolean {
-  return Boolean(safeJsonParse<AdminSession | null>('skuul.admin.session', null))
+export function useSession() {
+  return useAppStore((s) => s.session)
 }
