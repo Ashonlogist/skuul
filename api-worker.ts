@@ -7,6 +7,7 @@
 
 interface Env {
   DB: any
+  RESEND_API_KEY: string
 }
 
 function uid(prefix = 'id'): string {
@@ -81,10 +82,48 @@ function toCamelCase(obj: Record<string, any>): Record<string, any> {
 }
 
 // ---------------------------------------------------------------------------
+// Email (Resend)
+// ---------------------------------------------------------------------------
+
+async function sendVerificationEmail(env: Env, to: string, code: string, displayName: string): Promise<void> {
+  const apiKey = env.RESEND_API_KEY
+  if (!apiKey) {
+    console.log('[Skuul D1] RESEND_API_KEY not set — verification code for', to, ':', code)
+    return
+  }
+  try {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: 'Skuul <noreply@ashonlogist.website>',
+        to: [to],
+        subject: 'Your Skuul verification code',
+        html: `
+          <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; background: #f7f4ee; border-radius: 12px;">
+            <h2 style="color: #1a4f8a; margin: 0 0 16px;">Verify your email</h2>
+            <p style="color: #333; margin: 0 0 16px;">Hi ${displayName},</p>
+            <p style="color: #333; margin: 0 0 24px;">Use this code to verify your email address on Skuul:</p>
+            <div style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #1a4f8a; background: #fff; padding: 16px; border-radius: 8px; text-align: center; border: 2px dashed #1a4f8a;">${code}</div>
+            <p style="color: #666; font-size: 14px; margin: 16px 0 0;">This code expires in 15 minutes. If you didn't sign up for Skuul, you can ignore this email.</p>
+          </div>
+        `,
+      }),
+    })
+  } catch (e) {
+    console.log('[Skuul D1] Failed to send verification email to', to, ':', e.message)
+    console.log('[Skuul D1] Verification code for', to, ':', code)
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Auth
 // ---------------------------------------------------------------------------
 
-async function handleAuthRegister(db: any, body: any): Promise<Response> {
+async function handleAuthRegister(db: any, env: Env, body: any): Promise<Response> {
   const { email, password, displayName, phone } = body
   if (!email || !password || !displayName) return json({ ok: false, error: 'Missing required fields' }, 400)
   if (password.length < 8) return json({ ok: false, error: 'Password must be at least 8 characters' }, 400)
@@ -110,7 +149,7 @@ async function handleAuthRegister(db: any, body: any): Promise<Response> {
   )
   await run(db, `INSERT INTO email_verification_codes (user_id, code, expires_at) VALUES (${sqlStr(userId)}, ${sqlStr(code)}, ${sqlStr(expiresAt)})`)
 
-  console.log(`[Skuul D1] Verification code for ${emailL}: ${code}`)
+  await sendVerificationEmail(env, emailL, code, displayName)
 
   return json({ ok: true, data: { userId, emailVerified: false } })
 }
@@ -178,12 +217,14 @@ async function handleAuthVerifyEmail(db: any, body: any): Promise<Response> {
   return json({ ok: true, data: { ok: true } })
 }
 
-async function handleAuthResendVerification(db: any, body: any): Promise<Response> {
+async function handleAuthResendVerification(db: any, env: Env, body: any): Promise<Response> {
   const { userId } = body
+  const user = await queryOne(db, `SELECT email, email_lower, display_name FROM users WHERE id = ${sqlStr(userId)}`)
+  if (!user) return json({ ok: false, error: 'User not found' }, 404)
   const code = String(Math.floor(100000 + Math.random() * 900000))
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString()
   await run(db, `INSERT OR REPLACE INTO email_verification_codes (user_id, code, expires_at) VALUES (${sqlStr(userId)}, ${sqlStr(code)}, ${sqlStr(expiresAt)})`)
-  console.log(`[Skuul D1] New verification code for user ${userId}: ${code}`)
+  await sendVerificationEmail(env, user.email_lower, code, user.display_name)
   return json({ ok: true, data: { ok: true } })
 }
 
@@ -377,13 +418,13 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   // AUTH
   if (resource === 'auth') {
     if (!subresource) {
-      if (id === 'register' && method === 'POST') return handleAuthRegister(db, body)
+      if (id === 'register' && method === 'POST') return handleAuthRegister(db, env, body)
       if (id === 'login' && method === 'POST') return handleAuthLogin(db, body)
       if (id === 'session' && method === 'GET') return handleAuthSession(db, cookieHeader)
       if (id === 'logout' && method === 'POST') return handleAuthLogout()
       if (id === 'verify-email' && method === 'POST') return handleAuthVerifyEmail(db, body)
     }
-    if (id === 'verify-email' && subresource === 'resend' && method === 'POST') return handleAuthResendVerification(db, body)
+    if (id === 'verify-email' && subresource === 'resend' && method === 'POST') return handleAuthResendVerification(db, env, body)
     if (id === 'password-reset' && subresource === 'request' && method === 'POST') return handleAuthPasswordResetRequest(db, body)
     if (id === 'password-reset' && subresource === 'confirm' && method === 'POST') return handleAuthPasswordResetConfirm(db, body)
     return json({ ok: false, error: 'Auth endpoint not found' }, 404)
