@@ -199,7 +199,6 @@ async function handleAuthLogin(db: any, body: any): Promise<Response> {
   const ok = await hashPassword(password) === user.password_hash
   if (!ok) return json({ ok: false, error: 'Incorrect email or password' }, 401)
   if (user.disabled) return json({ ok: false, error: 'This account is suspended. Contact support.' }, 403)
-  if (!user.email_verified) return json({ ok: false, error: 'Please verify your email first' }, 403)
 
   const sessionId = uid('sess')
   await run(db,
