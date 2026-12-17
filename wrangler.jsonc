@@ -6,5 +6,12 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "skuul-db",
+      "database_id": "81e530b5-614e-43fe-b2c7-d6ec2b0fc221"
+    }
+  ]
 }

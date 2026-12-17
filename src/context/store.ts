@@ -1,9 +1,9 @@
 import { create } from 'zustand'
 import type { DataProvider, Session, AdminSession } from '../lib/providers/types'
 import type { User, ID } from '../lib/types'
-import { createProvider } from '../lib/providers/local'
+import { createD1Provider } from '../lib/providers/d1'
 
-export const api: DataProvider = createProvider()
+export const api: DataProvider = createD1Provider()
 
 type Theme = 'light' | 'dark' | 'neon'
 

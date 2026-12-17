@@ -160,7 +160,7 @@ export interface AdminSession {
 // Supabase provider = real backend via Supabase Auth + PostgREST + Edge Functions.
 // ---------------------------------------------------------------------------
 export interface DataProvider {
-  readonly kind: 'local' | 'supabase'
+  readonly kind: 'local' | 'supabase' | 'd1'
 
   // ---- Auth & registration ----
   registerBasic(input: SignupBasicInput): Promise<ApiResult<{ userId: ID; emailVerified: boolean }>>
