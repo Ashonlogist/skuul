@@ -30,16 +30,17 @@ export function AuthPage() {
     if (!res.ok || !res.data) return alert(res.error ?? 'Invalid credentials')
 
     // If email is not verified, send them to the confirm page to finish
-    const emailVerified = res.data.user.emailVerified ?? res.data.user.email_verified
-    if (emailVerified === 0 || emailVerified === '0') {
-      setPendingUserId(res.data.user.id)
-      setPendingEmail(res.data.user.email)
+    const user = res.data.user
+    const emailVerified = user?.emailVerified ?? user?.email_verified ?? 1
+    if (emailVerified === 0 || emailVerified === '0' || emailVerified === false) {
+      setPendingUserId(user?.id ?? null)
+      setPendingEmail(user?.email ?? email)
       setMode('verify')
       return
     }
 
     localStorage.setItem('skuul.session', JSON.stringify(res.data))
-    navigate(res.data.user.onboarded ? '/home' : '/onboarding')
+    navigate(user?.onboarded ? '/home' : '/onboarding')
   }
 
   const handleSignUp = async (e: React.FormEvent) => {
@@ -70,72 +71,76 @@ export function AuthPage() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="min-h-screen flex items-center justify-center px-4"
+      className="min-h-screen px-4"
     >
       <ThemeToggle className="fixed top-4 left-4 z-50 md:top-6 md:right-6 md:left-auto" />
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-md"
+        className="flex items-center justify-center min-h-screen w-full"
       >
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="text-center mb-8"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="w-full max-w-md"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 mb-4">
-            <span className="w-2 h-2 rounded-full bg-skuul-accent" />
-            <span className="text-xs font-semibold text-white/60 uppercase">Welcome back</span>
-          </div>
-          <h1 className="text-3xl font-display font-bold text-skuul-white">
-            {mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Verify email'}
-          </h1>
-        </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-center mb-8"
+          >
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 mb-4">
+              <span className="w-2 h-2 rounded-full bg-skuul-accent" />
+              <span className="text-xs font-semibold text-white/60 uppercase">Welcome back</span>
+            </div>
+            <h1 className="text-3xl font-display font-bold text-skuul-white">
+              {mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Verify email'}
+            </h1>
+          </motion.div>
 
-        <CardForm
-          mode={mode}
-          email={email}
-          setEmail={setEmail}
-          password={password}
-          setPassword={setPassword}
-          name={name}
-          setName={setName}
-          confirm={confirm}
-          setConfirm={setConfirm}
-          code={code}
-          setCode={setCode}
-          pendingEmail={pendingEmail}
-          pendingUserId={pendingUserId}
-          busy={busy}
-          onSignIn={handleSignIn}
-          onSignUp={handleSignUp}
-          onVerify={handleVerify}
-        />
+          <CardForm
+            mode={mode}
+            email={email}
+            setEmail={setEmail}
+            password={password}
+            setPassword={setPassword}
+            name={name}
+            setName={setName}
+            confirm={confirm}
+            setConfirm={setConfirm}
+            code={code}
+            setCode={setCode}
+            pendingEmail={pendingEmail}
+            pendingUserId={pendingUserId}
+            busy={busy}
+            onSignIn={handleSignIn}
+            onSignUp={handleSignUp}
+            onVerify={handleVerify}
+          />
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="mt-6 text-center"
-        >
-          {mode === 'signin' && (
-            <>
-              <p className="text-white/50 text-sm mb-3">Don't have an account?</p>
-              <Link to="" onClick={(e) => { e.preventDefault(); setMode('signup') }} className="text-skuul-accent font-medium hover:underline">
-                Sign up →
-              </Link>
-              <p className="text-white/40 text-sm mt-2"><Link to="/reset" className="text-skuul-accent hover:underline">Forgot password?</Link></p>
-            </>
-          )}
-          {mode === 'signup' && (
-            <>
-              <p className="text-white/50 text-sm">Already have an account?</p>
-              <Link to="" onClick={(e) => { e.preventDefault(); setMode('signin') }} className="text-skuul-accent font-medium hover:underline">
-                Sign in →
-              </Link>
-            </>
-          )}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="mt-6 text-center"
+          >
+            {mode === 'signin' && (
+              <>
+                <p className="text-white/50 text-sm mb-3">Don't have an account?</p>
+                <Link to="" onClick={(e) => { e.preventDefault(); setMode('signup') }} className="text-skuul-accent font-medium hover:underline">
+                  Sign up →
+                </Link>
+                <p className="text-white/40 text-sm mt-2"><Link to="/reset" className="text-skuul-accent hover:underline">Forgot password?</Link></p>
+              </>
+            )}
+            {mode === 'signup' && (
+              <>
+                <p className="text-white/50 text-sm">Already have an account?</p>
+                <Link to="" onClick={(e) => { e.preventDefault(); setMode('signin') }} className="text-skuul-accent font-medium hover:underline">
+                  Sign in →
+                </Link>
+              </>
+            )}
+          </motion.div>
         </motion.div>
       </motion.div>
     </motion.div>
