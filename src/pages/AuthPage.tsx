@@ -30,7 +30,7 @@ export function AuthPage() {
     if (!res.ok || !res.data) return alert(res.error ?? 'Invalid credentials')
 
     // If email is not verified, send them to the confirm page to finish
-    if (res.data.user.email_verified === 0) {
+    if (res.data.user.emailVerified === 0) {
       setPendingUserId(res.data.user.id)
       setPendingEmail(res.data.user.email)
       setMode('verify')
