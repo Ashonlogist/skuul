@@ -5,7 +5,7 @@ import { Button, Input, Card, toast } from '../../components/ui'
 import { AuthLayout } from '../../components/layouts/AuthLayout'
 import { useApi, useAppStore } from '../../context/store'
 import { isEmail } from '../../lib/utils'
-import { providerKind } from '../../lib/providers/d1'
+import { providerKind } from '../../lib/providers/local'
 
 type Mode = 'signin' | 'signup' | 'verify' | 'reset'
 

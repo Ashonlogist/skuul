@@ -5,7 +5,7 @@ import { useApiData, useUserMap } from '../../lib/useData'
 import { useAppStore } from '../../context/store'
 import { Input, Card, Avatar, Icon, SegmentedControl } from '../../components/ui'
 import { api } from '../../lib/useData'
-import { providerKind } from '../../lib/providers/d1'
+import { providerKind } from '../../lib/providers/local'
 
 type SearchTab = 'all' | 'courses' | 'reels' | 'users'
 
