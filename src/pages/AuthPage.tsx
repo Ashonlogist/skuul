@@ -30,7 +30,8 @@ export function AuthPage() {
     if (!res.ok || !res.data) return alert(res.error ?? 'Invalid credentials')
 
     // If email is not verified, send them to the confirm page to finish
-    if (res.data.user.emailVerified === 0) {
+    const emailVerified = res.data.user.emailVerified ?? res.data.user.email_verified
+    if (emailVerified === 0 || emailVerified === '0') {
       setPendingUserId(res.data.user.id)
       setPendingEmail(res.data.user.email)
       setMode('verify')
@@ -71,7 +72,7 @@ export function AuthPage() {
       animate={{ opacity: 1 }}
       className="min-h-screen flex items-center justify-center px-4"
     >
-      <ThemeToggle className="fixed top-6 right-6 z-50" />
+      <ThemeToggle className="fixed top-4 left-4 z-50 md:top-6 md:right-6 md:left-auto" />
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}

@@ -5,14 +5,17 @@ import { motion } from 'framer-motion'
 export function ThemeToggle({ className = '' }: { className?: string }) {
   const [isDark, setIsDark] = useState(true)
   const [inkActive, setInkActive] = useState(false)
+  const [mounted, setMounted] = useState(false)
 
   const toggle = useCallback(() => {
     setIsDark((prev) => {
       const next = !prev
       if (next) {
         document.documentElement.classList.remove('dark')
+        localStorage.setItem('skuul.theme', 'light')
       } else {
         document.documentElement.classList.add('dark')
+        localStorage.setItem('skuul.theme', 'dark')
       }
       setInkActive(true)
       setTimeout(() => setInkActive(false), 700)
@@ -21,14 +24,18 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
   }, [])
 
   useEffect(() => {
+    setMounted(true)
     const saved = localStorage.getItem('skuul.theme')
-    if (saved === 'light') {
-      setIsDark(false)
-      document.documentElement.classList.remove('dark')
-    } else {
+    const isDarkMode = saved === null ? true : saved === 'dark'
+    setIsDark(isDarkMode)
+    if (isDarkMode) {
       document.documentElement.classList.add('dark')
+    } else {
+      document.documentElement.classList.remove('dark')
     }
   }, [])
+
+  if (!mounted) return null
 
   return (
     <button
