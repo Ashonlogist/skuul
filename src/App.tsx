@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { useEffect } from 'react'
 import { useAppStore } from './context/store'
 import { AuthPage } from './features/auth/AuthPage'
+import { ResetPasswordPage } from './features/auth/ResetPasswordPage'
 import { LandingPage } from './features/landing/LandingPage'
 import { OnboardingPage } from './features/onboarding/OnboardingPage'
 import { TeachApplyPage } from './features/auth/TeachApplyPage'
@@ -119,6 +120,7 @@ function AppRoutes() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/auth" element={<AuthPage />} />
+          <Route path="/reset" element={<ResetPasswordPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       )}
