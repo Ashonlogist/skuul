@@ -119,6 +119,41 @@ async function sendVerificationEmail(env: Env, to: string, code: string, display
   }
 }
 
+async function sendPasswordResetEmail(env: Env, to: string, token: string, displayName: string): Promise<void> {
+  const apiKey = env.RESEND_API_KEY
+  if (!apiKey) {
+    console.log('[Skuul D1] RESEND_API_KEY not set — reset token for', to, ':', token)
+    return
+  }
+  const resetUrl = `https://skuul.ashonlogist.website/reset?token=${encodeURIComponent(token)}&email=${encodeURIComponent(to)}`
+  try {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: 'Skuul <noreply@ashonlogist.website>',
+        to: [to],
+        subject: 'Reset your Skuul password',
+        html: `
+          <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; background: #f7f4ee; border-radius: 12px;">
+            <h2 style="color: #1a4f8a; margin: 0 0 16px;">Reset your password</h2>
+            <p style="color: #333; margin: 0 0 16px;">Hi ${displayName},</p>
+            <p style="color: #333; margin: 0 0 24px;">Click the button below to reset your Skuul password:</p>
+            <a href="${resetUrl}" style="display: inline-block; background: #1a4f8a; color: #fff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: 600;">Reset password</a>
+            <p style="color: #666; font-size: 14px; margin: 16px 0 0;">This link expires in 30 minutes. If you didn't request a password reset, you can ignore this email.</p>
+          </div>
+        `,
+      }),
+    })
+  } catch (e) {
+    console.log('[Skuul D1] Failed to send reset email to', to, ':', e.message)
+    console.log('[Skuul D1] Reset token for', to, ':', token)
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Auth
 // ---------------------------------------------------------------------------
@@ -228,14 +263,14 @@ async function handleAuthResendVerification(db: any, env: Env, body: any): Promi
   return json({ ok: true, data: { ok: true } })
 }
 
-async function handleAuthPasswordResetRequest(db: any, body: any): Promise<Response> {
+async function handleAuthPasswordResetRequest(db: any, env: Env, body: any): Promise<Response> {
   const { email } = body
-  const user = await queryOne(db, `SELECT id FROM users WHERE email_lower = ${sqlStr(email.toLowerCase())}`)
+  const user = await queryOne(db, `SELECT id, email, email_lower, display_name FROM users WHERE email_lower = ${sqlStr(email.toLowerCase())}`)
   if (user) {
     const token = uid('rt')
     const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString()
     await run(db, `INSERT INTO password_reset_tokens (token, user_id, expires_at) VALUES (${sqlStr(token)}, ${sqlStr(user.id)}, ${sqlStr(expiresAt)})`)
-    console.log(`[Skuul D1] Reset token for ${email}: ${token}`)
+    await sendPasswordResetEmail(env, user.email_lower, token, user.display_name)
   }
   return json({ ok: true, data: { ok: true } })
 }
@@ -425,7 +460,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       if (id === 'verify-email' && method === 'POST') return handleAuthVerifyEmail(db, body)
     }
     if (id === 'verify-email' && subresource === 'resend' && method === 'POST') return handleAuthResendVerification(db, env, body)
-    if (id === 'password-reset' && subresource === 'request' && method === 'POST') return handleAuthPasswordResetRequest(db, body)
+    if (id === 'password-reset' && subresource === 'request' && method === 'POST') return handleAuthPasswordResetRequest(db, env, body)
     if (id === 'password-reset' && subresource === 'confirm' && method === 'POST') return handleAuthPasswordResetConfirm(db, body)
     return json({ ok: false, error: 'Auth endpoint not found' }, 404)
   }
