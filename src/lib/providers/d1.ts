@@ -25,7 +25,7 @@ import type {
 import { defaultCreatorScoreWeights } from './types'
 import { uid, nowIso, sha256Hex, monthKey, isEmail } from '../utils'
 
-const API_BASE = (import.meta.env.VITE_API_URL as string) || ''
+const API_BASE = (import.meta.env.VITE_API_URL as string) || 'https://skuul-api.aaronashong111.workers.dev'
 
 function err<T = never>(error: string): ApiResult<T> {
   return { ok: false, error }
