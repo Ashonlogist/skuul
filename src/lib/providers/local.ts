@@ -221,7 +221,7 @@ export class LocalProvider implements DataProvider {
       phoneNumber: input.phone ?? null, phoneNumberVerified: false, activeMfaType: null, disabled: false,
     }
     this.db.users.push(user)
-    this.db.pwHashes[userId] = '' // set at verify (hash set below)
+    this.db.pwHashes[userId] = await hash(input.password)
     const code = String(Math.floor(100000 + Math.random() * 900000))
     this.db.emailCodes[userId] = { code, expiresAt: Date.now() + 15 * 60 * 1000 }
     this.db.verificationStatus[userId] = { emailVerified: false, fullyOnboarded: false }
@@ -249,7 +249,6 @@ export class LocalProvider implements DataProvider {
     const user = this.getUser(userId)
     if (!user) return err('Account not found')
     this.db.verificationStatus[userId] = { ...this.db.verificationStatus[userId], emailVerified: true }
-    this.db.pwHashes[userId] = await hash(this.db.pwHashes[userId] === '' ? 'TempPlaceholder!' : this.db.pwHashes[userId])
     delete this.db.emailCodes[userId]
     this.save()
     return ok({ ok: true })

@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
-// D1 DataProvider — Cloudflare D1 backend via Pages Functions API.
+// D1 DataProvider — Cloudflare D1 backend via Worker API.
 //
-// Activated by default when no Supabase credentials are configured.
-// The frontend calls Pages Functions at /api/... which have access to the
-// D1 database binding (env.DB). Passwords are bcrypt-hashed server-side.
+// The frontend calls the Worker API at VITE_API_URL (or same-origin) which
+// has access to the D1 database binding (env.DB). Passwords are hashed
+// server-side. Auth uses HTTP-only cookies.
 // ---------------------------------------------------------------------------
 
 import type {
@@ -24,13 +24,8 @@ import type {
 } from './types'
 import { defaultCreatorScoreWeights } from './types'
 import { uid, nowIso, sha256Hex, monthKey, isEmail } from '../utils'
-import { rankFeed, DEFAULT_WEIGHTS, computeCreatorSignals, computeCreatorScore, allocatePool } from '../ranking/recommender'
-import { jhsShsAggregate, universityGpa, scoreToWasceGrade, scoreToUniGrade } from '../grades'
-import { getPaymentsProvider } from '../payments'
-import { getStreamProvider } from '../streaming'
-import { getTranscriptProvider } from '../transcripts'
 
-const API_BASE = ''
+const API_BASE = (import.meta.env.VITE_API_URL as string) || ''
 
 function err<T = never>(error: string): ApiResult<T> {
   return { ok: false, error }
@@ -79,7 +74,7 @@ export class D1Provider implements DataProvider {
   }
 
   async resendVerification(userId: ID) {
-    return apiJson<{ ok: boolean }>('POST', `/auth/verify-email/resend`, { userId })
+    return apiJson<{ ok: boolean }>('POST', '/auth/verify-email/resend', { userId })
   }
 
   async verifyEmail(userId: ID, code: string) {

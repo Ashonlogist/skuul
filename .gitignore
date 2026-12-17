@@ -15,3 +15,5 @@ dist-ssr
 .netlify
 supabase/.temp/
 .wrangler/
+worker-configuration.d.ts
+dist/functions/
