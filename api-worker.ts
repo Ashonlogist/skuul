@@ -213,7 +213,7 @@ async function handleAuthLogin(db: any, body: any): Promise<Response> {
   return json({
     ok: true,
     data: { authUserId: user.id, user: userObj },
-  }, 200, { 'Set-Cookie': `skuul_session=${sessionId}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${7 * 24 * 60 * 60}` })
+  }, 200, { 'Set-Cookie': `skuul_session=${sessionId}; Path=/; HttpOnly; SameSite=None; Secure; Max-Age=${7 * 24 * 60 * 60}` })
 }
 
 async function handleAuthSession(db: any, cookieHeader: string | null): Promise<Response> {
@@ -235,7 +235,7 @@ async function handleAuthSession(db: any, cookieHeader: string | null): Promise<
 }
 
 async function handleAuthLogout(): Promise<Response> {
-  return json({ ok: true, data: { ok: true } }, 200, { 'Set-Cookie': 'skuul_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' })
+  return json({ ok: true, data: { ok: true } }, 200, { 'Set-Cookie': 'skuul_session=; Path=/; HttpOnly; SameSite=None; Secure; Max-Age=0' })
 }
 
 async function handleAuthVerifyEmail(db: any, body: any): Promise<Response> {
@@ -420,11 +420,11 @@ async function handleAdminLogin(db: any, body: any): Promise<Response> {
   return json({
     ok: true,
     data: { username, adminUserId: admin.id, loggedInAt: nowIso() },
-  }, 200, { 'Set-Cookie': `skuul_admin=${sessionId}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${7 * 24 * 60 * 60}` })
+  }, 200, { 'Set-Cookie': `skuul_admin=${sessionId}; Path=/; HttpOnly; SameSite=None; Secure; Max-Age=${7 * 24 * 60 * 60}` })
 }
 
 async function handleAdminLogout(): Promise<Response> {
-  return json({ ok: true, data: { ok: true } }, 200, { 'Set-Cookie': 'skuul_admin=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' })
+  return json({ ok: true, data: { ok: true } }, 200, { 'Set-Cookie': 'skuul_admin=; Path=/; HttpOnly; SameSite=None; Secure; Max-Age=0' })
 }
 
 // ---------------------------------------------------------------------------
