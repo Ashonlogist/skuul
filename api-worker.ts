@@ -441,12 +441,17 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 
 export default {
   async fetch(request: Request, env: Env, ctx: any): Promise<Response> {
+    const origin = request.headers.get('origin') ?? '*'
     try {
-      return await handleRequest(request, env)
+      const res = await handleRequest(request, env)
+      const headers = new Headers(res.headers)
+      headers.set('Access-Control-Allow-Origin', origin)
+      headers.set('Access-Control-Allow-Credentials', 'true')
+      return new Response(res.body, { status: res.status, statusText: res.statusText, headers })
     } catch (e: any) {
       return new Response(JSON.stringify({ ok: false, error: e.message, stack: String(e.stack).slice(0, 300) }), {
         status: 500,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true' },
       })
     }
   },
