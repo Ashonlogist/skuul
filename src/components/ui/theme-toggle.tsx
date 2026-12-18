@@ -30,7 +30,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
   return (
     <button
       onClick={toggle}
-      className={`relative w-10 h-10 rounded-full bg-skuul-surface2 border border-white/10 flex items-center justify-center overflow-hidden group ${className}`}
+      className={`relative w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center overflow-hidden group ${className}`}
     >
       <div className="relative z-10 flex items-center justify-center w-full h-full transition-colors duration-300">
         {isDark ? (

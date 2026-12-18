@@ -4,22 +4,12 @@
 
 @layer base {
   :root {
-    --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --font-mono: 'ui-monospace', SFMono-Regular, monospace;
-
-    --skuul-primary: 26 79% 54%;      /* #1a4f8a */
-    --skuul-accent: 203 89% 66%;      /* #60a5fa */
-    --skuul-surface: 10 10% 8%;       /* #0a0a0c */
-    --skuul-surface2: 10 10% 12%;     /* #111114 */
+    --skuul-primary: 26 79% 54%;
+    --skuul-accent: 203 89% 66%;
+    --skuul-surface: 10 10% 8%;
+    --skuul-surface2: 10 10% 12%;
     --skuul-text: 0 0% 95%;
     --skuul-text2: 0 0% 65%;
-
-    --radius: 12px;
-    --radius-lg: 16px;
-    --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-    --shadow-card-lift: 0 20px 50px -15px rgba(0, 0, 0, 0.7);
-    --shadow-glow: 0 0 40px rgba(96, 165, 250, 0.15);
   }
 
   * {
@@ -36,7 +26,7 @@
   body {
     background-color: hsl(var(--skuul-surface));
     color: hsl(var(--skuul-text));
-    font-family: var(--font-body);
+    font-family: system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
   }
 
@@ -49,7 +39,6 @@
     font-family: inherit;
   }
 
-  /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -61,32 +50,14 @@
     background: hsl(var(--skuul-text2) / 0.2);
     border-radius: 4px;
   }
-  ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--skuul-text2) / 0.35);
-  }
 }
 
 @layer components {
-  .container {
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 1.5rem;
-  }
-
   .card {
     background: hsl(var(--skuul-surface2));
     border: 1px solid hsl(var(--skuul-text2) / 0.08);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .card-lift {
-    cursor: grab;
-  }
-  .card-lift:active {
-    cursor: grabbing;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
   }
 
   .btn {
@@ -100,19 +71,15 @@
     font-weight: 600;
     font-size: 0.95rem;
     cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
-    position: relative;
-    overflow: hidden;
+    transition: all 0.2s;
   }
 
   .btn-primary {
     background: hsl(var(--skuul-primary));
     color: hsl(var(--skuul-text));
-    box-shadow: 0 0 0 0 hsl(var(--skuul-primary) / 0);
   }
   .btn-primary:hover {
     background: hsl(var(--skuul-primary) / 0.9);
-    box-shadow: var(--shadow-glow);
   }
 
   .btn-ghost {
@@ -123,50 +90,23 @@
     background: hsl(var(--skuul-text2) / 0.1);
   }
 
-  .btn-danger {
-    background: hsl(0 65% 55%);
-    color: hsl(var(--skuul-text));
-  }
-
   .input {
     width: 100%;
     background: hsl(var(--skuul-surface));
     border: 1px solid hsl(var(--skuul-text2) / 0.15);
-    border-radius: var(--radius);
+    border-radius: 8px;
     padding: 0.875rem 1rem;
     color: hsl(var(--skuul-text));
     font-size: 0.95rem;
-    transition: border-color 0.2s, box-shadow 0.2s;
   }
   .input:focus {
     outline: none;
     border-color: hsl(var(--skuul-accent));
-    box-shadow: 0 0 0 3px hsl(var(--skuul-accent) / 0.15);
-  }
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    background: hsl(var(--skuul-text2) / 0.1);
-    color: hsl(var(--skuul-text2));
-    border-radius: 9999px;
-    padding: 0.25rem 0.75rem;
-    font-size: 0.75rem;
-    font-weight: 600;
   }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
-  }
-
-  .clip-path-ink {
-    clip-path: circle(0% at var(--mouse-x) var(--mouse-y));
-    transition: clip-path 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  .clip-path-ink.active {
-    clip-path: circle(150% at var(--mouse-x) var(--mouse-y));
   }
 }

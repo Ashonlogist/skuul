@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import { Mail, Lock, Shield, ArrowRight } from 'lucide-react'
 import { MagneticButton } from '../components/ui/magnetic-button'
 import { ThemeToggle } from '../components/ui/theme-toggle'
 import { api } from '../context/store'
@@ -29,7 +30,6 @@ export function AuthPage() {
     setBusy(false)
     if (!res.ok || !res.data) return alert(res.error ?? 'Invalid credentials')
 
-    // If email is not verified, send them to the confirm page to finish
     const user = res.data.user
     const emailVerified = user?.emailVerified ?? user?.email_verified ?? 1
     if (emailVerified === 0 || emailVerified === '0' || emailVerified === false) {
@@ -92,7 +92,7 @@ export function AuthPage() {
               <span className="w-2 h-2 rounded-full bg-skuul-accent" />
               <span className="text-xs font-semibold text-white/60 uppercase">Welcome back</span>
             </div>
-            <h1 className="text-3xl font-display font-bold text-skuul-white">
+            <h1 className="text-3xl font-bold text-skuul-white">
               {mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Verify email'}
             </h1>
           </motion.div>
@@ -189,7 +189,7 @@ function CardForm({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.15 }}
-      className="bg-skuul-surface2 border border-white/10 rounded-2xl p-8 shadow-card-lift"
+      className="bg-skuul-surface2 border border-white/10 rounded-2xl p-8 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)]"
     >
       <form onSubmit={mode === 'verify' ? onVerify : mode === 'signup' ? onSignUp : onSignIn} className="space-y-4">
         {mode === 'signin' && (
@@ -200,7 +200,7 @@ function CardForm({
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent focus:ring-1 focus:ring-skuul-accent"
+                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent"
                 placeholder="you@example.com"
               />
             </div>
@@ -210,7 +210,7 @@ function CardForm({
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent focus:ring-1 focus:ring-skuul-accent"
+                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent"
                 placeholder="••••••••"
               />
             </div>
@@ -224,7 +224,7 @@ function CardForm({
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent focus:ring-1 focus:ring-skuul-accent"
+                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent"
                 placeholder="Kwame Asante"
               />
             </div>
@@ -234,7 +234,7 @@ function CardForm({
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent focus:ring-1 focus:ring-skuul-accent"
+                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent"
                 placeholder="you@example.com"
               />
             </div>
@@ -244,7 +244,7 @@ function CardForm({
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent focus:ring-1 focus:ring-skuul-accent"
+                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent"
                 placeholder="••••••••"
               />
             </div>
@@ -254,7 +254,7 @@ function CardForm({
                 type="password"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent focus:ring-1 focus:ring-skuul-accent"
+                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent"
                 placeholder="••••••••"
               />
             </div>

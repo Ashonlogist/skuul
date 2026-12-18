@@ -5,8 +5,6 @@ import { AppLayout } from './components/layouts/AppLayout'
 import { LandingPage } from './pages/LandingPage'
 import { AuthPage } from './pages/AuthPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
-import { OnboardingPage } from './pages/OnboardingPage'
-import { HomePage } from './pages/HomePage'
 import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
@@ -16,12 +14,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/reset" element={<ResetPasswordPage />} />
-        <Route path="/onboarding" element={<OnboardingPage />} />
         <Route
           path="/home"
           element={
             <AppLayout>
-              <HomePage />
+              <div className="p-4">Home</div>
             </AppLayout>
           }
         />

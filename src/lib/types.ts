@@ -26,7 +26,3 @@ export interface Session {
   authUserId: string
   user: User
 }
-
-export interface ID {
-  value: string
-}

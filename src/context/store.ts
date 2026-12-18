@@ -1,4 +1,3 @@
-import { create } from 'zustand'
 import type { User, Session } from '../lib/types'
 
 const API_BASE = (import.meta as any).env.VITE_API_URL || 'https://skuul-api.aaronashong111.workers.dev'
@@ -41,28 +40,6 @@ export const api: DataProvider = {
   logout: () => apiRequest('POST', '/auth/logout'),
   getSession: () => apiJson('GET', '/auth/session'),
   listAllUsers: () => apiJson('GET', '/admin/users'),
-  resetPassword: (email: string, token: string, newPassword: string) =>
+  resetPassword: (email, token, newPassword) =>
     apiJson('POST', '/auth/password-reset/confirm', { email, token, newPassword }),
-}
-
-interface AppStore {
-  session: Session | null
-  user: User | null
-  setSession: (s: Session | null) => void
-  setUser: (u: User | null) => void
-}
-
-export const useAppStore = create<AppStore>((set) => ({
-  session: null,
-  user: null,
-  setSession: (s: Session | null) => set({ session: s }),
-  setUser: (u: User | null) => set({ user: u }),
-}))
-
-export function useUser() {
-  return useAppStore((s) => s.user)
-}
-
-export function useSession() {
-  return useAppStore((s) => s.session)
 }
