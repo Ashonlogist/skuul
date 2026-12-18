@@ -73,7 +73,7 @@ export function AuthPage() {
       animate={{ opacity: 1 }}
       className="min-h-screen px-4"
     >
-      <ThemeToggle className="fixed top-4 left-4 z-50 md:top-6 md:right-6 md:left-auto" />
+      <ThemeToggle className="fixed top-4 left-4 z-50 md:left-auto md:top-6 md:right-6" />
       <motion.div
         className="flex items-center justify-center min-h-screen w-full"
       >
