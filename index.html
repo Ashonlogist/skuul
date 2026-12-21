@@ -1,13 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Skuul — students teach, students learn" />
-    <title>Skuul — students teach, students learn</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a4f8a" />
+    <meta name="description" content="Skuul — students teach, students learn. A mobile-first, low-bandwidth learning platform built for Ghana: BECE, WASSCE, and university." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>Skuul — Students teach, students learn</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('skuul.theme');
+          if (t === 'dark') document.documentElement.classList.add('dark');
+          if (localStorage.getItem('skuul.datasaver') === '1') document.documentElement.classList.add('data-saver');
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-skuul-surface text-skuul-white min-h-screen selection:bg-skuul-accent/30">
+  <body class="bg-bg text-ink antialiased selection:bg-brand/20 selection:text-ink">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

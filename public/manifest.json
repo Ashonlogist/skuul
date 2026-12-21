@@ -1,0 +1,17 @@
+{
+  "name": "Skuul — Students teach, students learn",
+  "short_name": "Skuul",
+  "description": "Mobile-first, low-bandwidth e-learning and creator platform for Ghana (BECE → WASSCE → University).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f4ee",
+  "theme_color": "#1a4f8a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

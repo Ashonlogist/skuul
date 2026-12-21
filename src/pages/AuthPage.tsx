@@ -1,300 +1,381 @@
-import { useState } from 'react'
-import { useNavigate, Link, useSearchParams } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Mail, Lock, Shield, ArrowRight } from 'lucide-react'
-import { MagneticButton } from '../components/ui/magnetic-button'
-import { ThemeToggle } from '../components/ui/theme-toggle'
-import { api } from '../context/store'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, Mail, ShieldCheck, KeyRound } from 'lucide-react'
+import { api } from '../lib/api'
+import { useAuth } from '../context/AuthContext'
+import { useToast } from '../context/ToastContext'
+import { BrandLogo, Button, Input, Label, ThemeToggle } from '../components/ui'
+import { isTruthyFlag } from '../lib/utils'
 
-type Mode = 'signin' | 'signup' | 'verify'
+type Mode = 'signin' | 'signup' | 'verify' | 'forgot'
 
 export function AuthPage() {
-  const [mode, setMode] = useState<Mode>('signin')
-  const [busy, setBusy] = useState(false)
-  const [pendingUserId, setPendingUserId] = useState<string | null>(null)
-  const [pendingEmail, setPendingEmail] = useState('')
-  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const emailParam = searchParams.get('email') ?? ''
+  const initialMode = (searchParams.get('mode') as Mode) || 'signin'
+  const [mode, setMode] = useState<Mode>(
+    ['signin', 'signup', 'verify', 'forgot'].includes(initialMode) ? initialMode : 'signin'
+  )
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [pendingUserId, setPendingUserId] = useState<string | null>(null)
+  const [pendingEmail, setPendingEmail] = useState(searchParams.get('email') ?? '')
 
-  const [email, setEmail] = useState(emailParam)
+  const [email, setEmail] = useState(searchParams.get('email') ?? '')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
   const [confirm, setConfirm] = useState('')
   const [code, setCode] = useState('')
 
+  const navigate = useNavigate()
+  const { setSessionData, user } = useAuth()
+  const { success, error: showError, info } = useToast()
+
+  useEffect(() => {
+    if (user && mode === 'signin') {
+      navigate(isTruthyFlag(user.onboarded) ? '/home' : '/onboarding', { replace: true })
+    }
+  }, [user, mode, navigate])
+
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault()
-    setBusy(true)
-    const res = await api.login(email, password)
-    setBusy(false)
-    if (!res.ok || !res.data) return alert(res.error ?? 'Invalid credentials')
-
-    const user = res.data.user
-    const emailVerified = user?.emailVerified ?? user?.email_verified ?? 1
-    if (emailVerified === 0 || emailVerified === '0' || emailVerified === false) {
-      setPendingUserId(user?.id ?? null)
-      setPendingEmail(user?.email ?? email)
-      setMode('verify')
+    setError(null)
+    if (!email.trim() || !password) {
+      setError('Enter your email and password.')
       return
     }
-
-    localStorage.setItem('skuul.session', JSON.stringify(res.data))
-    navigate(user?.onboarded ? '/home' : '/onboarding')
+    setBusy(true)
+    const res = await api.login(email.trim(), password)
+    setBusy(false)
+    if (!res.ok || !res.data) {
+      setError(res.error ?? 'Incorrect email or password')
+      return
+    }
+    const loggedUser = res.data.user
+    if (!isTruthyFlag(loggedUser.email_verified)) {
+      setPendingUserId(loggedUser.id)
+      setPendingEmail(loggedUser.email)
+      setMode('verify')
+      info('Please verify your email to continue.')
+      return
+    }
+    setSessionData(res.data)
+    success(`Welcome back, ${loggedUser.display_name}!`)
+    navigate(isTruthyFlag(loggedUser.onboarded) ? '/home' : '/onboarding')
   }
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (password.length < 8) return alert('Password must be 8+ chars')
-    if (password !== confirm) return alert('Passwords do not match')
+    setError(null)
+    if (!name.trim()) return setError('Full name is required.')
+    if (!email.trim()) return setError('Email is required.')
+    if (password.length < 8) return setError('Password must be at least 8 characters.')
+    if (password !== confirm) return setError('Passwords do not match.')
+
     setBusy(true)
-    const res = await api.registerBasic({ email, password, displayName: name })
+    const res = await api.registerBasic({
+      email: email.trim(),
+      password,
+      displayName: name.trim(),
+      phone: phone.trim() || undefined,
+    })
     setBusy(false)
-    if (!res.ok || !res.data) return alert(res.error ?? 'Registration failed')
+    if (!res.ok || !res.data) {
+      setError(res.error ?? 'Registration failed')
+      return
+    }
     setPendingUserId(res.data.userId)
-    setPendingEmail(email)
+    setPendingEmail(email.trim())
     setMode('verify')
+    success('Account created! Enter the 6-digit verification code sent to your email.')
   }
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!pendingUserId) return
+    setError(null)
+    if (!pendingUserId) return setError('Missing user ID. Please sign in or register again.')
+    if (code.trim().length !== 6) return setError('Enter the 6-digit verification code.')
+
     setBusy(true)
-    const res = await api.verifyEmail(pendingUserId, code)
+    const res = await api.verifyEmail(pendingUserId, code.trim())
     setBusy(false)
-    if (!res.ok) return alert(res.error ?? 'Verification failed')
+    if (!res.ok) {
+      setError(res.error ?? 'Invalid verification code')
+      return
+    }
+    success('Email verified! You can now sign in.')
+    setEmail(pendingEmail)
+    setPassword('')
+    setCode('')
     setPendingUserId(null)
-    navigate(`/auth?mode=signin&email=${encodeURIComponent(pendingEmail)}`)
+    setMode('signin')
+  }
+
+  const handleResend = async () => {
+    if (!pendingUserId) return
+    const res = await api.resendVerification(pendingUserId)
+    if (res.ok) info('A new verification code has been sent.')
+    else showError(res.error ?? 'Could not resend code.')
+  }
+
+  const handleForgot = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    if (!email.trim()) return setError('Enter your account email.')
+    setBusy(true)
+    const res = await api.requestPasswordReset(email.trim())
+    setBusy(false)
+    if (!res.ok) {
+      setError(res.error ?? 'Unable to request password reset.')
+      return
+    }
+    success('If an account exists for that email, a reset link has been sent.')
+    setMode('signin')
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="min-h-screen px-4"
-    >
-      <ThemeToggle className="fixed top-4 left-4 z-50 md:left-auto md:top-6 md:right-6" />
-      <motion.div
-        className="flex items-center justify-center min-h-screen w-full"
-      >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="w-full max-w-md"
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-center mb-8"
-          >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 mb-4">
-              <span className="w-2 h-2 rounded-full bg-skuul-accent" />
-              <span className="text-xs font-semibold text-white/60 uppercase">Welcome back</span>
-            </div>
-            <h1 className="text-3xl font-bold text-skuul-white">
-              {mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Verify email'}
+    <div className="min-h-screen bg-bg text-ink flex flex-col">
+      <div className="flex items-center justify-between px-4 sm:px-8 h-16 border-b border-line bg-surface">
+        <Link to="/">
+          <BrandLogo />
+        </Link>
+        <ThemeToggle />
+      </div>
+
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-8 paper-grid">
+        <div className="w-full max-w-md space-y-5">
+          <div className="text-center space-y-2">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+              {mode === 'signin' && 'Sign in to Skuul'}
+              {mode === 'signup' && 'Create your account'}
+              {mode === 'verify' && 'Verify your email'}
+              {mode === 'forgot' && 'Reset your password'}
             </h1>
-          </motion.div>
+            <p className="text-sm text-muted">
+              {mode === 'signin' && 'Pick up your courses, live classrooms, and notes.'}
+              {mode === 'signup' && 'Join as a learner or creator across BECE, WASSCE, and university.'}
+              {mode === 'verify' && `Enter the 6-digit code sent to ${pendingEmail}`}
+              {mode === 'forgot' && 'We’ll email a link to reset your password.'}
+            </p>
+          </div>
 
-          <CardForm
-            mode={mode}
-            email={email}
-            setEmail={setEmail}
-            password={password}
-            setPassword={setPassword}
-            name={name}
-            setName={setName}
-            confirm={confirm}
-            setConfirm={setConfirm}
-            code={code}
-            setCode={setCode}
-            pendingEmail={pendingEmail}
-            pendingUserId={pendingUserId}
-            busy={busy}
-            onSignIn={handleSignIn}
-            onSignUp={handleSignUp}
-            onVerify={handleVerify}
-          />
+          <div className="skuul-card p-6 sm:p-7">
+            {error && (
+              <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-red-500/10 border border-red-500/25 text-xs font-medium text-red-700 dark:text-red-400">
+                {error}
+              </div>
+            )}
 
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="mt-6 text-center"
-          >
             {mode === 'signin' && (
-              <>
-                <p className="text-white/50 text-sm mb-3">Don't have an account?</p>
-                <Link to="" onClick={(e) => { e.preventDefault(); setMode('signup') }} className="text-skuul-accent font-medium hover:underline">
-                  Sign up →
-                </Link>
-                <p className="text-white/40 text-sm mt-2"><Link to="/reset" className="text-skuul-accent hover:underline">Forgot password?</Link></p>
-              </>
+              <form onSubmit={handleSignIn} className="space-y-4">
+                <div>
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <Label htmlFor="password" className="mb-0">Password</Label>
+                    <button
+                      type="button"
+                      onClick={() => { setError(null); setMode('forgot') }}
+                      className="text-xs font-semibold text-brand hover:underline"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                  <Input
+                    id="password"
+                    type="password"
+                    autoComplete="current-password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                </div>
+                <Button type="submit" full loading={busy} size="lg">
+                  Sign in
+                </Button>
+              </form>
             )}
-            {mode === 'signup' && (
-              <>
-                <p className="text-white/50 text-sm">Already have an account?</p>
-                <Link to="" onClick={(e) => { e.preventDefault(); setMode('signin') }} className="text-skuul-accent font-medium hover:underline">
-                  Sign in →
-                </Link>
-              </>
-            )}
-          </motion.div>
-        </motion.div>
-      </motion.div>
-    </motion.div>
-  )
-}
 
-function CardForm({
-  mode,
-  email,
-  setEmail,
-  password,
-  setPassword,
-  name,
-  setName,
-  confirm,
-  setConfirm,
-  code,
-  setCode,
-  pendingEmail,
-  pendingUserId,
-  busy,
-  onSignIn,
-  onSignUp,
-  onVerify,
-}: {
-  mode: Mode
-  email: string
-  setEmail: (v: string) => void
-  password: string
-  setPassword: (v: string) => void
-  name: string
-  setName: (v: string) => void
-  confirm: string
-  setConfirm: (v: string) => void
-  code: string
-  setCode: (v: string) => void
-  pendingEmail: string
-  pendingUserId: string | null
-  busy: boolean
-  onSignIn: (e: React.FormEvent) => void
-  onSignUp: (e: React.FormEvent) => void
-  onVerify: (e: React.FormEvent) => void
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.15 }}
-      className="bg-skuul-surface2 border border-white/10 rounded-2xl p-8 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)]"
-    >
-      <form onSubmit={mode === 'verify' ? onVerify : mode === 'signup' ? onSignUp : onSignIn} className="space-y-4">
-        {mode === 'signin' && (
-          <>
-            <div>
-              <label className="block text-xs font-medium text-white/60 mb-1">Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent"
-                placeholder="you@example.com"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-white/60 mb-1">Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent"
-                placeholder="••••••••"
-              />
-            </div>
-          </>
-        )}
-        {mode === 'signup' && (
-          <>
-            <div>
-              <label className="block text-xs font-medium text-white/60 mb-1">Full name</label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent"
-                placeholder="Kwame Asante"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-white/60 mb-1">Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent"
-                placeholder="you@example.com"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-white/60 mb-1">Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent"
-                placeholder="••••••••"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-white/60 mb-1">Confirm password</label>
-              <input
-                type="password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent"
-                placeholder="••••••••"
-              />
-            </div>
-          </>
-        )}
-        {mode === 'verify' && (
-          <>
-            <div className="text-center">
-              <p className="text-xs font-medium text-white/60 mb-1">Enter the code sent to</p>
-              <p className="text-sm text-skuul-white font-medium mb-4">{pendingEmail}</p>
-              <input
-                type="text"
-                maxLength={6}
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-4 text-2xl font-mono text-center text-skuul-white focus:outline-none focus:border-skuul-accent letter-spacing-widest"
-                placeholder="000000"
-              />
-            </div>
-          </>
-        )}
-        <MagneticButton
-          type="submit"
-          full
-          size="lg"
-          disabled={busy}
-          variant="primary"
-        >
-          {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Verify code'}
-        </MagneticButton>
-        {mode === 'verify' && pendingUserId && (
-          <button
-            type="button"
-            onClick={() => api.resendVerification(pendingUserId)}
-            className="w-full py-2 text-xs text-white/50 hover:text-white/80 transition-colors"
-          >
-            Didn't receive code? Resend
-          </button>
-        )}
-      </form>
-    </motion.div>
+            {mode === 'signup' && (
+              <form onSubmit={handleSignUp} className="space-y-4">
+                <div>
+                  <Label htmlFor="name">Full name</Label>
+                  <Input
+                    id="name"
+                    placeholder="Your full name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="su-email">Email</Label>
+                  <Input
+                    id="su-email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="su-phone">Phone (optional)</Label>
+                  <Input
+                    id="su-phone"
+                    type="tel"
+                    placeholder="024 XXX XXXX"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="su-pass">Password</Label>
+                    <Input
+                      id="su-pass"
+                      type="password"
+                      autoComplete="new-password"
+                      placeholder="8+ characters"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="su-confirm">Confirm</Label>
+                    <Input
+                      id="su-confirm"
+                      type="password"
+                      autoComplete="new-password"
+                      placeholder="Repeat password"
+                      value={confirm}
+                      onChange={(e) => setConfirm(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+                <Button type="submit" full loading={busy} size="lg">
+                  Create account
+                </Button>
+              </form>
+            )}
+
+            {mode === 'verify' && (
+              <form onSubmit={handleVerify} className="space-y-4">
+                <div className="flex justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-brand-soft text-brand flex items-center justify-center">
+                    <ShieldCheck className="w-6 h-6" />
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="code" className="text-center">6-digit code</Label>
+                  <Input
+                    id="code"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                    className="text-center text-2xl font-mono tracking-[0.4em] py-3"
+                    placeholder="000000"
+                    required
+                  />
+                </div>
+                <Button type="submit" full loading={busy} size="lg">
+                  Verify email
+                </Button>
+                <div className="flex items-center justify-between text-xs pt-1">
+                  <button
+                    type="button"
+                    onClick={() => { setError(null); setMode('signin') }}
+                    className="text-muted hover:text-ink inline-flex items-center gap-1"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" /> Back
+                  </button>
+                  {pendingUserId && (
+                    <button
+                      type="button"
+                      onClick={handleResend}
+                      className="text-brand font-semibold hover:underline"
+                    >
+                      Resend code
+                    </button>
+                  )}
+                </div>
+              </form>
+            )}
+
+            {mode === 'forgot' && (
+              <form onSubmit={handleForgot} className="space-y-4">
+                <div className="flex justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-brand-soft text-brand flex items-center justify-center">
+                    <KeyRound className="w-6 h-6" />
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="fg-email">Account email</Label>
+                  <Input
+                    id="fg-email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <Button type="submit" full loading={busy} size="lg">
+                  <Mail className="w-4 h-4" /> Send reset link
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => { setError(null); setMode('signin') }}
+                  className="w-full text-center text-xs text-muted hover:text-ink pt-1"
+                >
+                  Back to sign in
+                </button>
+              </form>
+            )}
+          </div>
+
+          <p className="text-center text-sm text-muted">
+            {mode === 'signin' ? (
+              <>
+                New to Skuul?{' '}
+                <button
+                  type="button"
+                  onClick={() => { setError(null); setMode('signup') }}
+                  className="font-semibold text-brand hover:underline"
+                >
+                  Create an account
+                </button>
+              </>
+            ) : mode === 'signup' ? (
+              <>
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => { setError(null); setMode('signin') }}
+                  className="font-semibold text-brand hover:underline"
+                >
+                  Sign in
+                </button>
+              </>
+            ) : null}
+          </p>
+        </div>
+      </div>
+    </div>
   )
 }
