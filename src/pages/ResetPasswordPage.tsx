@@ -1,153 +1,128 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { Lock, ArrowLeft, Mail } from 'lucide-react'
-import { MagneticButton } from '../components/ui/magnetic-button'
-import { ThemeToggle } from '../components/ui/theme-toggle'
-import { api } from '../context/store'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, CheckCircle2, Lock, Mail } from 'lucide-react'
+import { api } from '../lib/api'
+import { useToast } from '../context/ToastContext'
+import { BrandLogo, Button, Input, Label, ThemeToggle } from '../components/ui'
 
 export function ResetPasswordPage() {
-  const [busy, setBusy] = useState(false)
-  const [step, setStep] = useState<'form' | 'success'>('form')
-  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token') ?? ''
-  const email = searchParams.get('email') ?? ''
+  const emailParam = searchParams.get('email') ?? ''
 
+  const [email, setEmail] = useState(emailParam)
   const [newPassword, setNewPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [done, setDone] = useState(false)
 
-  const handleReset = async (e: React.FormEvent) => {
+  const navigate = useNavigate()
+  const { success } = useToast()
+
+  const handleRequestLink = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (newPassword.length < 8) return alert('Password must be 8+ characters')
-    if (newPassword !== confirm) return alert('Passwords do not match')
-    if (!token || !email) return alert('Invalid reset link')
-
+    setError(null)
+    if (!email.trim()) return setError('Enter your email address.')
     setBusy(true)
-    const res = await api.resetPassword(email, token, newPassword)
+    const res = await api.requestPasswordReset(email.trim())
     setBusy(false)
-    if (!res.ok) return alert(res.error ?? 'Reset failed')
-    setStep('success')
+    if (!res.ok) return setError(res.error ?? 'Failed to send reset link.')
+    setDone(true)
+    success('Reset email requested.')
   }
 
-  if (!token || !email) {
-    return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="min-h-screen flex items-center justify-center px-4"
-      >
-        <ThemeToggle className="fixed top-6 right-6 z-50" />
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-skuul-surface2 border border-white/10 rounded-2xl p-8 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] text-center"
-        >
-          <Mail className="w-10 h-10 text-white/50 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-skuul-white mb-2">Invalid reset link</h2>
-          <p className="text-white/60 text-sm">This link is missing required information.</p>
-          <MagneticButton
-            onClick={() => navigate('/auth')}
-            full
-            variant="ghost"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" /> Back to sign in
-          </MagneticButton>
-        </motion.div>
-      </motion.div>
-    )
+  const handleConfirm = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    if (newPassword.length < 8) return setError('Password must be at least 8 characters.')
+    if (newPassword !== confirm) return setError('Passwords do not match.')
+    setBusy(true)
+    const res = await api.resetPassword(emailParam, token, newPassword)
+    setBusy(false)
+    if (!res.ok) return setError(res.error ?? 'Reset failed.')
+    setDone(true)
+    success('Password updated successfully.')
   }
+
+  const hasToken = Boolean(token && emailParam)
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="min-h-screen flex items-center justify-center px-4"
-    >
-      <ThemeToggle className="fixed top-6 right-6 z-50" />
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="w-full max-w-md"
-      >
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="text-center mb-8"
-        >
-          <Lock className="w-8 h-8 text-skuul-accent mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-skuul-white">Reset password</h1>
-          <p className="text-white/60 text-sm mt-2">Enter your new password below.</p>
-        </motion.div>
+    <div className="min-h-screen bg-bg text-ink flex flex-col">
+      <div className="flex items-center justify-between px-4 sm:px-8 h-16 border-b border-line bg-surface">
+        <Link to="/"><BrandLogo /></Link>
+        <ThemeToggle />
+      </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="bg-skuul-surface2 border border-white/10 rounded-2xl p-8 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)]"
-        >
-          {step === 'form' ? (
-            <form onSubmit={handleReset} className="space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-white/60 mb-1">Email</label>
-                <input
-                  type="email"
-                  value={email}
-                  readOnly
-                  className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white"
-                />
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-8 paper-grid">
+        <div className="w-full max-w-md skuul-card p-7 space-y-5">
+          {done ? (
+            <div className="text-center space-y-3 py-2">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-accent flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-6 h-6" />
               </div>
-              <div>
-                <label className="block text-xs font-medium text-white/60 mb-1">New password</label>
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent"
-                  placeholder="••••••••"
-                />
+              <h1 className="text-xl font-bold text-ink">
+                {hasToken ? 'Password reset complete' : 'Check your email'}
+              </h1>
+              <p className="text-sm text-muted">
+                {hasToken
+                  ? 'You can now sign in with your new password.'
+                  : 'If an account matches that address, a reset link has been sent.'}
+              </p>
+              <Button full onClick={() => navigate('/auth')}>
+                <ArrowLeft className="w-4 h-4" /> Back to sign in
+              </Button>
+            </div>
+          ) : hasToken ? (
+            <>
+              <div className="text-center space-y-1.5">
+                <Lock className="w-7 h-7 text-brand mx-auto" />
+                <h1 className="text-2xl font-bold text-ink">Set a new password</h1>
+                <p className="text-xs text-muted">{emailParam}</p>
               </div>
-              <div>
-                <label className="block text-xs font-medium text-white/60 mb-1">Confirm new password</label>
-                <input
-                  type="password"
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  className="w-full bg-skuul-surface border border-white/10 rounded-xl px-4 py-3 text-skuul-white focus:outline-none focus:border-skuul-accent"
-                  placeholder="••••••••"
-                />
-              </div>
-              <MagneticButton type="submit" full size="lg" disabled={busy} variant="primary">
-                {busy ? 'Resetting…' : 'Reset password'}
-              </MagneticButton>
-            </form>
+              {error && (
+                <div className="px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-700 dark:text-red-400">
+                  {error}
+                </div>
+              )}
+              <form onSubmit={handleConfirm} className="space-y-4">
+                <div>
+                  <Label htmlFor="np">New password</Label>
+                  <Input id="np" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="8+ characters" required />
+                </div>
+                <div>
+                  <Label htmlFor="npc">Confirm password</Label>
+                  <Input id="npc" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repeat password" required />
+                </div>
+                <Button type="submit" full loading={busy} size="lg">Reset password</Button>
+              </form>
+            </>
           ) : (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2, type: 'spring', stiffness: 400, damping: 20 }}
-              className="text-center"
-            >
-              <div className="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-4">
-                <svg className="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                </svg>
+            <>
+              <div className="text-center space-y-1.5">
+                <Mail className="w-7 h-7 text-brand mx-auto" />
+                <h1 className="text-2xl font-bold text-ink">Request a reset link</h1>
+                <p className="text-xs text-muted">Enter the email tied to your Skuul account.</p>
               </div>
-              <h2 className="text-xl font-bold text-skuul-white mb-2">Password reset</h2>
-              <p className="text-white/60 text-sm mb-6">Your password has been changed successfully.</p>
-              <MagneticButton
-                onClick={() => navigate('/auth')}
-                full
-                variant="primary"
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" /> Sign in
-              </MagneticButton>
-            </motion.div>
+              {error && (
+                <div className="px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-700 dark:text-red-400">
+                  {error}
+                </div>
+              )}
+              <form onSubmit={handleRequestLink} className="space-y-4">
+                <div>
+                  <Label htmlFor="req-email">Email</Label>
+                  <Input id="req-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required />
+                </div>
+                <Button type="submit" full loading={busy} size="lg">Send reset link</Button>
+                <Link to="/auth" className="block text-center text-xs text-muted hover:text-ink pt-1">
+                  Back to sign in
+                </Link>
+              </form>
+            </>
           )}
-        </motion.div>
-      </motion.div>
-    </motion.div>
+        </div>
+      </div>
+    </div>
   )
 }

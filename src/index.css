@@ -4,18 +4,37 @@
 
 @layer base {
   :root {
-    --skuul-primary: 26 79% 54%;
-    --skuul-accent: 203 89% 66%;
-    --skuul-surface: 10 10% 8%;
-    --skuul-surface2: 10 10% 12%;
-    --skuul-text: 0 0% 95%;
-    --skuul-text2: 0 0% 65%;
+    --bg: 247 244 238;           /* #F7F4EE warm academic parchment */
+    --surface: 255 255 255;      /* #FFFFFF crisp paper */
+    --surface-2: 239 234 224;    /* #EFEAE0 muted sand */
+    --ink: 20 32 48;             /* #142030 deep academic ink */
+    --ink-muted: 82 96 113;      /* #526071 slate secondary */
+    --line: 224 217 204;         /* #E0D9CC subtle hairline */
+    --brand: 26 79 138;          /* #1A4F8A Skuul sapphire */
+    --brand-hover: 20 63 112;    /* #143F70 */
+    --brand-soft: 225 236 248;   /* #E1ECF8 */
+    --gold: 212 143 42;          /* #D48F2A warm kente gold */
+    --gold-soft: 251 241 224;    /* #FBF1E0 */
+    --emerald: 21 128 61;        /* #15803D */
+  }
+
+  .dark {
+    --bg: 12 17 24;              /* #0C1118 slate blackboard */
+    --surface: 19 27 38;         /* #131B26 card surface */
+    --surface-2: 26 37 52;       /* #1A2534 elevated surface */
+    --ink: 244 241 234;          /* #F4F1EA warm chalk white */
+    --ink-muted: 148 163 184;    /* #94A3B8 slate muted */
+    --line: 38 51 69;            /* #263345 hairline */
+    --brand: 74 144 226;         /* #4A90E2 bright sapphire on dark */
+    --brand-hover: 99 160 232;
+    --brand-soft: 23 43 70;
+    --gold: 230 169 72;          /* #E6A948 warm gold on dark */
+    --gold-soft: 54 41 20;
+    --emerald: 52 211 153;
   }
 
   * {
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
   }
 
   html {
@@ -24,84 +43,70 @@
   }
 
   body {
-    background-color: hsl(var(--skuul-surface));
-    color: hsl(var(--skuul-text));
-    font-family: system-ui, -apple-system, sans-serif;
+    background-color: rgb(var(--bg));
+    color: rgb(var(--ink));
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     overflow-x: hidden;
+    line-height: 1.5;
   }
 
-  a {
-    color: hsl(var(--skuul-accent));
-    text-decoration: none;
+  /* Data-saver / low-bandwidth mode dims decorative blur/motion */
+  .data-saver *,
+  .data-saver *::before,
+  .data-saver *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 
-  button {
-    font-family: inherit;
+  .data-saver img.saver-hide {
+    opacity: 0.15;
+    filter: grayscale(1);
   }
 
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
+
   ::-webkit-scrollbar-track {
-    background: hsl(var(--skuul-surface));
+    background: transparent;
   }
+
   ::-webkit-scrollbar-thumb {
-    background: hsl(var(--skuul-text2) / 0.2);
-    border-radius: 4px;
+    background: rgb(var(--ink-muted) / 0.25);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--ink-muted) / 0.4);
   }
 }
 
 @layer components {
-  .card {
-    background: hsl(var(--skuul-surface2));
-    border: 1px solid hsl(var(--skuul-text2) / 0.08);
-    border-radius: 12px;
-    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  .skuul-card {
+    @apply bg-surface border border-line rounded-2xl shadow-card;
   }
 
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border: none;
+  .skuul-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
+  }
+
+  .kente-rule {
+    background: linear-gradient(90deg, #1a4f8a 0%, #1a4f8a 58%, #d48f2a 58%, #d48f2a 82%, #15803d 82%, #15803d 100%);
+    height: 3px;
     border-radius: 9999px;
-    padding: 0.75rem 1.5rem;
-    font-weight: 600;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition: all 0.2s;
   }
 
-  .btn-primary {
-    background: hsl(var(--skuul-primary));
-    color: hsl(var(--skuul-text));
-  }
-  .btn-primary:hover {
-    background: hsl(var(--skuul-primary) / 0.9);
-  }
-
-  .btn-ghost {
-    background: transparent;
-    color: hsl(var(--skuul-text));
-  }
-  .btn-ghost:hover {
-    background: hsl(var(--skuul-text2) / 0.1);
+  .paper-grid {
+    background-image:
+      linear-gradient(rgb(var(--ink) / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--ink) / 0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
   }
 
-  .input {
-    width: 100%;
-    background: hsl(var(--skuul-surface));
-    border: 1px solid hsl(var(--skuul-text2) / 0.15);
-    border-radius: 8px;
-    padding: 0.875rem 1rem;
-    color: hsl(var(--skuul-text));
-    font-size: 0.95rem;
-  }
-  .input:focus {
-    outline: none;
-    border-color: hsl(var(--skuul-accent));
+  .adinkra-dots {
+    background-image: radial-gradient(rgb(var(--brand) / 0.16) 1px, transparent 1px);
+    background-size: 16px 16px;
   }
 }
 
@@ -109,4 +114,32 @@
   .text-balance {
     text-wrap: balance;
   }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 }
+
+/* Focus rings for accessibility */
+:focus-visible {
+  outline: 2px solid rgb(var(--brand));
+  outline-offset: 2px;
+}
+
+/* Markdown prose tweaks */
+.skuul-prose h1 { @apply text-2xl font-bold tracking-tight mt-5 mb-2.5 text-ink; }
+.skuul-prose h2 { @apply text-xl font-bold tracking-tight mt-4 mb-2 text-ink; }
+.skuul-prose h3 { @apply text-base font-bold mt-3 mb-1.5 text-ink; }
+.skuul-prose p { @apply text-sm leading-relaxed text-ink/90 mb-3; }
+.skuul-prose ul { @apply list-disc pl-5 mb-3 space-y-1 text-sm text-ink/90; }
+.skuul-prose ol { @apply list-decimal pl-5 mb-3 space-y-1 text-sm text-ink/90; }
+.skuul-prose blockquote { @apply border-l-4 border-gold bg-gold-soft/50 px-4 py-2.5 my-3 rounded-r-lg text-sm italic text-ink/85; }
+.skuul-prose code { @apply font-mono text-xs bg-surface2 px-1.5 py-0.5 rounded text-brand; }
+.skuul-prose pre { @apply font-mono text-xs bg-[#0c1118] text-[#f4f1ea] p-4 rounded-xl overflow-x-auto my-3 border border-line; }
+.skuul-prose pre code { @apply bg-transparent text-inherit p-0; }
+.skuul-prose strong { @apply font-semibold text-ink; }
